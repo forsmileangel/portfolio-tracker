@@ -1,5 +1,6 @@
 <!--
   Portfolio Tracker v15
+  v15.988 - 2026-12-09 富途報價中斷提醒：開盤時段富途資料超過 5 分鐘沒更新或讀不到時，狀態列改顯示紅字「富途 中斷（最後時間）・目前為延遲報價」並跳一次提示（每次中斷只提示一次）；沒填 Token 的裝置顯示「富途 未設定」。只改顯示，不影響報價套用、損益與同步。
   v15.987 - 2026-11-21 隱藏網格分頁、加密欄自動帶入派網總金額：(1) 持倉頁「加密（TWD）」新增本機開關「自動帶入派網總金額」（預設開，pt_crypto_auto_pionex_v1）：開著時，總資產列、圓餅圖、USDT 提示、貸款頁總資產／淨資產（含其每日快照）改用派網總金額——取 pionex-grid-live.json 與 pionex-grid-ledger.json 中擷取時間較新的那份錢包台幣總額；超過 7 天沒更新就不採用、退回手動值並註明。加密列下方顯示「自動：NT$ ○○（派網 MM/DD HH:mm）」，1 天內灰、1–3 天黃、超過 3 天紅；自動值生效時手動欄位變灰唯讀，值保留。只在計算與顯示時換數字：手動欄位、crypto_twd、Gist payload、userDataHash、dirty／pending、備份匯出都照舊讀手動值，切開關只重畫。原本網格頁的「填入加密欄」按鈕保留。(2) 網格分頁預設隱藏，持倉頁最下方新增「分頁顯示」設定「顯示網格分頁」（本機，pt_show_grid_tab_v1，預設關），打開立即出現；網格頁程式與資料全部保留。(3) 網格頁沒開時也會在啟動與回到前景時重讀派網兩檔（只 GET，距上次讀到 Gist 至少 10 分鐘，啟動時 silent pull 已讀過就跳過），不另開常駐計時器；派網總金額有變才重畫。新增兩個本機 localStorage key（已登記 STORAGE_KEYS）；不改 Gist payload、PT_SCHEMA_VERSION、holdings、userDataHash、pending、push／pull。
   v15.986 - 2026-11-21 （同版追加：K 線窗格自己也顯示日期軸，不用捲到最下面）趨勢頁上方新增「轉色訊號」區塊：列出清單裡日線近 5 根、週線近 4 週內轉色的標的，分轉強／轉弱兩組（綠→灰→黑 賣出、黑→灰→綠 買進等），最新一根的變化特別標出；只看已收盤的 K 線，週線等當週收完才算（依市場行事曆判斷），點一下就跳到該標的的日線或週線圖。狀態快取升 v2（舊快取重抓），不新增 localStorage key、不碰同步。
   v15.985 - 2026-11-21 趨勢圖游標對齊日期：滑鼠移到 K 線時，垂直虛線貫穿三個窗格到時間軸並在軸上標出日期，游標旁也顯示日期；原本上方窗格對不到日期。
@@ -127,6 +128,7 @@
   v15.063 - 資料新鮮度 UX + Chart.js SRI + STORAGE_KEYS 集中 + Claude rules：(1) 新增 _freshnessColor() helper；_updateSourceTimes() 與兩處匯率顯示函式依資料年齡套色（基本面 TTL 8hr <6hr 灰藍、6-12hr 橘、>12hr 紅；技術面與匯率 TTL 1hr 同邏輯），看一眼知道資料是否新鮮；(2) Chart.js CDN script tag 加 integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" + crossorigin="anonymous"，CDN 被入侵時瀏覽器拒絕執行；(3) 新增 STORAGE_KEYS 集中物件登記全部 ~30 個 localStorage key，採保守路線：純新增不動既有 PT_*_KEY 常數，避免破壞既有資料；(4) 新增 .claude/rules/storage-keys.md 與 .claude/rules/cache-strategy.md；更新 .claude/rules/gist-sync.md 補 v15.061/062 auth status 規則。Notion 同步本批不做，等 Codex review 後再補
   v15.064 - 錯誤可觀測性 UI + Region 標記 + Render Health Check：(1) 新增 _recordAppError(source, err, meta) helper；STORAGE_KEYS 加 errorLog ('pt_error_log_v1')，最多 50 筆滾動式錯誤日誌；_recordPushError 連動寫入；(2) 設定 Tab 加錯誤日誌 glass-card：「查看（N 筆）」+「清除」兩按鈕、pre 區塊用 textContent 倒序顯示（避免 innerHTML 注入）；(3) 三類 catch 點埋設：gist_push / gist_pull / csv_proxy_all_fail / fundamentals_json_load / render_health；(4) server.py 新增 GET /health 端點回 JSON {ok:true, service:'portfolio-tracker-backend'}；前端啟動 IIFE 內加 Render warm-up（背景 fetch /health，60s timeout，失敗只寫 log 不彈 toast）；(5) HTML 加 // #region / // #endregion 標記三個關鍵區段（Storage Keys & Freshness Helper / Gist Sync / Analysis Data）方便 VS Code 折疊；(6) Notion 同步本批不做，等 Codex review 後補
   v15.065 - 修補 v15.064 的 P2/P3（Codex review）：(1) P2 startup 相容性：Render warm-up 改用 try/catch + AbortController + setTimeout，避免 iOS Safari < 17.4 / 舊 Chrome 缺 AbortSignal.timeout 時 sync throw 中斷 startAutoRefresh / startAutoAnalysis 等啟動序列；(2) P3 錯誤日誌洗版：_recordAppError 加 60s 內同 source+message 去重，僅更新最後一筆的 ts 與 count，避免 fetchSymbolDataFromYahoo 31 個 symbol 同輪刷新時 fundamentals_json_load 寫 31 筆把 50 筆上限填滿；toggleErrorLog UI 顯示「× N」標示重複次數；(3) 順手把 scripts/pull_log.txt 加進 .gitignore 並 git rm --cached，避免每日排程 log 混進功能批次 commit history
+        v15.988 - 2026-12-09 富途報價中斷提醒：開盤時段富途資料超過 5 分鐘沒更新或讀不到時，狀態列改顯示紅字「富途 中斷（最後時間）・目前為延遲報價」並跳一次提示（每次中斷只提示一次）；沒填 Token 的裝置顯示「富途 未設定」。只改顯示，不影響報價套用、損益與同步。
         v15.987 - 2026-11-21 網格分頁預設隱藏（持倉頁最下方「分頁顯示」可叫回）；加密欄可自動帶入派網總金額（預設開，只用在總資產、圓餅與提示，不改手動值、不影響同步），超過 7 天沒更新就退回手動值。
         v15.986 - 2026-11-21 （追加：K 線窗格也顯示日期軸）趨勢頁新增「轉色訊號」：列出日線近 5 根、週線近 4 週內轉色的標的（分轉強／轉弱，最新一根特別標出），只看已收盤 K 線、週線等當週收完，點一下跳到該標的的圖。
         v15.985 - 2026-11-21 趨勢圖游標對齊日期：垂直虛線貫穿三個窗格到時間軸並標出日期，游標旁也顯示日期。
@@ -1064,7 +1066,7 @@
     <div style="max-width:1200px; margin:0 auto; position:relative; z-index:1;">
         
         <!-- Header -->
-        <div style="position:fixed; top:0.5rem; left:0.5rem; z-index:9999; font-size:0.7rem; color:rgba(230,235,231,0.45); font-family:monospace; pointer-events:none;">v15.987</div>
+        <div style="position:fixed; top:0.5rem; left:0.5rem; z-index:9999; font-size:0.7rem; color:rgba(230,235,231,0.45); font-family:monospace; pointer-events:none;">v15.988</div>
         <div id="pending-push-indicator" style="position:fixed; top:1.8rem; left:0.5rem; z-index:9999; font-size:0.72rem; color:#fbbf24; font-family:monospace; display:none; background:rgba(251,191,36,0.15); padding:2px 8px; border-radius:4px; border:1px solid rgba(251,191,36,0.3); cursor:pointer;" title="點此立即重試推送" onclick="_retryPushNow()">⚠ <span id="pending-push-count">0</span> 筆改動尚未同步</div>
         <div id="main-header" style="margin-bottom:1.25rem; text-align:center; padding-top:2.5rem;">
             <div id="main-header-wrap" style="display:inline-block; position:relative; padding:0.75rem 1rem; margin-bottom:0.5rem;">
@@ -1970,7 +1972,7 @@
         // v15.066：PWA 版本基準（每次 bump 版本要同步更新此常數）
         // 用於與網路上抓回的 HTML 版本字串比對；不同 → 提示重載
         // ────────────────────────────────────────────────────────
-        const APP_VERSION = 'v15.987';
+        const APP_VERSION = 'v15.988';
 
         // ────────────────────────────────────────────────────────
         // STORAGE_KEYS — 集中登記所有 localStorage key（v15.063 起）
@@ -15420,17 +15422,71 @@ function _isLegacy9747Holding(h) {
         function _futuQuoteWanted(now) {
             return _futuHeldMarkets().some(mk => _futuMarketActive(mk, now || new Date()));
         }
+        // v15.988：富途中斷提醒。判斷是純函式（可被 Node 測試抽出）；只影響顯示，不碰報價套用／同步。
+        // #region Futu Outage BEGIN (pure)
+        // 回傳 null | 'stale'（資料逾時或時間無法解析）| 'failed'（完全沒有時間戳，讀不到）
+        function _futuOutageKind({ hasToken, inAlertWindow, status, nowMs, maxAgeMs }) {
+            if (!hasToken || !inAlertWindow || !status || status.idle) return null;
+            const g = status.generatedAt;
+            const genMs = typeof g === 'number' ? g : (typeof g === 'string' ? Date.parse(g) : NaN);
+            if (Number.isFinite(genMs)) return (nowMs - genMs) > maxAgeMs ? 'stale' : null;
+            if (status.failed) return 'failed';
+            return (g !== undefined) ? 'stale' : null;
+        }
+        // #endregion Futu Outage END
+        // 提醒時段：持有的 US/HK 在盤中，或收盤後同一天 0–20 分（橋接收盤後只續寫 30 分，不能用 35 分的讀取窗）
+        function _futuInAlertWindow(now) {
+            return _futuHeldMarkets().some(mk => {
+                const clock = _marketClock(mk, now);
+                if (clock.status === 'open') return true;
+                const after = _futuMinutesAfterClose(clock);
+                return after != null && after >= 0 && after <= 20;
+            });
+        }
+        let _futuOutageToasted = false;   // v15.988：本次中斷是否已提示（只存記憶體，中斷結束才重置）
+        let _futuFailedRounds = 0;        // v15.988：連續「讀不到」的輪數
+        // 每輪報價更新只在 _fetchFutuQuotesSafe 結尾呼叫一次（五個呼叫端都經過它）
+        function _futuOutageRound(statusOverride) {
+            try {
+                const now = new Date();
+                const kind = _futuOutageKind({
+                    hasToken: !!localStorage.getItem(GIST_TOKEN_KEY),
+                    inAlertWindow: _futuInAlertWindow(now),
+                    status: statusOverride || _futuQuoteStatus, nowMs: now.getTime(), maxAgeMs: FUTU_QUOTE_MAX_AGE_MS
+                });
+                if (!kind) { _futuOutageToasted = false; _futuFailedRounds = 0; return; }
+                _futuFailedRounds = kind === 'failed' ? _futuFailedRounds + 1 : 0;
+                if (_futuOutageToasted) return;
+                if (kind === 'stale') {
+                    _futuOutageToasted = true;
+                    showWarnToast('⚠ 富途報價中斷，目前為延遲報價。請確認桌機 OpenD 已登入', 8000);
+                } else if (_futuFailedRounds >= 2) {
+                    _futuOutageToasted = true;
+                    showWarnToast('⚠ 讀不到富途報價，目前為延遲報價', 8000);
+                }
+            } catch (_) {}
+        }
         function _fetchFutuQuotesSafe() {
             if (!_futuQuoteWanted(new Date())) {
                 _futuQuoteStatus = { idle: true };
+                _futuOutageRound();
                 return Promise.resolve(null);
             }
             if (_futuQuoteStatus && _futuQuoteStatus.idle) _futuQuoteStatus = null;
-            return _fetchFutuQuotes().catch(e => {
+            return _fetchFutuQuotes().then(payload => {
+                // v15.988：有 Token 但找不到 Gist／內容不合格（回 null）→ 與讀取失敗同樣處理
+                if (!payload && (!_futuQuoteStatus || !_futuQuoteStatus.generatedAt) && localStorage.getItem(GIST_TOKEN_KEY)) _futuQuoteStatus = { failed: true };
+                return payload;
+            }, e => {
                 try { _recordAppError('futu_quotes', e, { status: e?.status }); } catch(_) {}
                 // 開盤中讀不到且從沒成功過 → 紅字提示；有舊時間就沿用（年齡會讓顏色變紅）
                 if (!_futuQuoteStatus || !_futuQuoteStatus.generatedAt) _futuQuoteStatus = { failed: true };
                 return null;
+            }).then(payload => {
+                // v15.988：這一輪的結果寫進狀態後評估一次（有 payload 時用其 generatedAt，不改 _futuQuoteStatus）
+                const g = payload ? Date.parse(payload.generatedAt || '') : NaN;
+                _futuOutageRound(payload ? { generatedAt: Number.isFinite(g) ? g : null } : null);
+                return payload;
             });
         }
         // 橋接以 PT canonical 為 key：US 原樣、港股 4 位補零 + .HK（00700 / 700 → 0700.HK）
@@ -15487,6 +15543,32 @@ function _isLegacy9747Holding(h) {
             const el = document.getElementById('futu-quote-status');
             if (!el) return;
             const st = _futuQuoteStatus;
+            // v15.988：沒填 Token 且持有美／港股 → 任何時段都顯示「未設定」（不跳提示）
+            const hasToken = !!localStorage.getItem(GIST_TOKEN_KEY);
+            if (!hasToken && _futuHeldMarkets().length) {
+                el.textContent = ' ｜ 富途 未設定';
+                el.style.color = '#7e93a6';
+                return;
+            }
+            // v15.988：提醒時段內的中斷 → 紅字（其餘情況維持原本顯示）
+            const outage = _futuOutageKind({ hasToken, inAlertWindow: _futuInAlertWindow(new Date()), status: st, nowMs: Date.now(), maxAgeMs: FUTU_QUOTE_MAX_AGE_MS });
+            if (outage === 'failed') {
+                el.textContent = ' ｜ 富途 未取得・目前為延遲報價';
+                el.style.color = '#ef4444';
+                return;
+            }
+            if (outage === 'stale') {
+                const d = new Date(st.generatedAt), t = new Date();
+                let when = '';
+                if (Number.isFinite(d.getTime())) {
+                    const hm = String(d.getHours()).padStart(2, '0') + ':' + String(d.getMinutes()).padStart(2, '0');
+                    const sameDay = d.getFullYear() === t.getFullYear() && d.getMonth() === t.getMonth() && d.getDate() === t.getDate();
+                    when = '（最後 ' + (sameDay ? hm : (d.getMonth() + 1) + '/' + d.getDate() + ' ' + hm) + '）';
+                }
+                el.textContent = ' ｜ 富途 中斷' + when + '・目前為延遲報價';
+                el.style.color = '#ef4444';
+                return;
+            }
             if (st && st.idle) {
                 el.textContent = _futuHeldMarkets().length ? ' ｜ 富途 休市' : '';
                 el.style.color = '#7e93a6';
