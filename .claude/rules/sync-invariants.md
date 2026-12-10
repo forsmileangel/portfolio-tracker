@@ -57,6 +57,10 @@
 - `lots`（FIFO 成本批次）
 - `deposits`
 - `tradeHistory`
+  - v15.989 起陣列裡可能有 `type: 'dividend'` 的配息紀錄（配息沖減成本）。它跟著整個 `tradeHistory` 進 hash 與同步，**沒有新增 localStorage key 或 Gist 欄位**；套用／刪除配息只呼叫 `_markAndAutoPush(['holdings', 'tradeHistory'])`，和賣出相同。
+  - 把 `tradeHistory` 當「賣出」讀的程式一律用 `!dvIsDividend(t)` 排除配息。舊資料（例如 CSV 匯入）可能沒有 `type`／`id`，不可用 `t.type === 'sell'` 判斷。
+  - 配息紀錄的 `qty`／`price`／`realizedPL`（固定 0）／`lotsConsumed[].qty`、`.cost` 必須是數字：v15.988 以前的版本會把它當成一筆損益 0 的賣出畫出來並呼叫 `toFixed`、加總 `realizedPL`。
+  - 上一步／下一步的快照另外存配息子集（`_dividendRecordsHistory`），與 `_corporateActionsHistory` 同進同出；賣出紀錄照舊不跟著還原。
 - `watchlist`
 - `trend_list`（v15.984，趨勢 Tab 的標的清單；hash 物件內的 key 是 `trendList`）
   - **空清單不加進 hash**：`_trendListForHash()` 對空清單回 `null`，本機端與雲端端都不加 key，所以空清單裝置的 hash 與 v15.983 完全相同。

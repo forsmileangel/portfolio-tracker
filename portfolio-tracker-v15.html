@@ -1,5 +1,6 @@
 <!--
   Portfolio Tracker v15
+  v15.989 - 2026-12-11 配息沖減成本工具：持倉頁「公司行動 / 股票分割」下方新增「配息（沖減成本）」卡片，選標的、除息日、每股配息（稅前）與預扣稅率後預覽適用股數、每股實收、實收總額與平均成本前後。只有除息日之前買進的批次適用（可勾選「除息日當天及之後買進的批次也適用」，被排除的批次會列出日期與股數）；套用後各適用批次成本減「每股實收」，保留買進批次與 FIFO 順序，平均成本依批次重算，股數與現價不動；同一檔同一除息日重複套用會先確認。紀錄放在已實現損益頁下方「配息紀錄」（除息日新到舊、累計實收約合台幣），不計入已實現損益：累計、當年、各市場、圖表、交易筆數與報酬分析都只算賣出，沒有配息時數字與先前完全相同。刪除紀錄會把成本加回（依批次日期對回當時適用的批次，已賣出的股數不調整；這檔之後做過分割／轉換的不自動加回，可選擇只刪紀錄）；上一步／下一步會連配息紀錄一起還原。「清除紀錄」與未設定同步時的啟動清空都保留配息紀錄；配息紀錄不再擋股票分割。CSV 匯出的 [TradeHistory] 多兩欄 Type、Dividend（前 7 欄位置不變），匯入可還原配息紀錄；順帶修正既有問題：CSV 的成本批次欄位（Lots、LotsConsumed）沒加引號，匯入時批次會遺失，改為加引號並只保留數字欄位。成本會變成 0 或負數、或金額小到進位後為 0 時不能套用。不新增同步欄位：紀錄放在既有的已實現紀錄（tradeHistory，type: 'dividend'）內，舊版裝置會顯示成損益 0 的賣出；不新增 localStorage key，不改 Gist payload、userDataHash、pending、push／pull。不動現金欄位，除息當日的今日損益不補回。
   v15.988 - 2026-12-09 富途報價中斷提醒：開盤時段富途資料超過 5 分鐘沒更新或讀不到時，狀態列改顯示紅字「富途 中斷（最後時間）・目前為延遲報價」並跳一次提示（每次中斷只提示一次）；沒填 Token 的裝置顯示「富途 未設定」。只改顯示，不影響報價套用、損益與同步。
   v15.987 - 2026-11-21 隱藏網格分頁、加密欄自動帶入派網總金額：(1) 持倉頁「加密（TWD）」新增本機開關「自動帶入派網總金額」（預設開，pt_crypto_auto_pionex_v1）：開著時，總資產列、圓餅圖、USDT 提示、貸款頁總資產／淨資產（含其每日快照）改用派網總金額——取 pionex-grid-live.json 與 pionex-grid-ledger.json 中擷取時間較新的那份錢包台幣總額；超過 7 天沒更新就不採用、退回手動值並註明。加密列下方顯示「自動：NT$ ○○（派網 MM/DD HH:mm）」，1 天內灰、1–3 天黃、超過 3 天紅；自動值生效時手動欄位變灰唯讀，值保留。只在計算與顯示時換數字：手動欄位、crypto_twd、Gist payload、userDataHash、dirty／pending、備份匯出都照舊讀手動值，切開關只重畫。原本網格頁的「填入加密欄」按鈕保留。(2) 網格分頁預設隱藏，持倉頁最下方新增「分頁顯示」設定「顯示網格分頁」（本機，pt_show_grid_tab_v1，預設關），打開立即出現；網格頁程式與資料全部保留。(3) 網格頁沒開時也會在啟動與回到前景時重讀派網兩檔（只 GET，距上次讀到 Gist 至少 10 分鐘，啟動時 silent pull 已讀過就跳過），不另開常駐計時器；派網總金額有變才重畫。新增兩個本機 localStorage key（已登記 STORAGE_KEYS）；不改 Gist payload、PT_SCHEMA_VERSION、holdings、userDataHash、pending、push／pull。
   v15.986 - 2026-11-21 （同版追加：K 線窗格自己也顯示日期軸，不用捲到最下面）趨勢頁上方新增「轉色訊號」區塊：列出清單裡日線近 5 根、週線近 4 週內轉色的標的，分轉強／轉弱兩組（綠→灰→黑 賣出、黑→灰→綠 買進等），最新一根的變化特別標出；只看已收盤的 K 線，週線等當週收完才算（依市場行事曆判斷），點一下就跳到該標的的日線或週線圖。狀態快取升 v2（舊快取重抓），不新增 localStorage key、不碰同步。
@@ -128,6 +129,7 @@
   v15.063 - 資料新鮮度 UX + Chart.js SRI + STORAGE_KEYS 集中 + Claude rules：(1) 新增 _freshnessColor() helper；_updateSourceTimes() 與兩處匯率顯示函式依資料年齡套色（基本面 TTL 8hr <6hr 灰藍、6-12hr 橘、>12hr 紅；技術面與匯率 TTL 1hr 同邏輯），看一眼知道資料是否新鮮；(2) Chart.js CDN script tag 加 integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" + crossorigin="anonymous"，CDN 被入侵時瀏覽器拒絕執行；(3) 新增 STORAGE_KEYS 集中物件登記全部 ~30 個 localStorage key，採保守路線：純新增不動既有 PT_*_KEY 常數，避免破壞既有資料；(4) 新增 .claude/rules/storage-keys.md 與 .claude/rules/cache-strategy.md；更新 .claude/rules/gist-sync.md 補 v15.061/062 auth status 規則。Notion 同步本批不做，等 Codex review 後再補
   v15.064 - 錯誤可觀測性 UI + Region 標記 + Render Health Check：(1) 新增 _recordAppError(source, err, meta) helper；STORAGE_KEYS 加 errorLog ('pt_error_log_v1')，最多 50 筆滾動式錯誤日誌；_recordPushError 連動寫入；(2) 設定 Tab 加錯誤日誌 glass-card：「查看（N 筆）」+「清除」兩按鈕、pre 區塊用 textContent 倒序顯示（避免 innerHTML 注入）；(3) 三類 catch 點埋設：gist_push / gist_pull / csv_proxy_all_fail / fundamentals_json_load / render_health；(4) server.py 新增 GET /health 端點回 JSON {ok:true, service:'portfolio-tracker-backend'}；前端啟動 IIFE 內加 Render warm-up（背景 fetch /health，60s timeout，失敗只寫 log 不彈 toast）；(5) HTML 加 // #region / // #endregion 標記三個關鍵區段（Storage Keys & Freshness Helper / Gist Sync / Analysis Data）方便 VS Code 折疊；(6) Notion 同步本批不做，等 Codex review 後補
   v15.065 - 修補 v15.064 的 P2/P3（Codex review）：(1) P2 startup 相容性：Render warm-up 改用 try/catch + AbortController + setTimeout，避免 iOS Safari < 17.4 / 舊 Chrome 缺 AbortSignal.timeout 時 sync throw 中斷 startAutoRefresh / startAutoAnalysis 等啟動序列；(2) P3 錯誤日誌洗版：_recordAppError 加 60s 內同 source+message 去重，僅更新最後一筆的 ts 與 count，避免 fetchSymbolDataFromYahoo 31 個 symbol 同輪刷新時 fundamentals_json_load 寫 31 筆把 50 筆上限填滿；toggleErrorLog UI 顯示「× N」標示重複次數；(3) 順手把 scripts/pull_log.txt 加進 .gitignore 並 git rm --cached，避免每日排程 log 混進功能批次 commit history
+        v15.989 - 2026-12-11 配息沖減成本工具：配息後把適用批次的成本各減每股實收，保留買進批次；紀錄在已實現損益頁、不計入已實現損益；可刪除還原、支援上一步；CSV 帶得回來（順帶修正 CSV 成本批次欄位沒加引號、匯入會遺失批次的既有問題）；不新增同步欄位（紀錄放在既有的已實現紀錄內，舊版裝置會顯示成損益 0 的賣出）；不動現金欄位、除息當日的今日損益不補回。
         v15.988 - 2026-12-09 富途報價中斷提醒：開盤時段富途資料超過 5 分鐘沒更新或讀不到時，狀態列改顯示紅字「富途 中斷（最後時間）・目前為延遲報價」並跳一次提示（每次中斷只提示一次）；沒填 Token 的裝置顯示「富途 未設定」。只改顯示，不影響報價套用、損益與同步。
         v15.987 - 2026-11-21 網格分頁預設隱藏（持倉頁最下方「分頁顯示」可叫回）；加密欄可自動帶入派網總金額（預設開，只用在總資產、圓餅與提示，不改手動值、不影響同步），超過 7 天沒更新就退回手動值。
         v15.986 - 2026-11-21 （追加：K 線窗格也顯示日期軸）趨勢頁新增「轉色訊號」：列出日線近 5 根、週線近 4 週內轉色的標的（分轉強／轉弱，最新一根特別標出），只看已收盤 K 線、週線等當週收完，點一下跳到該標的的圖。
@@ -1066,7 +1068,7 @@
     <div style="max-width:1200px; margin:0 auto; position:relative; z-index:1;">
         
         <!-- Header -->
-        <div style="position:fixed; top:0.5rem; left:0.5rem; z-index:9999; font-size:0.7rem; color:rgba(230,235,231,0.45); font-family:monospace; pointer-events:none;">v15.988</div>
+        <div style="position:fixed; top:0.5rem; left:0.5rem; z-index:9999; font-size:0.7rem; color:rgba(230,235,231,0.45); font-family:monospace; pointer-events:none;">v15.989</div>
         <div id="pending-push-indicator" style="position:fixed; top:1.8rem; left:0.5rem; z-index:9999; font-size:0.72rem; color:#fbbf24; font-family:monospace; display:none; background:rgba(251,191,36,0.15); padding:2px 8px; border-radius:4px; border:1px solid rgba(251,191,36,0.3); cursor:pointer;" title="點此立即重試推送" onclick="_retryPushNow()">⚠ <span id="pending-push-count">0</span> 筆改動尚未同步</div>
         <div id="main-header" style="margin-bottom:1.25rem; text-align:center; padding-top:2.5rem;">
             <div id="main-header-wrap" style="display:inline-block; position:relative; padding:0.75rem 1rem; margin-bottom:0.5rem;">
@@ -1336,6 +1338,37 @@
             </div>
             <div id="ca-plan-panel" style="margin-top:0.7rem; color:#a8bdd0; font-size:0.76rem;"></div>
             <div id="ca-recent" style="margin-top:0.7rem; color:#607585; font-size:0.72rem;"></div>
+        </div>
+
+        <!-- v15.989：配息（沖減成本）工具：紀錄寫入既有 tradeHistory（type: 'dividend'），不新增同步欄位 -->
+        <div id="dividend-card" class="glass-card" style="padding:1rem 1.25rem; margin-bottom:1.25rem;">
+            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:0.75rem; flex-wrap:wrap; margin-bottom:0.85rem;">
+                <div>
+                    <div style="color:#60a5fa; font-size:0.92rem; font-weight:800;"><i class="ic">¤</i> 配息（沖減成本）</div>
+                    <div style="color:#7e93a6; font-size:0.76rem; margin-top:0.18rem;">配息後把適用批次的成本各減「每股實收」，保留買進批次；不會動現金欄位。</div>
+                </div>
+            </div>
+            <div style="display:grid; grid-template-columns:repeat(auto-fit,minmax(135px,1fr)); gap:0.55rem; align-items:end;">
+                <div>
+                    <label style="display:block;color:#7e93a6;font-size:0.74rem;margin-bottom:0.2rem;">標的</label>
+                    <select id="dv-symbol" onchange="previewDividend()" style="width:100%; padding:0.48rem 0.6rem; background:rgba(6,13,26,0.9); border:1.5px solid rgba(56,139,253,0.22); border-radius:7px; color:#e2e8f0; font-size:0.82rem;"></select>
+                </div>
+                <div><label style="display:block;color:#7e93a6;font-size:0.74rem;margin-bottom:0.2rem;">除息日</label><input id="dv-exdate" type="date" onchange="previewDividend()" style="width:100%; padding:0.48rem 0.6rem; background:rgba(6,13,26,0.9); border:1.5px solid rgba(56,139,253,0.22); border-radius:7px; color:#e2e8f0; font-size:0.82rem;"></div>
+                <div><label style="display:block;color:#7e93a6;font-size:0.74rem;margin-bottom:0.2rem;">每股配息（稅前）</label><input id="dv-gross" type="number" step="any" min="0" placeholder="例如 0.25" oninput="previewDividend()" style="width:100%; padding:0.48rem 0.6rem; background:rgba(6,13,26,0.9); border:1.5px solid rgba(56,139,253,0.22); border-radius:7px; color:#e2e8f0; font-size:0.82rem;"></div>
+                <div><label style="display:block;color:#7e93a6;font-size:0.74rem;margin-bottom:0.2rem;">預扣稅率 %</label><input id="dv-tax" type="number" step="any" min="0" max="100" placeholder="0" oninput="previewDividend()" style="width:100%; padding:0.48rem 0.6rem; background:rgba(6,13,26,0.9); border:1.5px solid rgba(56,139,253,0.22); border-radius:7px; color:#e2e8f0; font-size:0.82rem;"></div>
+                <div style="grid-column:1 / -1;">
+                    <label style="display:inline-flex; align-items:center; gap:0.4rem; cursor:pointer; user-select:none; color:#a8bdd0; font-size:0.76rem;">
+                        <input id="dv-include-all" type="checkbox" onchange="previewDividend()" style="width:14px; height:14px; padding:0; accent-color:#60a5fa; cursor:pointer;">
+                        除息日當天及之後買進的批次也適用
+                    </label>
+                </div>
+                <div style="grid-column:1 / -1;"><label style="display:block;color:#7e93a6;font-size:0.74rem;margin-bottom:0.2rem;">備註</label><input id="dv-note" type="text" placeholder="可留空" style="width:100%; padding:0.48rem 0.6rem; background:rgba(6,13,26,0.9); border:1.5px solid rgba(56,139,253,0.22); border-radius:7px; color:#e2e8f0; font-size:0.82rem;"></div>
+                <div style="grid-column:1 / -1; display:grid; grid-template-columns:1fr auto; gap:0.6rem; align-items:stretch;">
+                    <div id="dv-preview" style="min-height:2.2rem; padding:0.65rem 0.75rem; border:1px solid rgba(56,139,253,0.16); border-radius:8px; background:rgba(6,13,26,0.28); color:#7e93a6; font-size:0.78rem;">選擇標的並輸入每股配息後會顯示預覽。</div>
+                    <button onclick="applyDividend()" style="padding:0.55rem 1.25rem; background:rgba(16,185,129,0.15); color:#10b981; border:1.5px solid rgba(16,185,129,0.4); border-radius:8px; font-weight:800; font-size:0.84rem; cursor:pointer; text-transform:none; letter-spacing:0;">套用配息</button>
+                </div>
+            </div>
+            <div id="dv-recent" style="margin-top:0.7rem; color:#607585; font-size:0.72rem;"></div>
         </div>
 
         <!-- Holdings Detail -->
@@ -1972,7 +2005,7 @@
         // v15.066：PWA 版本基準（每次 bump 版本要同步更新此常數）
         // 用於與網路上抓回的 HTML 版本字串比對；不同 → 提示重載
         // ────────────────────────────────────────────────────────
-        const APP_VERSION = 'v15.988';
+        const APP_VERSION = 'v15.989';
 
         // ────────────────────────────────────────────────────────
         // STORAGE_KEYS — 集中登記所有 localStorage key（v15.063 起）
@@ -4826,18 +4859,42 @@
         // v15.940：undo/redo 快照補 corporateActionPlans（修既有缺口：undo 分割後 plan 卡在 applied 狀態）
         let _corporateActionPlansHistory = [];
         let _corporateActionPlansRedoStack = [];
+        // v15.989：undo/redo 快照補 tradeHistory 裡的配息紀錄（只存配息子集；賣出紀錄照舊不跟著還原）。
+        // 否則上一步會還原批次成本卻留下配息紀錄，之後刪紀錄會再加回一次成本。
+        let _dividendRecordsHistory = [];
+        let _dividendRecordsRedoStack = [];
+        // 快照連同在 tradeHistory 的位置一起存：還原時放回原位，順序不變 → hash 不變，不會多推一次雲端
+        function _dvSnapshotRecords() {
+            const out = [];
+            (tradeHistory || []).forEach((t, i) => { if (dvIsDividend(t)) out.push({ i, rec: JSON.parse(JSON.stringify(t)) }); });
+            return out;
+        }
+        // 還原配息子集：與目前相同就不動 tradeHistory（回 false）；不同才換掉配息子集並存檔（回 true）
+        function _dvRestoreRecords(snap) {
+            if (!Array.isArray(snap)) return false;
+            const cur = (tradeHistory || []).filter(dvIsDividend);
+            if (JSON.stringify(cur) === JSON.stringify(snap.map(x => x.rec))) return false;
+            const next = (tradeHistory || []).filter(t => !dvIsDividend(t));
+            snap.slice().sort((a, b) => a.i - b.i).forEach(x => next.splice(Math.min(Math.max(0, x.i), next.length), 0, x.rec));
+            tradeHistory = next;
+            saveTradeHistory();
+            return true;
+        }
         function saveHistory() {
             if (history.length >= 50) {
                 history.shift();
                 _corporateActionsHistory.shift();
                 _corporateActionPlansHistory.shift();
+                _dividendRecordsHistory.shift();   // v15.989
             }
             history.push(JSON.parse(JSON.stringify(holdings)));
             _corporateActionsHistory.push(JSON.parse(JSON.stringify(corporateActions || [])));
             _corporateActionPlansHistory.push(JSON.parse(JSON.stringify(corporateActionPlans || [])));
+            _dividendRecordsHistory.push(_dvSnapshotRecords());   // v15.989
             _redoStack = []; // 新操作清除 redo
             _corporateActionsRedoStack = [];
             _corporateActionPlansRedoStack = [];
+            _dividendRecordsRedoStack = [];   // v15.989
             _syncUndoRedoBtns();
         }
         function undoLastAction() {
@@ -4845,6 +4902,7 @@
             _redoStack.push(JSON.parse(JSON.stringify(holdings)));
             _corporateActionsRedoStack.push(JSON.parse(JSON.stringify(corporateActions || [])));
             _corporateActionPlansRedoStack.push(JSON.parse(JSON.stringify(corporateActionPlans || [])));
+            _dividendRecordsRedoStack.push(_dvSnapshotRecords());   // v15.989
             holdings = history.pop();
             const prevCorporateActions = _corporateActionsHistory.pop();
             if (Array.isArray(prevCorporateActions)) {
@@ -4856,8 +4914,9 @@
                 corporateActionPlans = prevPlans;
                 saveCorporateActionPlans();
             }
+            const _dvChanged = _dvRestoreRecords(_dividendRecordsHistory.pop());   // v15.989
             _syncUndoRedoBtns();
-            _markAndAutoPush(['holdings', 'corporateActions', 'corporateActionPlans']);
+            _markAndAutoPush(['holdings', 'corporateActions', 'corporateActionPlans'].concat(_dvChanged ? ['tradeHistory'] : []));
             renderAll();
         }
         function redoAction() {
@@ -4865,6 +4924,7 @@
             history.push(JSON.parse(JSON.stringify(holdings)));
             _corporateActionsHistory.push(JSON.parse(JSON.stringify(corporateActions || [])));
             _corporateActionPlansHistory.push(JSON.parse(JSON.stringify(corporateActionPlans || [])));
+            _dividendRecordsHistory.push(_dvSnapshotRecords());   // v15.989
             holdings = _redoStack.pop();
             const nextCorporateActions = _corporateActionsRedoStack.pop();
             if (Array.isArray(nextCorporateActions)) {
@@ -4876,8 +4936,9 @@
                 corporateActionPlans = nextPlans;
                 saveCorporateActionPlans();
             }
+            const _dvChanged = _dvRestoreRecords(_dividendRecordsRedoStack.pop());   // v15.989
             _syncUndoRedoBtns();
-            _markAndAutoPush(['holdings', 'corporateActions', 'corporateActionPlans']);
+            _markAndAutoPush(['holdings', 'corporateActions', 'corporateActionPlans'].concat(_dvChanged ? ['tradeHistory'] : []));
             renderAll();
         }
         function setCurrency(c) {
@@ -5974,6 +6035,7 @@
             renderTable(stats);
             renderHoldingsDetail(stats);
             renderCorporateActionTool();
+            try { renderDividendTool(); } catch (e) { console.warn('[dividend tool] render failed', e); }   // v15.989：有 fingerprint 閘門，資料沒變不碰 DOM
             if (_shouldRenderPie(stats)) renderPie(stats);
             try { _renderPnlRank(stats); } catch (e) { console.warn('[pnl rank] render failed', e); }   // v15.971：只畫圖，不標 dirty、不存檔
             document.getElementById('table-section').style.display = holdings.length > 0 ? 'block' : 'none';
@@ -11415,6 +11477,7 @@
             let total = 0;
             // ── 既有 tradeHistory FIFO 累計（不動）──
             tradeHistory.forEach(t => {
+                if (dvIsDividend(t)) return;   // v15.989：配息紀錄不計入已實現損益
                 const d = (t.date || '').slice(0, 10);
                 if (!d) return;
                 let tKey;
@@ -11805,8 +11868,8 @@
             h.lots = [{ qty: h.quantity, cost: h.costPrice, date: new Date().toISOString() }];
         }
         function clearTradeHistory() {
-            if (!confirm('確定清除所有已實現損益紀錄？此操作無法復原。')) return;
-            tradeHistory = [];
+            if (!confirm('確定清除所有已實現損益紀錄？此操作無法復原。\n\n配息紀錄不會清除，請到配息紀錄逐筆刪除。')) return;
+            tradeHistory = tradeHistory.filter(dvIsDividend);   // v15.989：保留配息紀錄（其成本效果在持倉裡，要逐筆刪除才會加回）
             saveTradeHistory();
             _markAndAutoPush(['tradeHistory']);
             renderRealizedTab();
@@ -11839,7 +11902,7 @@
         }
         // v15.905 hotfix #2 / #4：單顆按鈕切換全部展開 / 全部摺疊
         function _toggleAllRealized() {
-            const symbols = Array.from(new Set(tradeHistory.map(t => t.symbol)));
+            const symbols = Array.from(new Set(tradeHistory.filter(t => !dvIsDividend(t)).map(t => t.symbol)));   // v15.989：只看賣出
             const anyExpanded = symbols.some(s => _realizedExpanded[s] === true);
             if (anyExpanded) {
                 _realizedExpanded = {};   // 任一展開 → 全收起
@@ -12032,21 +12095,24 @@
             const pane = document.getElementById('tab-pane-6');
             if (!pane) return;
             // v15.905：tradeHistory 與 manualRealizedEntries 都空才顯示「尚無紀錄」；任一有資料就走完整 summary 流程
-            if (tradeHistory.length === 0 && manualRealizedEntries.length === 0) {
+            // v15.989：配息紀錄不算已實現損益 → 只看賣出；配息紀錄區兩種情況都要畫
+            const _sells = tradeHistory.filter(t => !dvIsDividend(t));
+            if (_sells.length === 0 && manualRealizedEntries.length === 0) {
                 pane.innerHTML = `<div class="glass-card" style="padding:2.5rem 2rem; text-align:center; margin-top:0.5rem;">
                     <div style="font-size:2.2rem; color:#1e3a5f; margin-bottom:0.75rem;">◈</div>
                     <div style="color:#7e93a6; font-size:0.95rem; font-weight:600;">尚無已實現損益紀錄</div>
                     <div style="color:#607585; font-size:0.82rem; margin-top:0.35rem;">完成賣出交易後將自動記錄於此，或在下方新增「期間補錄」</div>
-                </div><div id="return-analysis-section"></div><div id="manual-realized-section"></div>`;
+                </div><div id="return-analysis-section"></div><div id="manual-realized-section"></div><div id="dividend-records-section"></div>`;
                 _realizedChart = _ptDestroyChart(_realizedChart);   // v15.970
                 renderReturnAnalysis();
                 _renderManualRealizedSection();
+                _renderDividendRecordsSection();   // v15.989
                 return;
             }
             // ── 日期篩選 ──
             const fromTs = _realizedDateFrom ? new Date(_realizedDateFrom + 'T00:00:00').getTime() : 0;
             const toTs   = _realizedDateTo   ? new Date(_realizedDateTo   + 'T23:59:59').getTime() : Infinity;
-            const filtered = tradeHistory.filter(t => {
+            const filtered = _sells.filter(t => {   // v15.989：只列賣出（配息另列於下方配息紀錄）
                 const ts = new Date(t.date).getTime();
                 return ts >= fromTs && ts <= toTs;
             });
@@ -12081,7 +12147,7 @@
             const yearStartTs = new Date(currentYear, 0, 1, 0, 0, 0).getTime();
             const yearEndTs   = new Date(currentYear, 11, 31, 23, 59, 59).getTime();
             let yrUS = 0, yrTW = 0, yrHK = 0;
-            tradeHistory.forEach(t => {
+            _sells.forEach(t => {   // v15.989：配息紀錄不計入
                 const ts = new Date(t.date).getTime();
                 if (isNaN(ts) || ts < yearStartTs || ts > yearEndTs) return;
                 const nativeCcy = _holdingNativeCurrency(t);
@@ -12234,10 +12300,11 @@
                     </div>
                 </div>`;
             const symbolsRendered = _realizedSymbolsHidden ? '' : symbolsHtml;
-            pane.innerHTML = summaryHtml + _realizedChartCardHtml(filtered, bySymbol) + symbolsToolbar + (filtered.length === 0 ? '<div style="text-align:center;padding:2rem;color:#607585;font-size:0.9rem;">此區間無交易紀錄</div>' : symbolsRendered) + '<div id="return-analysis-section"></div><div id="manual-realized-section"></div>';
+            pane.innerHTML = summaryHtml + _realizedChartCardHtml(filtered, bySymbol) + symbolsToolbar + (filtered.length === 0 ? '<div style="text-align:center;padding:2rem;color:#607585;font-size:0.9rem;">此區間無交易紀錄</div>' : symbolsRendered) + '<div id="return-analysis-section"></div><div id="manual-realized-section"></div><div id="dividend-records-section"></div>';
             _paintRealizedChart(filtered, bySymbol);   // v15.970
             renderReturnAnalysis();
             _renderManualRealizedSection();   // v15.905
+            _renderDividendRecordsSection();   // v15.989
         }
 
         // v15.905：渲染期間補錄區塊（list + 新增 form）
@@ -12299,6 +12366,67 @@
                         </div>
                     </div>
                 </div>
+            </div>`;
+        }
+
+        // v15.989：配息紀錄區（已沖減成本，不計入已實現損益）。除息日新到舊；沒有 dividend 物件的舊紀錄用 qty／price／date 補
+        function _renderDividendRecordsSection() {
+            const container = document.getElementById('dividend-records-section');
+            if (!container) return;
+            const createdOf = t => String((t.dividend && t.dividend.createdAt) || '');
+            const recs = dvSummarize(tradeHistory).records
+                .map((t, i) => ({ t, i }))
+                .sort((a, b) => _dvRecordExDate(b.t).localeCompare(_dvRecordExDate(a.t))
+                    || createdOf(b.t).localeCompare(createdOf(a.t))
+                    || b.i - a.i)
+                .map(x => x.t);
+            const fmtN = (v, max) => Number(v || 0).toLocaleString('en-US', { maximumFractionDigits: max });
+            const fmtAmt = (v, isTWD) => isTWD
+                ? Math.round(v).toLocaleString('en-US')
+                : v.toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+            let totalTWD = 0;
+            const rowsHtml = recs.length === 0
+                ? `<div style="text-align:center;padding:1rem;color:#607585;font-size:0.85rem;">尚無配息紀錄，可在持倉頁「配息（沖減成本）」新增</div>`
+                : recs.map(t => {
+                    const dv = (t.dividend && typeof t.dividend === 'object') ? t.dividend : null;
+                    const ccy = _nativeCurrencySymbol(t);
+                    const isTWD = _holdingNativeCurrency(t) === 'TWD';
+                    const netPS = (dv && isFinite(Number(dv.netPerShare)) && Number(dv.netPerShare) > 0) ? Number(dv.netPerShare) : (Number(t.price) || 0);
+                    const total = _dvRecordNetTotal(t);
+                    const twd = total * _nativeFxToTWD(t);
+                    totalTWD += twd;
+                    const gross = dv ? Number(dv.grossPerShare) : NaN;
+                    const grossTxt = (isFinite(gross) && gross > 0) ? `（稅前 ${ccy}${fmtN(gross, 8)}・稅 ${fmtN(Number(dv.taxPct) || 0, 4)}%）` : '';
+                    const note = dv && dv.note ? String(dv.note) : '';
+                    const hasId = t.id !== null && t.id !== undefined && typeof t.id !== 'boolean' && String(t.id).trim() !== '';
+                    const delAttr = hasId
+                        ? `data-dv-id="${_escapeHtml(String(t.id))}" onclick="removeDividendRecord(this.dataset.dvId)"`
+                        : `data-dv-idx="${tradeHistory.indexOf(t)}" onclick="removeDividendRecord(null, Number(this.dataset.dvIdx))"`;   // 沒有 id 的舊紀錄用位置找
+                    const twdStr = !isTWD
+                        ? `<div style="color:#607585;font-size:0.72rem;font-weight:400;margin-top:0.12rem;">≈ ${pv('NT$' + Math.round(twd).toLocaleString('en-US'))}</div>`
+                        : '';
+                    return `
+                    <div style="display:grid;grid-template-columns:1fr auto auto;gap:0.5rem 0.85rem;align-items:center;padding:0.65rem 0;border-bottom:1px solid rgba(255,255,255,0.04);">
+                        <div style="min-width:0;">
+                            <div style="color:#e2e8f0;font-weight:600;font-size:0.85rem;">${_escapeHtml(_dvRecordExDate(t))}・<span class="mono">${_escapeHtml(t.symbol)}</span>・${fmtN(t.qty, 4)} 股</div>
+                            <div style="color:#7e93a6;font-size:0.73rem;margin-top:0.18rem;">每股實收 ${ccy}${fmtN(netPS, 8)}${grossTxt}</div>
+                            ${note ? `<div style="color:#7e93a6;font-size:0.73rem;margin-top:0.18rem;overflow-wrap:anywhere;">${_escapeHtml(note)}</div>` : ''}
+                        </div>
+                        <div class="mono" style="text-align:right;font-weight:700;font-size:0.92rem;color:#60a5fa;">
+                            ${pv(`${ccy}${fmtAmt(total, isTWD)}`)}${twdStr}
+                        </div>
+                        <button ${delAttr} title="刪除紀錄並把成本加回" style="padding:0.25rem 0.6rem;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);border-radius:6px;color:#f87171;font-size:0.78rem;cursor:pointer;text-transform:none;letter-spacing:0;white-space:nowrap;">刪除</button>
+                    </div>`;
+                }).join('');
+            container.innerHTML = `
+            <div class="glass-card" style="margin-top:0.75rem;">
+                <div style="padding:1rem 1.25rem 0.5rem;border-bottom:1px solid rgba(255,255,255,0.06);">
+                    <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:0.5rem;">
+                        <span style="color:#f1f5f9;font-weight:600;font-size:0.9rem;">¤ 配息紀錄（已沖減成本，不計入已實現損益）</span>
+                        ${recs.length ? `<span style="color:#7e93a6;font-size:0.74rem;">累計實收 <span class="mono" style="color:#60a5fa;font-weight:700;">≈ ${pv('NT$' + Math.round(totalTWD).toLocaleString('en-US'))}</span></span>` : ''}
+                    </div>
+                </div>
+                <div style="padding:0.4rem 1.25rem 0.6rem;">${rowsHtml}</div>
             </div>`;
         }
 
@@ -13170,6 +13298,8 @@
                 _redoStack = [];
                 _corporateActionsHistory = [];
                 _corporateActionsRedoStack = [];
+                _dividendRecordsHistory = [];     // v15.989
+                _dividendRecordsRedoStack = [];
                 _syncUndoRedoBtns();
                 localStorage.removeItem(PT_LOCAL_MODIFY_TS);
                 clearTimeout(_autoPushTimer);
@@ -13760,6 +13890,356 @@
             renderAll();
         }
         function updateCurrentPrice(id, newPrice) { const parsed = parseFloat(newPrice); if (isNaN(parsed)) return; saveHistory(); const h = holdings.find(item => item.id === id); if (h) { h.currentPrice = parsed; _markAndAutoPush(['holdings']); } renderAll(); }
+        // #region Dividend Core BEGIN (pure)
+        // v15.989：現金股利沖減成本的純計算核心（算股利淨額、哪些批次適用、新成本、寫入 tradeHistory 的紀錄、還原、彙總）。
+        // 全部是純函式（無 DOM／全域／localStorage／現在時間），時間由呼叫端傳入，可在 Node 單獨測試。
+        function _dvRound8(v) { return Math.round((v + Number.EPSILON) * 1e8) / 1e8; }
+        function _dvLotQty(l) { const q = Number(l && (l.qty ?? l.quantity)); return isFinite(q) ? q : NaN; }
+        function _dvLotCost(l) { const c = Number(l && (l.cost ?? l.costPrice)); return isFinite(c) ? c : NaN; }
+        function _dvCopyLots(lots) { return (Array.isArray(lots) ? lots : []).map(l => Object.assign({}, l)); }
+        // 契約：是否為股利紀錄（tradeHistory 內 type === 'dividend'）。
+        function dvIsDividend(t) { return !!(t && t.type === 'dividend'); }
+        // 契約：每股稅後淨額 = gross * (1 - taxPct/100)，進位到 8 位小數。
+        // taxPct 空值（null／undefined／''）視為 0。gross 非有限數或 <= 0、taxPct 非有限數或不在 [0,100) → 回 null。
+        function dvNetPerShare(gross, taxPct) {
+            if (typeof gross === 'string' && gross.trim() === '') return null;
+            if (gross === null || gross === undefined || typeof gross === 'boolean') return null;
+            const g = Number(gross);
+            if (!isFinite(g) || g <= 0) return null;
+            let t = 0;
+            if (taxPct !== null && taxPct !== undefined && !(typeof taxPct === 'string' && taxPct.trim() === '')) {
+                if (typeof taxPct === 'boolean') return null;
+                t = Number(taxPct);
+            }
+            if (!isFinite(t) || t < 0 || t >= 100) return null;
+            const net = _dvRound8(g * (1 - t / 100));
+            return (net > 0 && isFinite(net)) ? net : null;   // 進位到 8 位後為 0（金額過小）或溢位都視為無效，避免產生無法還原的紀錄
+        }
+        // 契約：計算一次股利對各 FIFO 批次的影響，不修改 lots。
+        //   opts = { exDate:'YYYY-MM-DD', gross, taxPct, includeAll }
+        //   回傳 { ok, reason, netPerShare, eligible[], excluded[], eligibleQty, totalQty, netTotal,
+        //          totalCostBefore, totalCostAfter, avgBefore, avgAfter }；eligible／excluded 元素 { index, qty, cost, date }，index 為原 lots 陣列位置。
+        //   reason：null | 'no_lots' | 'bad_date' | 'bad_amount' | 'no_eligible' | 'cost_too_low'（依此優先序）；ok 僅在 reason 為 null 時為 true。
+        //   適用條件：includeAll，或 lot.date 前 10 碼「嚴格早於」exDate（字串比較）；沒有日期的批次除非 includeAll 否則不適用。
+        //   qty 非有限數或 <= 0.000001 的批次完全忽略。相容舊欄位 quantity／costPrice。
+        //   不能算的數字回 null（例如日期錯誤時無法判斷適用批次，eligible 為 []、與適用有關的金額為 null）。
+        function dvPlan(lots, opts) {
+            opts = opts || {};
+            const usable = [];
+            (Array.isArray(lots) ? lots : []).forEach((l, index) => {
+                const qty = _dvLotQty(l);
+                if (!isFinite(qty) || qty <= 0.000001) return;
+                const cost = _dvLotCost(l);
+                usable.push({ index, qty, cost: isFinite(cost) ? cost : 0, date: String((l && l.date) || '') });
+            });
+            const exDate = opts.exDate;
+            const dateOk = typeof exDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(exDate);
+            const net = dvNetPerShare(opts.gross, opts.taxPct);
+            const includeAll = !!opts.includeAll;
+            const canJudge = includeAll || dateOk;
+            const eligible = [], excluded = [];
+            usable.forEach(u => {
+                const ok = includeAll || (dateOk && u.date !== '' && u.date.slice(0, 10) < exDate);
+                (canJudge && ok ? eligible : excluded).push(u);
+            });
+            const totalQty = _dvRound8(usable.reduce((s, u) => s + u.qty, 0));
+            const totalCostBefore = _dvRound8(usable.reduce((s, u) => s + u.qty * u.cost, 0));
+            const eligibleQty = canJudge ? _dvRound8(eligible.reduce((s, u) => s + u.qty, 0)) : null;
+            const netTotal = (net !== null && eligibleQty !== null) ? _dvRound8(net * eligibleQty) : null;
+            const totalCostAfter = netTotal !== null ? _dvRound8(totalCostBefore - netTotal) : null;
+            const avgBefore = totalQty > 0 ? _dvRound8(totalCostBefore / totalQty) : null;
+            const avgAfter = (totalCostAfter !== null && totalQty > 0) ? _dvRound8(totalCostAfter / totalQty) : null;
+            let reason = null;
+            if (usable.length === 0) reason = 'no_lots';
+            else if (!dateOk) reason = 'bad_date';
+            else if (net === null) reason = 'bad_amount';
+            else if (eligible.length === 0) reason = 'no_eligible';
+            else if (eligible.some(u => _dvRound8(u.cost - net) <= 0)) reason = 'cost_too_low';
+            return { ok: reason === null, reason, netPerShare: net, eligible, excluded, eligibleQty, totalQty, netTotal,
+                totalCostBefore, totalCostAfter, avgBefore, avgAfter };
+        }
+        // 契約：依 plan 回傳「新的」lots 陣列（深拷貝、欄位與順序不變），plan.eligible 各批次 cost 減 netPerShare（8 位小數）。
+        // 若該批次用舊欄位 costPrice 則改 costPrice。plan 為空或 !plan.ok 時 throw Error('dividend plan not ok')。
+        function dvApply(lots, plan) {
+            if (!plan || !plan.ok) throw new Error('dividend plan not ok');
+            const out = _dvCopyLots(lots);
+            plan.eligible.forEach(e => {
+                const l = out[e.index];
+                if (!l) return;
+                const field = (l.cost !== undefined && l.cost !== null) ? 'cost' : 'costPrice';
+                l[field] = _dvRound8(Number(l[field]) - plan.netPerShare);
+            });
+            return out;
+        }
+        // 契約：產生要 append 到 tradeHistory 的股利紀錄。h 提供 symbol／market；opts 同 dvPlan 並可帶 note；meta = { id, createdAt }（由呼叫端傳入）。
+        // qty／price／realizedPL／lotsConsumed[].qty,cost 一律是有限數字（舊版 App 會把此筆當賣出渲染並呼叫 toFixed）；realizedPL 固定為 0。
+        // lotsConsumed 存「被調整批次、調整前」的 qty／cost／date，供 dvReverse 以 date 對回。
+        function dvRecord(h, plan, opts, meta) {
+            return {
+                id: meta.id, type: 'dividend', symbol: h.symbol, market: h.market || 'US',
+                qty: plan.eligibleQty,
+                price: plan.netPerShare,
+                date: opts.exDate + 'T12:00:00.000Z',
+                realizedPL: 0,
+                lotsConsumed: plan.eligible.map(l => ({ qty: l.qty, cost: l.cost, date: l.date })),
+                dividend: { exDate: opts.exDate, grossPerShare: Number(opts.gross), taxPct: Number(opts.taxPct) || 0,
+                    netPerShare: plan.netPerShare, netTotal: plan.netTotal, includeAll: !!opts.includeAll,
+                    note: String(opts.note || '').trim(), createdAt: meta.createdAt }
+            };
+        }
+        // 契約：在「目前」lots 上還原一筆股利（lots 之後可能已部分賣出／賣光／新買／手動改過）。不修改輸入。
+        //   目前批次的 date 字串與 record.lotsConsumed 任一筆 date 完全相同 → cost 加回 record.price；其餘不動。
+        //   沒有日期的批次只在紀錄裡也有無日期批次時才加回。同一個日期加回的股數不超過當時記錄的股數。
+        //   回傳 { lots, restoredQty, missingQty }：restoredQty = 被加回批次的目前 qty 總和；
+        //   missingQty = max(0, record.qty - restoredQty)（當時適用但已不在或已被重建的股數）。
+        //   record 不是股利或 price 不是有限正數 → 回深拷貝與 0／0。
+        function dvReverse(lots, record) {
+            const out = _dvCopyLots(lots);
+            if (!dvIsDividend(record)) return { lots: out, restoredQty: 0, missingQty: 0 };
+            const price = record.price;
+            if (typeof price !== 'number' || !isFinite(price) || price <= 0) return { lots: out, restoredQty: 0, missingQty: 0 };
+            const consumed = Array.isArray(record.lotsConsumed) ? record.lotsConsumed : [];
+            // 每個日期當時被調整的股數（沒有日期的批次記在 '' 底下，只會發生在勾選全部適用時）
+            const left = new Map();
+            consumed.forEach(c => {
+                if (!c || typeof c !== 'object') return;
+                const d = String(c.date || ''), q = _dvLotQty(c);
+                left.set(d, (left.get(d) || 0) + ((isFinite(q) && q > 0) ? q : 0));
+            });
+            let restored = 0;
+            out.forEach(l => {
+                const d = String(l.date || '');
+                if (!left.has(d)) return;
+                const q = _dvLotQty(l), cur = _dvLotCost(l);
+                if (!isFinite(q) || q <= 0.000001 || !isFinite(cur)) return;   // 壞資料或已清空的批次不動
+                if (q > left.get(d) + 0.000001) return;   // 比當時記錄的股數還多 → 是之後才出現、日期字串剛好相同的批次，不動
+                const field = (l.cost !== undefined && l.cost !== null) ? 'cost' : 'costPrice';
+                l[field] = _dvRound8(cur + price);
+                left.set(d, left.get(d) - q);
+                restored += q;
+            });
+            const restoredQty = _dvRound8(restored);
+            const recQty = Number(record.qty);
+            const missingQty = _dvRound8(Math.max(0, (isFinite(recQty) ? recQty : 0) - restoredQty));
+            return { lots: out, restoredQty, missingQty };
+        }
+        // 契約：從 tradeHistory 挑出股利紀錄。回傳 { records, bySymbol }；records 為原物件參照、原順序；
+        // bySymbol[symbol] = { symbol, market, count, netTotal }，netTotal 加總 dividend.netTotal（缺時退回 qty * price）。非陣列輸入回空結果。
+        function dvSummarize(tradeHistory) {
+            const records = [], bySymbol = {};
+            if (!Array.isArray(tradeHistory)) return { records, bySymbol };
+            tradeHistory.forEach(t => {
+                if (!dvIsDividend(t)) return;
+                records.push(t);
+                let n = Number(t.dividend && t.dividend.netTotal);
+                if (!(t.dividend && t.dividend.netTotal !== null && t.dividend.netTotal !== undefined && isFinite(n))) n = Number(t.qty) * Number(t.price);
+                if (!isFinite(n)) n = 0;
+                const s = bySymbol[t.symbol] || (bySymbol[t.symbol] = { symbol: t.symbol, market: t.market, count: 0, netTotal: 0 });
+                s.count += 1;
+                s.netTotal = _dvRound8(s.netTotal + n);
+            });
+            return { records, bySymbol };
+        }
+        // #endregion Dividend Core END
+        // ==================== v15.989 配息（沖減成本）工具 ====================
+        // 紀錄寫入既有 tradeHistory（type: 'dividend'，由 dvRecord 產生）：不新增 localStorage key、不新增 Gist 欄位，
+        // 同步只走與賣出相同的 _markAndAutoPush(['holdings', 'tradeHistory'])。舊版裝置會把它顯示成損益 0 的賣出。
+        const _DV_REASON_TEXT = {
+            no_lots: '這檔沒有可調整的批次',
+            bad_date: '請選擇除息日',
+            bad_amount: '請輸入每股配息（大於 0），稅率需在 0–100 之間',
+            no_eligible: '除息日之前沒有買進批次；批次日期是輸入交易的時間，若不準可勾選「除息日當天及之後買進的批次也適用」',
+            cost_too_low: '每股實收大於或等於某個批次的成本，無法自動調整，請改用手動修改成本價'
+        };
+        function _dvReasonText(reason) { return _DV_REASON_TEXT[reason] || '配息資料有誤，請檢查輸入'; }
+        // 備註只留單行文字（tab／換行換成空白）
+        function _dvCleanNote(s) { return String(s || '').replace(/[\t\r\n]+/g, ' ').trim(); }
+        function _dvMoney(v, h, max) { return pv(`${_nativeCurrencySymbol(h)}${_caFmt(v, max)}`); }
+        // 除息日／實收總額：舊版 CSV 來回後可能沒有 dividend 物件 → 退回 date 前 10 碼、qty * price
+        function _dvRecordExDate(t) { return String((t && t.dividend && t.dividend.exDate) || (t && t.date) || '').slice(0, 10); }
+        function _dvRecordNetTotal(t) {
+            const d = t && t.dividend;
+            const n = Number(d && d.netTotal);
+            if (d && d.netTotal !== null && d.netTotal !== undefined && isFinite(n)) return n;
+            const q = Number(t && t.qty) * Number(t && t.price);
+            return isFinite(q) ? q : 0;
+        }
+        // 平均成本 = 批次加權平均，四捨五入方式與買進路徑相同（toFixed(4)）；沒有股數回 null（不動 costPrice）
+        function _dvLotsAvgCost(lots) {
+            let q = 0, c = 0;
+            (Array.isArray(lots) ? lots : []).forEach(l => {
+                const lq = _caNum(l && (l.qty ?? l.quantity));
+                q += lq;
+                c += lq * _caNum(l && (l.cost ?? l.costPrice));
+            });
+            return q > 0 ? parseFloat((c / q).toFixed(4)) : null;
+        }
+        // 批次檢視（不改動持倉）：沒有 lots 的舊持倉，用與 _ensureLots 相同的單一批次，但到真正套用時才寫回 h
+        function _dvLotsView(h) {
+            if (Array.isArray(h.lots) && h.lots.length > 0) return h.lots;
+            return [{ qty: h.quantity, cost: h.costPrice, date: h.addedDate || new Date().toISOString() }];
+        }
+        // tradeHistory 內不重複的數字 id（舊賣出可能沒有 id）
+        function _dvNewTradeId() {
+            const used = new Set((tradeHistory || []).map(t => t && t.id).filter(v => v !== null && v !== undefined).map(String));
+            let id = Date.now();
+            while (used.has(String(id))) id++;
+            return id;
+        }
+        function _dvRerenderRealizedIfVisible() {
+            if (document.getElementById('tab-pane-6')?.classList.contains('active')) renderRealizedTab();
+        }
+        // fingerprint 閘門（同 renderCorporateActionTool）：60 秒自動刷新時資料沒變就不碰 DOM，不會蓋掉輸入中的欄位
+        let _dvToolFingerprint = null;
+        function renderDividendTool() {
+            const sel = document.getElementById('dv-symbol');
+            if (!sel) return;
+            const list = holdings.filter(h => _caNum(h.quantity) > 0);
+            let _fp = '';
+            try {
+                _fp = list.map(h => [h.symbol, h.market || '', h.quantity, h.costPrice,
+                        (Array.isArray(h.lots) ? h.lots : []).map(l => `${l && (l.qty ?? l.quantity)}@${l && (l.cost ?? l.costPrice)}@${l && l.date}`).join(';')].join('|')).join(',')
+                    + '#d' + (tradeHistory || []).filter(dvIsDividend).map(t => [t.id, t.symbol, t.date, t.price].join(':')).join(',')
+                    + '#pv' + (_privacyMode ? 1 : 0);
+            } catch(_) { _fp = 'err' + Date.now(); }
+            if (_fp === _dvToolFingerprint) return;
+            _dvToolFingerprint = _fp;
+            const prev = sel.value;
+            sel.innerHTML = list.length
+                ? list.map(h => `<option value="${_escapeHtml(h.symbol)}">${_escapeHtml(h.market || getSymbolMarket(h.symbol))} ${_escapeHtml(h.symbol)}</option>`).join('')
+                : '<option value="">無持倉</option>';
+            if (prev && list.some(h => h.symbol === prev)) sel.value = prev;
+            const dateEl = document.getElementById('dv-exdate');
+            if (dateEl && !dateEl.value) dateEl.value = _caToday();
+            const recent = document.getElementById('dv-recent');
+            if (recent) {
+                const rows = dvSummarize(tradeHistory).records.slice(-3).reverse();
+                recent.innerHTML = rows.length
+                    ? '<div>最近配息紀錄（全部紀錄在已實現損益頁）</div>' + rows.map(t =>
+                        `<div>${_escapeHtml(_dvRecordExDate(t))} ${_escapeHtml(t.symbol)} 每股實收 ${_nativeCurrencySymbol(t)}${_caFmt(t.price, 8)}</div>`).join('')
+                    : '尚無配息紀錄（全部紀錄在已實現損益頁）';
+            }
+            previewDividend();
+        }
+        function _getDividendDraft() {
+            const symbol = (document.getElementById('dv-symbol')?.value || '').trim();
+            const h = symbol ? (holdings.find(x => x.symbol === symbol && _caNum(x.quantity) > 0) || null) : null;
+            const opts = {
+                exDate: (document.getElementById('dv-exdate')?.value || '').trim(),
+                gross: document.getElementById('dv-gross')?.value ?? '',
+                taxPct: document.getElementById('dv-tax')?.value ?? '',
+                includeAll: !!document.getElementById('dv-include-all')?.checked,
+                note: _dvCleanNote(document.getElementById('dv-note')?.value)
+            };
+            return { symbol, h, opts };
+        }
+        function previewDividend() {
+            const box = document.getElementById('dv-preview');
+            if (!box) return;
+            const d = _getDividendDraft();
+            if (!d.h) { box.innerHTML = '<span style="color:#7e93a6;">請先選擇有效持倉。</span>'; return; }
+            const h = d.h;
+            const plan = dvPlan(_dvLotsView(h), d.opts);
+            // 有批次被排除時列出（日期＋股數），讓使用者決定要不要勾「當天及之後買進的也適用」
+            const excludedHtml = (plan.reason !== 'no_lots' && plan.reason !== 'bad_date' && plan.excluded.length > 0)
+                ? `<div style="color:#fbbf24;margin-top:0.35rem;">不適用的批次（除息日當天或之後買進）：${plan.excluded.map(l =>
+                    `${_escapeHtml(l.date ? l.date.slice(0, 10) : '無日期')} ${_caFmt(l.qty, 8)} 股`).join('、')}</div>`
+                : '';
+            if (!plan.ok) {
+                // 還沒輸入每股配息時用灰字提示，其餘錯誤用黃字
+                const idle = plan.reason === 'bad_amount' && String(d.opts.gross).trim() === '';
+                box.innerHTML = `<span style="color:${idle ? '#7e93a6' : '#fbbf24'};">${_escapeHtml(_dvReasonText(plan.reason))}</span>${excludedHtml}`;
+                return;
+            }
+            box.innerHTML = `
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:0.4rem 0.75rem;">
+                    <div><span style="color:#607585;">適用股數</span><br><b style="color:#e2e8f0;">${_caFmt(plan.eligibleQty, 8)} 股（共 ${_caFmt(plan.totalQty, 8)} 股）</b></div>
+                    <div><span style="color:#607585;">每股實收</span><br><b style="color:#60a5fa;">${_dvMoney(plan.netPerShare, h, 8)}</b></div>
+                    <div><span style="color:#607585;">實收總額</span><br><b style="color:#a8bdd0;">${_caMoney(plan.netTotal, h)}</b></div>
+                    <div><span style="color:#607585;">平均成本</span><br><b style="color:#60a5fa;">${_caMoney(plan.avgBefore, h)} → ${_caMoney(plan.avgAfter, h)}</b></div>
+                </div>${excludedHtml}`;
+        }
+        function applyDividend() {
+            const d = _getDividendDraft();
+            if (!d.h) { showWarnToast('請先選擇持倉標的', 2500); return; }
+            const h = d.h;
+            const lotsView = _dvLotsView(h);   // 確認前不改動持倉
+            const plan = dvPlan(lotsView, d.opts);
+            if (!plan.ok) { showWarnToast(_dvReasonText(plan.reason), 5000); return; }
+            const ccy = _nativeCurrencySymbol(h);
+            const exDate = d.opts.exDate;
+            if ((tradeHistory || []).some(t => dvIsDividend(t) && t.symbol === h.symbol && _dvRecordExDate(t) === exDate)
+                && !confirm(`${h.symbol} 在除息日 ${exDate} 已經有一筆配息紀錄。\n\n再套用會把成本再減一次，確定要套用第二次？`)) return;
+            const taxPct = Number(d.opts.taxPct) || 0;
+            const ok = confirm(`確定套用 ${h.symbol} 配息？\n\n除息日 ${exDate}\n每股配息 ${ccy}${_caFmt(d.opts.gross, 8)}・預扣稅 ${_caFmt(taxPct, 4)}%・每股實收 ${ccy}${_caFmt(plan.netPerShare, 8)}\n適用 ${_caFmt(plan.eligibleQty, 8)} 股（共 ${_caFmt(plan.totalQty, 8)} 股）\n實收總額 ${ccy}${_caFmt(plan.netTotal, 4)}\n平均成本 ${ccy}${_caFmt(plan.avgBefore, 6)} → ${ccy}${_caFmt(plan.avgAfter, 6)}\n\n只調整批次成本，不會動現金欄位；可按「上一步」還原。`);
+            if (!ok) return;
+            saveHistory();
+            h.lots = dvApply(lotsView, plan);
+            const avg = _dvLotsAvgCost(h.lots);
+            if (avg !== null) h.costPrice = avg;
+            tradeHistory.push(dvRecord({ symbol: h.symbol, market: h.market || getSymbolMarket(h.symbol) }, plan, d.opts, { id: _dvNewTradeId(), createdAt: new Date().toISOString() }));
+            saveTradeHistory(); saveToStorage(); _markAndAutoPush(['holdings', 'tradeHistory']);
+            const grossEl = document.getElementById('dv-gross'); if (grossEl) grossEl.value = '';
+            const noteEl = document.getElementById('dv-note'); if (noteEl) noteEl.value = '';
+            renderAll();
+            showImportToast(`✅ 已套用 ${h.symbol} 配息（除息日 ${exDate}）：${_caFmt(plan.eligibleQty, 8)} 股成本各減 ${ccy}${_caFmt(plan.netPerShare, 8)}`, 3500);
+        }
+        // 這筆配息之後，這檔（含轉換的來源／目標代號）有沒有股票分割／轉換紀錄；任一邊沒有建立時間就無法判斷先後 → 保守視為有
+        function _dvHasLaterCorporateAction(rec) {
+            const key = _cleanSymbolKey(rec.symbol);
+            const created = Date.parse(rec.dividend && rec.dividend.createdAt);
+            return (corporateActions || []).some(a => {
+                if (!a || ![a.symbol, a.sourceSymbol, a.targetSymbol].some(s => s && _cleanSymbolKey(s) === key)) return false;
+                const at = Date.parse(a.createdAt);
+                return !isFinite(created) || !isFinite(at) || at > created;
+            });
+        }
+        // 只刪紀錄、不動成本（仍可按「上一步」還原）
+        function _dvRemoveRecordOnly(rec) {
+            saveHistory();
+            tradeHistory = tradeHistory.filter(t => t !== rec);
+            saveTradeHistory();
+            _markAndAutoPush(['tradeHistory']);
+            renderAll();
+            _dvRerenderRealizedIfVisible();
+            showImportToast(`已刪除 ${rec.symbol} 配息紀錄（成本未調整）`, 3000);
+        }
+        // 刪除配息紀錄 = 把成本加回（dvReverse：依批次日期對回當時適用的批次）
+        function removeDividendRecord(id, idx) {
+            const list = tradeHistory || [];
+            // 有 id 用 id 找；沒有 id 的舊紀錄用位置找（必須仍是一筆沒有 id 的配息紀錄）
+            const rec = (id !== null && id !== undefined)
+                ? list.find(t => dvIsDividend(t) && String(t.id) === String(id))
+                : ((Number.isInteger(idx) && dvIsDividend(list[idx]) && (list[idx].id === null || list[idx].id === undefined || String(list[idx].id).trim() === '')) ? list[idx] : null);
+            if (!rec) { showWarnToast('找不到這筆配息紀錄，請重新整理後再試', 3000); return; }
+            if (_dvHasLaterCorporateAction(rec)) {
+                const blockMsg = '這筆配息之後這檔做過股票分割／轉換，每股金額的尺度已不同，無法自動加回；請手動調整成本價後再刪除紀錄';
+                showWarnToast(blockMsg, 8000);
+                if (confirm(`${blockMsg}\n\n要只刪除這筆紀錄、不調整成本嗎？`)) _dvRemoveRecordOnly(rec);
+                return;
+            }
+            const h = holdings.find(x => x.symbol === rec.symbol && _caNum(x.quantity) > 0) || holdings.find(x => x.symbol === rec.symbol);
+            if (!h) {
+                if (confirm(`${rec.symbol} 這檔已無持倉，只刪除紀錄、不調整成本？`)) _dvRemoveRecordOnly(rec);
+                return;
+            }
+            const rev = dvReverse(Array.isArray(h.lots) ? h.lots : [], rec);
+            if (!(rev.restoredQty > 0)) {
+                if (confirm(`找不到 ${rec.symbol} 這筆配息當時適用的批次（已賣出或批次已被重建），只刪除紀錄、不調整成本？`)) _dvRemoveRecordOnly(rec);
+                return;
+            }
+            const ccy = _nativeCurrencySymbol(rec);
+            const missingTxt = rev.missingQty > 0 ? `；${_caFmt(rev.missingQty, 8)} 股已賣出或批次已被重建，不調整` : '';
+            if (!confirm(`刪除 ${rec.symbol}（除息日 ${_dvRecordExDate(rec)}）的配息紀錄？\n\n將把 ${_caFmt(rev.restoredQty, 8)} 股的成本各加回 ${ccy}${_caFmt(rec.price, 8)}${missingTxt}。`)) return;
+            saveHistory();
+            h.lots = rev.lots;
+            const avg = _dvLotsAvgCost(h.lots);
+            if (avg !== null) h.costPrice = avg;
+            tradeHistory = tradeHistory.filter(t => t !== rec);
+            saveTradeHistory(); saveToStorage(); _markAndAutoPush(['holdings', 'tradeHistory']); renderAll();
+            _dvRerenderRealizedIfVisible();
+            showImportToast(`✅ 已刪除 ${rec.symbol} 配息紀錄，${_caFmt(rev.restoredQty, 8)} 股成本已加回`, 3000);
+        }
         // ==================== v15.920 公司行動 / 股票分割 ====================
         function _caNum(v) { const n = parseFloat(v); return isFinite(n) ? n : 0; }
         function _caRoundQty(v) { return parseFloat((Math.round((v + Number.EPSILON) * 100000000) / 100000000).toFixed(8)); }
@@ -14098,7 +14578,7 @@ function _isLegacy9747Holding(h) {
                     <div><span style="color:#607585;">市值</span><br><b style="color:#a8bdd0;">${_caMoney(p.marketValueBefore, p.h)} → ${_caMoney(p.marketValueAfter, p.h)}</b></div>
                 </div>${warn}${historyWarn}${quoteNote}`;
         }
-        function _hasTradeAfterActionDate(symbol, actionDate) { return !!actionDate && tradeHistory.some(t => t.symbol === symbol && String(t.date || '').slice(0,10) > actionDate); }
+        function _hasTradeAfterActionDate(symbol, actionDate) { return !!actionDate && tradeHistory.some(t => !dvIsDividend(t) && t.symbol === symbol && String(t.date || '').slice(0,10) > actionDate); }   // v15.989：配息不是賣出，不擋分割
         function _hasLotAfterActionDate(h, actionDate) { if (!actionDate) return false; try { _ensureLots(h); } catch(_) {} return (h.lots || []).some(l => String(l.date || '').slice(0,10) > actionDate); }
         function _caPlanIgnored(plan) {
             return !!(plan?.ignoredUntil && new Date(plan.ignoredUntil).getTime() > Date.now());
@@ -14617,12 +15097,24 @@ function _isLegacy9747Holding(h) {
                 const tFirst = (tLines[0] || '').replace(/"/g, '').toLowerCase();
                 const tHasHeader = tFirst.includes('symbol') || tFirst.includes('qty') || tFirst.includes('price');
                 const tDataLines = tHasHeader ? tLines.slice(1) : tLines;
+                let _dvImportId = Date.now();   // v15.989：匯入的配息紀錄給不重複的數字 id（匯入會整批取代 tradeHistory）
+                // v15.989：成本批次只留數字欄位（v15.988 以前的版本會對 qty／cost 呼叫 toFixed，遇到字串或 null 會出錯）
+                const _finNum = v => { const n = parseFloat(v); return isFinite(n) ? n : 0; };
+                const _cleanLc = a => (Array.isArray(a) ? a : []).filter(l => l && typeof l === 'object' && !Array.isArray(l))
+                    .map(l => ({ qty: _finNum(l.qty ?? l.quantity), cost: _finNum(l.cost ?? l.costPrice), date: String(l.date || '') }));
                 tDataLines.forEach(line => {
                     const c = parseCSVLine(line);
                     if (!c[0]) return;
                     let lc = [];
                     if (c[6]) { try { lc = JSON.parse(c[6]); } catch(_) {} }
-                    importedTrades.push({ symbol: c[0], market: c[1]||'US', qty: parseFloat(c[2])||0, price: parseFloat(c[3])||0, date: c[4]||'', realizedPL: parseFloat(c[5])||0, lotsConsumed: lc });
+                    // v15.989：第 8 欄 Type = dividend → 還原成配息紀錄；第 9 欄 Dividend JSON 壞掉或缺少都可以（顯示時退回 qty／price／date）
+                    if (String(c[7] || '').trim().toLowerCase() === 'dividend') {
+                        const entry = { id: _dvImportId++, type: 'dividend', symbol: c[0], market: c[1]||'US', qty: _finNum(c[2]), price: _finNum(c[3]), date: c[4]||'', realizedPL: 0, lotsConsumed: _cleanLc(lc) };
+                        if (c[8]) { try { const dv = JSON.parse(c[8]); if (dv && typeof dv === 'object' && !Array.isArray(dv)) entry.dividend = dv; } catch(_) {} }
+                        importedTrades.push(entry);
+                        return;
+                    }
+                    importedTrades.push({ symbol: c[0], market: c[1]||'US', qty: parseFloat(c[2])||0, price: parseFloat(c[3])||0, date: c[4]||'', realizedPL: parseFloat(c[5])||0, lotsConsumed: _cleanLc(lc) });
                 });
             }
 
@@ -14943,20 +15435,30 @@ function _isLegacy9747Holding(h) {
             showImportToast('✅ 報價與分析數據已全部更新完成', 2500);
         }
 
+        // v15.989：把 JSON 放進 CSV 的一格。用 RFC 4180 引號包起來、內部 " 改 ""（parseCSVLine 會還原）；
+        // 沒包引號的 JSON 會被 parseCSVLine 去掉所有 " 而無法解析。JSON.stringify 不會產生 tab／換行，
+        // 字串內的方括號另改成 unicode 跳脫（JSON.parse 會還原），避免備註剛好含「[Deposits]」這類區段標記被誤切。
+        function _csvJsonCell(obj) {
+            const json = JSON.stringify(obj).replace(/"(?:[^"\\]|\\.)*"/g, s => s.replace(/\[/g, '\\u005b').replace(/\]/g, '\\u005d'));
+            return '"' + json.replace(/"/g, '""') + '"';
+        }
         function exportHoldings() {
             if (holdings.length === 0 && tradeHistory.length === 0 && deposits.length === 0 && loans.length === 0 && corporateActions.length === 0 && corporateActionPlans.length === 0) return alert('尚無持倉、交易、存款、貸款或公司行動紀錄');
             // ── Holdings ──
             const hRows = [['Symbol','Market','Name','Quantity','Cost Price','Current Price','Added Date','Lots']];
             holdings.forEach(h => {
-                hRows.push([h.symbol, h.market, h.name||'', h.quantity, h.costPrice, h.currentPrice, h.addedDate||'', JSON.stringify(h.lots||[])]);
+                hRows.push([h.symbol, h.market, h.name||'', h.quantity, h.costPrice, h.currentPrice, h.addedDate||'', _csvJsonCell(h.lots||[])]);   // v15.989：原本沒包引號，匯入時 lots 解析失敗（既有問題）
             });
             let csv = hRows.map(r => r.join('\t')).join('\n');
             // ── TradeHistory（已實現損益）──
             if (tradeHistory.length > 0) {
                 csv += '\n\n[TradeHistory]\n';
-                const tRows = [['Symbol','Market','Qty','Price','Date','RealizedPL','LotsConsumed']];
+                // v15.989：前 7 欄位置不變（舊版只讀這 7 欄）；新增 Type（dividend／sell）與 Dividend（配息 JSON，賣出留空）
+                const tRows = [['Symbol','Market','Qty','Price','Date','RealizedPL','LotsConsumed','Type','Dividend']];
                 tradeHistory.forEach(t => {
-                    tRows.push([t.symbol, t.market||'US', t.qty, t.price, t.date, t.realizedPL, JSON.stringify(t.lotsConsumed||[])]);
+                    const isDiv = dvIsDividend(t);
+                    tRows.push([t.symbol, t.market||'US', t.qty, t.price, t.date, t.realizedPL, _csvJsonCell(t.lotsConsumed||[]),
+                        isDiv ? 'dividend' : 'sell', (isDiv && t.dividend) ? _csvJsonCell(t.dividend) : '']);
                 });
                 csv += tRows.map(r => r.join('\t')).join('\n');
             }
@@ -18452,8 +18954,9 @@ function _isLegacy9747Holding(h) {
                               && _isFsaSupported()
                               && localStorage.getItem(STORAGE_KEYS.localSyncEnabled) === '1';
             if (!_hasGistInit && !_hasFsaInit) {
-                if (tradeHistory.length > 0) {
-                    tradeHistory = [];
+                // v15.989：配息紀錄保留（其成本效果在 holdings 裡，holdings 不會被清，清掉紀錄就無法刪除還原）
+                if (tradeHistory.some(t => !dvIsDividend(t))) {
+                    tradeHistory = tradeHistory.filter(dvIsDividend);
                     try { saveTradeHistory(); } catch(_) {}
                 }
             }
