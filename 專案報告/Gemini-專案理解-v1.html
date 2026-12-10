@@ -1,0 +1,1040 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Portfolio Tracker 專案理解報告（v1 — 純原始碼判讀）</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;600;700&family=Noto+Sans+TC:wght@400;500;600;700;800&family=Noto+Serif+TC:wght@600;700;900&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg-deep: #050b16;
+    --bg-base: #0a1628;
+    --bg-card: rgba(13, 26, 48, 0.72);
+    --bg-card-solid: #0d1a30;
+    --bg-code: #060e1d;
+    --border: rgba(96, 165, 250, 0.18);
+    --border-strong: rgba(96, 165, 250, 0.38);
+    --blue: #60a5fa;
+    --blue-deep: #2563eb;
+    --blue-soft: #93c5fd;
+    --green: #10b981;
+    --amber: #fbbf24;
+    --red: #ef4444;
+    --purple: #a78bfa;
+    --text: #e2e8f0;
+    --text-muted: #94a3b8;
+    --text-dim: #64748b;
+    --font-sans: 'Noto Sans TC', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+    --font-serif: 'Noto Serif TC', Georgia, serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, SFMono-Regular, Consolas, monospace;
+  }
+
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body {
+    margin: 0;
+    background:
+      radial-gradient(ellipse 80% 50% at 15% -10%, rgba(37, 99, 235, 0.22), transparent 65%),
+      radial-gradient(ellipse 60% 45% at 85% 5%, rgba(16, 185, 129, 0.10), transparent 60%),
+      linear-gradient(180deg, var(--bg-deep) 0%, var(--bg-base) 45%, #07101f 100%);
+    color: var(--text);
+    font-family: var(--font-sans);
+    line-height: 1.72;
+    min-height: 100vh;
+    position: relative;
+  }
+
+  /* Subtle blueprint grid background */
+  body::before {
+    content: "";
+    position: fixed;
+    inset: 0;
+    background-image:
+      linear-gradient(rgba(96, 165, 250, 0.035) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(96, 165, 250, 0.035) 1px, transparent 1px);
+    background-size: 36px 36px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .layout {
+    position: relative;
+    z-index: 1;
+    max-width: 1360px;
+    margin: 0 auto;
+    padding: 2rem 1.5rem 4rem;
+    display: grid;
+    grid-template-columns: 260px minmax(0, 1fr);
+    gap: 2rem;
+    align-items: start;
+  }
+
+  /* Sidebar TOC */
+  .sidebar {
+    position: sticky;
+    top: 1.5rem;
+    background: var(--bg-card);
+    backdrop-filter: blur(16px);
+    -webkit-backdrop-filter: blur(16px);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 1.25rem 1rem;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+  }
+  .sidebar-brand {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding-bottom: 0.9rem;
+    margin-bottom: 0.9rem;
+    border-bottom: 1px solid var(--border);
+  }
+  .sidebar-badge {
+    width: 34px; height: 34px;
+    border-radius: 9px;
+    background: linear-gradient(135deg, rgba(37, 99, 235, 0.35), rgba(96, 165, 250, 0.15));
+    border: 1px solid var(--border-strong);
+    display: grid; place-items: center;
+    color: var(--blue);
+    font-weight: 800;
+    font-family: var(--font-mono);
+    font-size: 0.85rem;
+  }
+  .sidebar-title { font-size: 0.92rem; font-weight: 700; color: #f8fafc; line-height: 1.25; }
+  .sidebar-sub { font-size: 0.72rem; color: var(--amber); font-family: var(--font-mono); }
+
+  .toc { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 0.22rem; }
+  .toc a {
+    display: flex; align-items: center; gap: 0.55rem;
+    padding: 0.45rem 0.65rem;
+    border-radius: 8px;
+    color: var(--text-muted);
+    text-decoration: none;
+    font-size: 0.82rem;
+    font-weight: 500;
+    transition: all 0.18s ease;
+    border-left: 2px solid transparent;
+  }
+  .toc a:hover { background: rgba(96, 165, 250, 0.08); color: var(--text); }
+  .toc a.active {
+    background: rgba(37, 99, 235, 0.16);
+    color: var(--blue-soft);
+    border-left-color: var(--blue);
+    font-weight: 700;
+  }
+  .ic {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    font-style: normal;
+    font-family: var(--font-mono);
+    color: var(--blue);
+    width: 1.2em;
+    flex-shrink: 0;
+  }
+
+  .sidebar-meta {
+    margin-top: 1rem;
+    padding-top: 0.9rem;
+    border-top: 1px solid var(--border);
+    font-size: 0.73rem;
+    color: var(--text-dim);
+    display: flex;
+    flex-direction: column;
+    gap: 0.3rem;
+  }
+  .sidebar-meta code { font-size: 0.71rem; }
+
+  /* Main content */
+  main { display: flex; flex-direction: column; gap: 1.75rem; min-width: 0; }
+
+  /* Hero */
+  .hero {
+    position: relative;
+    overflow: hidden;
+    background: linear-gradient(135deg, rgba(15, 32, 62, 0.92) 0%, rgba(10, 22, 40, 0.88) 100%);
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    padding: 2.25rem 2.25rem 2rem;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.5);
+  }
+  .hero::after {
+    content: "";
+    position: absolute;
+    right: -60px; top: -60px;
+    width: 280px; height: 280px;
+    background: radial-gradient(circle, rgba(96, 165, 250, 0.18), transparent 70%);
+    pointer-events: none;
+  }
+  .pill-row { display: flex; flex-wrap: wrap; gap: 0.55rem; margin-bottom: 1rem; }
+  .pill {
+    display: inline-flex; align-items: center; gap: 0.4rem;
+    padding: 0.28rem 0.75rem;
+    border-radius: 999px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    font-family: var(--font-mono);
+    border: 1px solid;
+  }
+  .pill-amber { background: rgba(251, 191, 36, 0.12); color: var(--amber); border-color: rgba(251, 191, 36, 0.35); }
+  .pill-blue { background: rgba(96, 165, 250, 0.12); color: var(--blue-soft); border-color: rgba(96, 165, 250, 0.35); }
+  .pill-green { background: rgba(16, 185, 129, 0.12); color: var(--green); border-color: rgba(16, 185, 129, 0.35); }
+  .pill-red { background: rgba(239, 68, 68, 0.12); color: #fca5a5; border-color: rgba(239, 68, 68, 0.35); }
+
+  h1 {
+    font-family: var(--font-serif);
+    font-size: clamp(1.75rem, 3vw, 2.45rem);
+    font-weight: 900;
+    margin: 0 0 0.65rem;
+    color: #f8fafc;
+    letter-spacing: 0.01em;
+    line-height: 1.25;
+  }
+  .hero-desc {
+    color: #cbd5e1;
+    font-size: 0.98rem;
+    max-width: 78ch;
+    margin: 0 0 1.6rem;
+  }
+
+  .kpi-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+    gap: 0.85rem;
+  }
+  .kpi {
+    background: rgba(6, 13, 26, 0.6);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 0.85rem 1rem;
+  }
+  .kpi-label { font-size: 0.74rem; color: var(--text-muted); margin-bottom: 0.25rem; }
+  .kpi-val { font-family: var(--font-mono); font-size: 1.32rem; font-weight: 800; color: #f8fafc; }
+  .kpi-sub { font-size: 0.72rem; color: var(--text-dim); margin-top: 0.15rem; }
+
+  /* Cards & Sections */
+  section.glass-card {
+    background: var(--bg-card);
+    backdrop-filter: blur(14px);
+    -webkit-backdrop-filter: blur(14px);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 1.85rem 2rem;
+    box-shadow: 0 16px 42px rgba(0, 0, 0, 0.36);
+    scroll-margin-top: 1.5rem;
+  }
+  .sec-head {
+    display: flex; align-items: baseline; justify-content: space-between; flex-wrap: wrap; gap: 0.6rem;
+    padding-bottom: 0.85rem;
+    margin-bottom: 1.25rem;
+    border-bottom: 1px solid var(--border);
+  }
+  h2 {
+    font-family: var(--font-serif);
+    font-size: 1.38rem;
+    font-weight: 700;
+    margin: 0;
+    color: #f8fafc;
+    display: flex; align-items: center; gap: 0.55rem;
+  }
+  .sec-tag {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--blue);
+    background: rgba(96, 165, 250, 0.1);
+    border: 1px solid rgba(96, 165, 250, 0.25);
+    padding: 0.18rem 0.6rem;
+    border-radius: 6px;
+  }
+  h3 {
+    font-size: 1.04rem;
+    font-weight: 700;
+    color: var(--blue-soft);
+    margin: 1.4rem 0 0.6rem;
+    display: flex; align-items: center; gap: 0.45rem;
+  }
+  p { margin: 0 0 0.85rem; color: #cbd5e1; }
+  ul, ol { margin: 0 0 1rem; padding-left: 1.3rem; color: #cbd5e1; }
+  li { margin-bottom: 0.4rem; }
+
+  code {
+    font-family: var(--font-mono);
+    font-size: 0.83em;
+    background: rgba(6, 14, 29, 0.85);
+    border: 1px solid rgba(96, 165, 250, 0.18);
+    color: #93c5fd;
+    padding: 0.1rem 0.38rem;
+    border-radius: 5px;
+  }
+
+  /* Callouts */
+  .callout {
+    border-radius: 12px;
+    padding: 1rem 1.15rem;
+    margin: 1rem 0;
+    border: 1px solid;
+    font-size: 0.92rem;
+  }
+  .callout-title { font-weight: 700; margin-bottom: 0.35rem; display: flex; align-items: center; gap: 0.45rem; }
+  .callout-blue { background: rgba(37, 99, 235, 0.1); border-color: rgba(96, 165, 250, 0.3); }
+  .callout-blue .callout-title { color: var(--blue); }
+  .callout-amber { background: rgba(251, 191, 36, 0.08); border-color: rgba(251, 191, 36, 0.32); }
+  .callout-amber .callout-title { color: var(--amber); }
+  .callout-red { background: rgba(239, 68, 68, 0.09); border-color: rgba(239, 68, 68, 0.32); }
+  .callout-red .callout-title { color: #fca5a5; }
+  .callout-green { background: rgba(16, 185, 129, 0.09); border-color: rgba(16, 185, 129, 0.32); }
+  .callout-green .callout-title { color: var(--green); }
+
+  /* Tables */
+  .table-wrap { overflow-x: auto; margin: 0.85rem 0 1.2rem; border-radius: 12px; border: 1px solid var(--border); }
+  table { width: 100%; border-collapse: collapse; font-size: 0.86rem; background: rgba(6, 13, 26, 0.45); }
+  th {
+    text-align: left;
+    padding: 0.72rem 0.85rem;
+    background: rgba(15, 34, 68, 0.85);
+    color: var(--blue-soft);
+    font-weight: 700;
+    border-bottom: 1px solid var(--border-strong);
+    white-space: nowrap;
+  }
+  td {
+    padding: 0.68rem 0.85rem;
+    border-bottom: 1px solid rgba(96, 165, 250, 0.1);
+    color: #cbd5e1;
+    vertical-align: top;
+  }
+  tr:last-child td { border-bottom: none; }
+  tr:hover td { background: rgba(96, 165, 250, 0.04); }
+
+  /* Cards grid */
+  .grid-2 { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 1rem; margin: 0.75rem 0; }
+  .grid-3 { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 0.9rem; margin: 0.75rem 0; }
+  .mini-card {
+    background: rgba(6, 13, 26, 0.58);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1rem 1.1rem;
+  }
+  .mini-card h4 {
+    margin: 0 0 0.45rem;
+    font-size: 0.94rem;
+    color: #f1f5f9;
+    display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
+  }
+  .mini-card p, .mini-card ul { font-size: 0.84rem; margin-bottom: 0; }
+
+  .tag {
+    font-family: var(--font-mono);
+    font-size: 0.7rem;
+    padding: 0.12rem 0.45rem;
+    border-radius: 5px;
+    font-weight: 600;
+  }
+  .t-blue { background: rgba(96, 165, 250, 0.15); color: var(--blue-soft); }
+  .t-green { background: rgba(16, 185, 129, 0.15); color: var(--green); }
+  .t-amber { background: rgba(251, 191, 36, 0.15); color: var(--amber); }
+  .t-red { background: rgba(239, 68, 68, 0.15); color: #fca5a5; }
+  .t-purple { background: rgba(167, 139, 250, 0.15); color: var(--purple); }
+
+  /* SVG Diagram Container */
+  .diagram-box {
+    background: rgba(5, 11, 22, 0.85);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 1rem;
+    margin: 1rem 0 1.25rem;
+    overflow-x: auto;
+  }
+  .diagram-caption {
+    font-size: 0.78rem;
+    color: var(--text-dim);
+    text-align: center;
+    margin-top: 0.5rem;
+    font-family: var(--font-mono);
+  }
+  svg.arch { width: 100%; min-width: 760px; height: auto; display: block; }
+
+  footer {
+    text-align: center;
+    color: var(--text-dim);
+    font-size: 0.78rem;
+    padding: 1rem 0 0;
+    font-family: var(--font-mono);
+  }
+
+  @media (max-width: 980px) {
+    .layout { grid-template-columns: 1fr; padding: 1rem; }
+    .sidebar { position: static; }
+    .toc { flex-direction: row; flex-wrap: wrap; gap: 0.35rem; }
+    .toc a { border-left: none; border-bottom: 2px solid transparent; padding: 0.35rem 0.6rem; font-size: 0.78rem; }
+    .toc a.active { border-left-color: transparent; border-bottom-color: var(--blue); }
+    section.glass-card { padding: 1.3rem 1.15rem; }
+    .hero { padding: 1.5rem 1.25rem; }
+  }
+</style>
+</head>
+<body>
+<div class="layout">
+
+  <aside class="sidebar">
+    <div class="sidebar-brand">
+      <div class="sidebar-badge">PT</div>
+      <div>
+        <div class="sidebar-title">Portfolio Tracker</div>
+        <div class="sidebar-sub">v1・未讀 Notion 盲測版</div>
+      </div>
+    </div>
+    <ul class="toc" id="toc-list">
+      <li><a href="#sec-overview" class="active"><i class="ic">◈</i> 1. 總覽與真實現況</a></li>
+      <li><a href="#sec-tabs"><i class="ic">≡</i> 2. 11 分頁功能全貌</a></li>
+      <li><a href="#sec-arch"><i class="ic">◎</i> 3. 外部生態與後端架構</a></li>
+      <li><a href="#sec-finance"><i class="ic">△</i> 4. 投資日與損益模型</a></li>
+      <li><a href="#sec-sync"><i class="ic">☁</i> 5. 跨裝置同步不變式</a></li>
+      <li><a href="#sec-eng"><i class="ic">◇</i> 6. 渲染、儲存與效能</a></li>
+      <li><a href="#sec-gov"><i class="ic">▣</i> 7. 規則治理與測試驗證</a></li>
+      <li><a href="#sec-risks"><i class="ic">!</i> 8. 識別風險與技術債</a></li>
+      <li><a href="#sec-eval"><i class="ic">★</i> 9. 自我能力坦白評估</a></li>
+    </ul>
+    <div class="sidebar-meta">
+      <div>主程式：<code>portfolio-tracker-v15.html</code></div>
+      <div>實測版號：<code>v15.988</code> (2026-12-09)</div>
+      <div>測試基準：<code>38 Node + 16 Py</code> 通過</div>
+      <div>盲測原則：未讀取任何 Notion / 舊報告</div>
+    </div>
+  </aside>
+
+  <main>
+    <!-- Hero -->
+    <header class="hero">
+      <div class="pill-row">
+        <span class="pill pill-amber">VERSION 1 · BLIND CODE AUDIT</span>
+        <span class="pill pill-blue">APP_VERSION: v15.988</span>
+        <span class="pill pill-green">TESTS: 54/54 PASSED</span>
+        <span class="pill pill-red">NOTION: NOT YET READ</span>
+      </div>
+      <h1>Portfolio Tracker 專案深度理解報告（初版）</h1>
+      <p class="hero-desc">
+        本報告為 <strong>純原始碼與倉庫檔案盤點（未讀取任何 Notion 頁面或歷史簡報）</strong> 之第一手技術理解。
+        涵蓋 <code>portfolio-tracker-v15.html</code> 全 19,765 行核心實作、<code>server.py</code>、<code>data/</code> 管線、<code>scripts/</code> 本機排程、GitHub Actions 工作流、<code>.claude/rules/</code> 同步不變式，以及實跑 54 項自動化測試的驗證結果。
+      </p>
+      <div class="kpi-grid">
+        <div class="kpi">
+          <div class="kpi-label">單檔主程式規模</div>
+          <div class="kpi-val">19,765 行</div>
+          <div class="kpi-sub">1,272,482 bytes (純 HTML/CSS/JS)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">線上實測版本</div>
+          <div class="kpi-val">v15.988</div>
+          <div class="kpi-sub">commit 12c474a (2026-12-09)</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">功能分頁數量</div>
+          <div class="kpi-val">11 Tabs</div>
+          <div class="kpi-sub">Tab 10 網格 v15.987 起預設隱藏</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">Gist 檔案分工</div>
+          <div class="kpi-val">4 JSON</div>
+          <div class="kpi-sub">主檔 + 派網 2 檔 + 富途獨立 Gist</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">集中登記 Key</div>
+          <div class="kpi-val">~50 Keys</div>
+          <div class="kpi-sub">STORAGE_KEYS + IndexedDB</div>
+        </div>
+        <div class="kpi">
+          <div class="kpi-label">自動化測試</div>
+          <div class="kpi-val">54 項全過</div>
+          <div class="kpi-sub">38 node:test + 16 unittest</div>
+        </div>
+      </div>
+    </header>
+
+    <!-- 1. Overview -->
+    <section id="sec-overview" class="glass-card">
+      <div class="sec-head">
+        <h2><i class="ic">◈</i> 1. 專案總覽與程式碼真實現況</h2>
+        <span class="sec-tag">ARCHITECTURE TRUTH</span>
+      </div>
+      <p>
+        <strong>Portfolio Tracker</strong> 表面上是一個部署在 GitHub Pages 的「單檔 PWA 個人持倉追蹤器」，服務台股（TW）、美股（US）、港股（HK）與延伸的加密／派網網格／貸款／淨資產追蹤；
+        但從完整程式碼與周邊腳本來看，它實質上是一個 <strong>「前端零框架單檔應用 ＋ GitHub Actions 定時爬蟲管線 ＋ 本機 Windows 排程觸發與報價橋接 ＋ 雙私有 Gist 多檔狀態機 ＋ Render CORS/yfinance 後端 ＋ Cloudflare Worker」</strong> 組成的跨裝置個人資產中樞。
+      </p>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>技術棧與圖表依賴 <span class="tag t-blue">Zero-Build</span></h4>
+          <ul>
+            <li><strong>主體</strong>：單一檔案 <code>portfolio-tracker-v15.html</code>，內含 CSS（L291–1063）、HTML（L1065–1844）、JS（L1846–19743）。舊版 <code>v13</code> / <code>v14</code> 保留未刪。</li>
+            <li><strong>Chart.js 4.4.1</strong>：帶 SRI 完整性校驗（<code>integrity="sha384-..."</code>），負責持倉圓餅圖、未實現損益排行、期間報酬、已實現損益、淨資產走勢、派網累計曲線。</li>
+            <li><strong>lightweight-charts 4.2.3</strong>：<code>v15.929</code> 起採 CDN lazy-load（啟動不載），僅供 <strong>Tab 9 觀察清單 Pro 原生圖</strong> 與 <strong>Tab 11 趨勢三窗格圖</strong> 各自獨立管理。</li>
+            <li><strong>TradingView Advanced Chart</strong>：嵌入 Widget（<code>embed-widget-advanced-chart.js</code>）供 Tab 9 使用，對不支援標的自動切換原生圖。</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h4>PWA 與文件真實落差 <span class="tag t-amber">Doc Drift</span></h4>
+          <ul>
+            <li><strong>Service Worker (<code>sw.js</code> v4)</strong>：刻意維持 <strong>no-op</strong>（<code>skipWaiting</code> + 清光所有快取 + <code>clients.claim</code>，不攔截任何 <code>fetch</code>），避免重演早期 SW 快取舊報價／API 的災難。PWA 更新改由前端每 30 分鐘比對線上 HTML 的 <code>APP_VERSION</code> 提示重載。</li>
+            <li><strong>文件落後代碼</strong>：<code>CLAUDE.md</code> 還停在 <code>v15.924</code>（實碼已到 <code>v15.988</code>）；<code>README.md</code> 仍寫「不會跨裝置同步」，實際上已有極為精密的 GitHub Gist 與桌機 FSA 雙向同步引擎；<code>deploy-pages.yml</code> 註解寫 <code>portfolio_backup.db</code> 8MB，實際已累積至 <strong>52.9 MB</strong>。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2. 11 Tabs -->
+    <section id="sec-tabs" class="glass-card">
+      <div class="sec-head">
+        <h2><i class="ic">≡</i> 2. 11 個功能分頁（Tab 1 – Tab 11）完整盤點</h2>
+        <span class="sec-tag">UI &amp; MODULES</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th style="width:125px;">分頁</th>
+              <th style="width:190px;">核心職責</th>
+              <th>關鍵實作與特殊邏輯</th>
+              <th style="width:170px;">資料與同步屬性</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Tab 1</strong><br>持倉管理</td>
+              <td>總覽 KPI、總資產列、圓餅圖、買賣與同步中樞</td>
+              <td>
+                • <code>renderAll()</code> + <code>renderHoldingsDetail()</code> 採 fingerprint 差異更新 DOM<br>
+                • 圓餅圖 4 分組：個股 / 市場 / 幣別（現金依存款幣別拆併）/ 原型（<code>getQuerySymbol</code> 合併槓桿 ETF）<br>
+                • 未實現損益排行橫條圖（金額 / % 切換，指紋防閃爍）<br>
+                • 買賣表單＋50 步 Undo/Redo＋公司行動（分割/反分割與預約）＋雙擊填表<br>
+                • 觀察清單快覽、Gist 手動推送/拉取、本機回復點、50 筆去重錯誤日誌、桌機 FSA 本地同步、CSV 設定、網格分頁開關
+              </td>
+              <td><span class="tag t-blue">User Data</span><br>含手動欄位與多項本機 UI 偏好</td>
+            </tr>
+            <tr>
+              <td><strong>Tab 2</strong><br>基本面</td>
+              <td>17 欄基本面比較與財報倒數</td>
+              <td>
+                • 支援勾選置頂比較與表頭排序，表頭凍結（<code>max-height:65vh</code>）與 click 鎖定橘色高亮<br>
+                • 讀取 <code>fundamentals.json</code>（8hr TTL）→ <code>data/cache.json</code>（2hr）→ Render/Proxy；時間戳依年齡顯色（灰藍/橘/紅）<br>
+                • 下次財報日單一欄位使用 <code>EARNINGS_PROXY</code> / <code>NO_EARNINGS_SYMBOLS</code> 反推原型（不污染 PE/EPS）
+              </td>
+              <td><span class="tag t-green">System Cache</span><br><code>pf_analysis_v8</code></td>
+            </tr>
+            <tr>
+              <td><strong>Tab 3</strong><br>技術面</td>
+              <td>多週期 KD / MACD / RSI 與綜合評價</td>
+              <td>
+                • 時 / 日 / 周三時間軸之 KD(9)、MACD(12,26,9)、RSI(14) 與綜合訊號評價<br>
+                • 與 Tab 2 共用 <code>#analysis-ctrl</code> 工具列（更新分析、後端設定、強制更新 PWA、連線診斷）與 10 秒切頁節流
+              </td>
+              <td><span class="tag t-green">System Cache</span><br><code>pf_analysis_v8</code> (1hr TTL)</td>
+            </tr>
+            <tr>
+              <td><strong>Tab 4</strong><br>財報分析</td>
+              <td>近 4/8 季 EPS 驚喜與券商評級</td>
+              <td>
+                • 近 4 季 EPS 表格＋<code>v15.972</code> 新增純 HTML/CSS <strong>近 8 季 EPS 柱狀圖</strong>（預估外框柱 vs 實際實心柱，負值向下、無 Canvas）<br>
+                • 毛利率、營益率、券商共識與目標股價區間
+              </td>
+              <td><span class="tag t-green">System Cache</span><br><code>pf_qs_v5</code> (12hr TTL)</td>
+            </tr>
+            <tr>
+              <td><strong>Tab 5</strong><br>總體經濟</td>
+              <td>近 7 天總經與標的相關新聞</td>
+              <td>
+                • 抓取 S&amp;P500、VIX、美債殖利率、美元指數等近 7 日表現（時間戳成對過濾修正錯位）<br>
+                • 近期標的相關新聞，整合 <code>api.mymemory.translated.net</code> 英翻中（記憶體快取上限 200 筆）
+              </td>
+              <td><span class="tag t-green">System Cache</span><br><code>pf_macro_v1</code> (1hr TTL)</td>
+            </tr>
+            <tr>
+              <td><strong>Tab 6</strong><br>已實現損益</td>
+              <td>FIFO 損益、期間補錄、期間資產報酬</td>
+              <td>
+                • 依交易日排序 FIFO 批次成本消費計算已實現損益，支援原幣 / TWD 與日期篩選<br>
+                • <code>manualRealizedEntries</code>（<code>v15.905</code> 期間補錄歷史報酬）<br>
+                • 期間資產報酬（日/月/季/年）＋ Chart.js 圖表；內建 <code>MARKET_SNAPSHOT_IGNORED</code> 排除 <code>2026-06-03</code> SNXX 1:8 拆股異常尖峰<br>
+                • 已實現損益圖（每月台美港堆疊 / 累積 / 個股排行）
+              </td>
+              <td><span class="tag t-blue">User Data</span><br><code>tradeHistory</code> / <code>manualRealizedEntries</code><br><span class="tag t-green">System</span> <code>marketSnapshots</code></td>
+            </tr>
+            <tr>
+              <td><strong>Tab 7</strong><br>存款</td>
+              <td>多銀行／多幣別現金帳戶</td>
+              <td>
+                • 銀行＋幣別＋金額 inline 編輯（支援 <code>onchange</code> 存檔＋自動推送），依即時匯率換算 TWD 匯總回 Tab 1 現金欄<br>
+                • 支援全欄隱私遮罩（<code>pv-field</code>）
+              </td>
+              <td><span class="tag t-blue">User Data</span><br><code>pt_deposits</code></td>
+            </tr>
+            <tr>
+              <td><strong>Tab 8</strong><br>貸款</td>
+              <td>本金推導、自動扣款與淨資產走勢</td>
+              <td>
+                • 不存每月流水帳，改以「原始本金＋年利率＋固定月付＋每月還款日＋首次還款日」依台北日期即時推導剩餘本金（月底順延、跨月一次補扣）<br>
+                • 顯示總資產 − 貸款 = <strong>淨資產</strong>；<code>v15.967</code> 記錄每日 <code>net_worth_snapshots</code>，提供日/月/年走勢圖與拖曳檢視
+              </td>
+              <td><span class="tag t-blue">User Data</span> <code>pt_loans_v1</code><br><span class="tag t-green">System</span> <code>pt_net_worth_snapshots_v1</code></td>
+            </tr>
+            <tr>
+              <td><strong>Tab 9</strong><br>觀察清單 Pro</td>
+              <td>三分類獨立追蹤＋雙引擎技術圖表</td>
+              <td>
+                • 分「個股原型 / 個股槓桿 / 加密」三類，支援新增/編輯 Modal、Yahoo/OKX 現價抓取<br>
+                • 主力用 TradingView Widget（<code>v15.947</code> 月相優先 study）；不支援標的（如 <code>7747.HK</code>）與加密幣降級用 <code>lightweight-charts</code> 原生圖（含 LinReg 100, ±2σ 通道）<br>
+                • 嚴格 <code>visual-only</code>：不寫回持倉報價與損益
+              </td>
+              <td><span class="tag t-blue">User Data</span> <code>pt_watchlist</code><br><span class="tag t-amber">Local UI</span> 月相/分類記憶</td>
+            </tr>
+            <tr>
+              <td><strong>Tab 10</strong><br>網格（預設隱藏）</td>
+              <td>派網 Pionex Grid 帳本＋自動帶入加密欄</td>
+              <td>
+                • 唯讀同一私有 Gist 內另外兩檔：<code>pionex-grid-ledger.json</code>（日記帳）與 <code>pionex-grid-live.json</code>（每 10 分更新目前倉位）<br>
+                • 支援含資金費淨利、等效倉位、3x 標準化每 U 效率、08:15 利潤日前移一天、90 天明細裁剪、月曆熱度底色＋歷史累計配對曲線<br>
+                • <code>v15.987</code> 預設隱藏分頁（持倉頁可開啟），但背景每 10 分鐘節流讀取並自動帶入 Tab 1 加密欄計算（&gt;7 天退回手動值，不改寫 <code>crypto_twd</code>）
+              </td>
+              <td><span class="tag t-purple">Read-Only Gist</span><br><code>pt_pionex_grid_*</code>（不入 hash）</td>
+            </tr>
+            <tr>
+              <td><strong>Tab 11</strong><br>趨勢（v15.984+）</td>
+              <td>雷公版面重建＋三窗格趨勢與轉色訊號</td>
+              <td>
+                • 獨立標的清單 <code>trend_list</code>，抓 Yahoo 5y 日線（10 分鐘記憶體快取，本機合成週線），與 <code>_allAnalysisTargets</code> 隔離<br>
+                • <strong>規則 H</strong> 變色（EMA/MA 20 同向定綠/黑，分歧看 60 雙線，再分歧為灰；官方比對截圖 748 根吻合 91%）<br>
+                • 三窗格（K 線+20/60/120 均線與扣抵黃點 / ATRX / Price deduction）＋ 跨窗格游標對齊<br>
+                • <code>v15.986</code> 轉色訊號面板（只採已收盤 K 線，週線等當週收完）
+              </td>
+              <td><span class="tag t-blue">User Data</span> <code>pt_trend_list_v1</code><br><span class="tag t-green">System</span> <code>pt_trend_status_v1</code> (v2)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 3. External Ecosystem & Architecture -->
+    <section id="sec-arch" class="glass-card">
+      <div class="sec-head">
+        <h2><i class="ic">◎</i> 3. 外部生態系、後端服務與自動化管線</h2>
+        <span class="sec-tag">SYSTEM TOPOLOGY</span>
+      </div>
+      <p>
+        這個專案雖名為單檔前端，但為了繞開瀏覽器 CORS、免費 CDN 延遲、Yahoo 盤後 null close 缺陷以及 GitHub Actions 排程大幅延遲（實測晚 3–10 小時），作者與 AI 逐步建立了一套相當完整的周邊基礎設施：
+      </p>
+
+      <div class="diagram-box">
+        <svg class="arch" viewBox="0 0 960 460" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa"/>
+            </marker>
+            <marker id="arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+            </marker>
+            <marker id="arr-a" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#fbbf24"/>
+            </marker>
+          </defs>
+
+          <!-- Background zones -->
+          <rect x="12" y="14" width="215" height="432" rx="12" fill="rgba(15,34,68,0.45)" stroke="rgba(96,165,250,0.22)"/>
+          <text x="26" y="38" fill="#93c5fd" font-size="12" font-weight="700" font-family="Noto Sans TC">本機 Windows / 外部橋接</text>
+
+          <rect x="255" y="14" width="245" height="432" rx="12" fill="rgba(16,185,129,0.06)" stroke="rgba(16,185,129,0.24)"/>
+          <text x="269" y="38" fill="#10b981" font-size="12" font-weight="700" font-family="Noto Sans TC">GitHub Repo &amp; Actions</text>
+
+          <rect x="528" y="14" width="205" height="235" rx="12" fill="rgba(251,191,36,0.06)" stroke="rgba(251,191,36,0.25)"/>
+          <text x="542" y="38" fill="#fbbf24" font-size="12" font-weight="700" font-family="Noto Sans TC">私有 GitHub Gists</text>
+
+          <rect x="528" y="264" width="205" height="182" rx="12" fill="rgba(167,139,250,0.07)" stroke="rgba(167,139,250,0.25)"/>
+          <text x="542" y="288" fill="#a78bfa" font-size="12" font-weight="700" font-family="Noto Sans TC">即時報價 / Proxy 層</text>
+
+          <rect x="760" y="14" width="188" height="432" rx="12" fill="rgba(37,99,235,0.12)" stroke="rgba(96,165,250,0.4)"/>
+          <text x="774" y="38" fill="#f8fafc" font-size="12" font-weight="700" font-family="Noto Sans TC">前端單檔 PWA</text>
+
+          <!-- Left boxes -->
+          <rect x="26" y="56" width="187" height="72" rx="8" fill="#0b182e" stroke="#60a5fa" stroke-opacity="0.45"/>
+          <text x="38" y="77" fill="#f8fafc" font-size="11.5" font-weight="700">portfolio-quote-bridge</text>
+          <text x="38" y="95" fill="#94a3b8" font-size="10">富途 OpenD 盤中每 2 分寫入</text>
+          <text x="38" y="111" fill="#60a5fa" font-size="10" font-family="JetBrains Mono">US / HK regular &amp; +35m</text>
+
+          <rect x="26" y="146" width="187" height="72" rx="8" fill="#0b182e" stroke="#a78bfa" stroke-opacity="0.45"/>
+          <text x="38" y="167" fill="#f8fafc" font-size="11.5" font-weight="700">Pionex Grid v2 (本機)</text>
+          <text x="38" y="185" fill="#94a3b8" font-size="10">每日 08:15 記帳 + 10m live</text>
+          <text x="38" y="201" fill="#a78bfa" font-size="10" font-family="JetBrains Mono">capture → Gist 2 檔</text>
+
+          <rect x="26" y="236" width="187" height="82" rx="8" fill="#0b182e" stroke="#10b981" stroke-opacity="0.45"/>
+          <text x="38" y="257" fill="#f8fafc" font-size="11.5" font-weight="700">trigger_final_closes.py</text>
+          <text x="38" y="275" fill="#94a3b8" font-size="10">避開 GitHub cron 延遲 3-10h</text>
+          <text x="38" y="291" fill="#94a3b8" font-size="10">收盤+30m 自動觸發 dispatch</text>
+          <text x="38" y="307" fill="#10b981" font-size="10" font-family="JetBrains Mono">daily_pull.bat 每日拉 repo</text>
+
+          <rect x="26" y="336" width="187" height="92" rx="8" fill="#0b182e" stroke="#64748b" stroke-opacity="0.5"/>
+          <text x="38" y="357" fill="#f8fafc" font-size="11.5" font-weight="700">Render server.py &amp; Worker</text>
+          <text x="38" y="375" fill="#94a3b8" font-size="10">/health /proxy /fetch-sheet</text>
+          <text x="38" y="391" fill="#94a3b8" font-size="10">/yfundamentals /update-cache</text>
+          <text x="38" y="407" fill="#60a5fa" font-size="10" font-family="JetBrains Mono">syncsymbols.workers.dev</text>
+
+          <!-- Middle GitHub Actions -->
+          <rect x="270" y="56" width="215" height="80" rx="8" fill="#0b182e" stroke="#10b981" stroke-opacity="0.5"/>
+          <text x="282" y="76" fill="#f8fafc" font-size="11.5" font-weight="700">update-final-closes.yml</text>
+          <text x="282" y="94" fill="#94a3b8" font-size="10">TW: TWSE / HK: HKEX / US: yf+meta</text>
+          <text x="282" y="110" fill="#10b981" font-size="10" font-family="JetBrains Mono">→ data/final-closes.json</text>
+          <text x="282" y="125" fill="#64748b" font-size="9.5">30m 定盤緩衝，嚴格禁跳日</text>
+
+          <rect x="270" y="152" width="215" height="74" rx="8" fill="#0b182e" stroke="#10b981" stroke-opacity="0.5"/>
+          <text x="282" y="172" fill="#f8fafc" font-size="11.5" font-weight="700">update-fundamentals.yml</text>
+          <text x="282" y="190" fill="#94a3b8" font-size="10">08:00 / 20:00 跑 update_fund.py</text>
+          <text x="282" y="206" fill="#10b981" font-size="10" font-family="JetBrains Mono">→ fundamentals.json</text>
+
+          <rect x="270" y="242" width="215" height="74" rx="8" fill="#0b182e" stroke="#60a5fa" stroke-opacity="0.5"/>
+          <text x="282" y="262" fill="#f8fafc" font-size="11.5" font-weight="700">deploy-pages.yml</text>
+          <text x="282" y="280" fill="#94a3b8" font-size="10">排除 cache.json &amp; backup.db</text>
+          <text x="282" y="296" fill="#60a5fa" font-size="10">由 workflow_run 接力上線</text>
+
+          <rect x="270" y="332" width="215" height="96" rx="8" fill="#0b182e" stroke="#fbbf24" stroke-opacity="0.45"/>
+          <text x="282" y="352" fill="#f8fafc" font-size="11.5" font-weight="700">check-tokens &amp; backup-gist</text>
+          <text x="282" y="370" fill="#94a3b8" font-size="10">04:00 檢查 GIST_TOKEN (401/403)</text>
+          <text x="282" y="386" fill="#94a3b8" font-size="10">04:30 gist_backup.py 備份</text>
+          <text x="282" y="402" fill="#fbbf24" font-size="10" font-family="JetBrains Mono">→ portfolio_backup.db (53MB)</text>
+          <text x="282" y="418" fill="#64748b" font-size="9.5">restore_from_sqlite.py 救災還原</text>
+
+          <!-- Gists -->
+          <rect x="542" y="56" width="177" height="54" rx="8" fill="#0b182e" stroke="#fbbf24" stroke-opacity="0.6"/>
+          <text x="552" y="75" fill="#fbbf24" font-size="11" font-weight="700" font-family="JetBrains Mono">futu-quotes.json</text>
+          <text x="552" y="94" fill="#94a3b8" font-size="10">獨立私有 Gist（PT 唯讀）</text>
+
+          <rect x="542" y="122" width="177" height="114" rx="8" fill="#0b182e" stroke="#fbbf24" stroke-opacity="0.6"/>
+          <text x="552" y="142" fill="#f8fafc" font-size="11" font-weight="700">主同步 Gist（3 檔共存）</text>
+          <text x="552" y="162" fill="#60a5fa" font-size="9.8" font-family="JetBrains Mono">1. portfolio-tracker-holdings</text>
+          <text x="552" y="179" fill="#a78bfa" font-size="9.8" font-family="JetBrains Mono">2. pionex-grid-ledger.json</text>
+          <text x="552" y="196" fill="#a78bfa" font-size="9.8" font-family="JetBrains Mono">3. pionex-grid-live.json</text>
+          <text x="552" y="218" fill="#64748b" font-size="9.5">一律讀 inline content（避 CDN）</text>
+
+          <!-- Quote / Proxy -->
+          <rect x="542" y="302" width="177" height="130" rx="8" fill="#0b182e" stroke="#a78bfa" stroke-opacity="0.45"/>
+          <text x="552" y="322" fill="#f8fafc" font-size="11" font-weight="700">多層報價與匯率來源</text>
+          <text x="552" y="341" fill="#94a3b8" font-size="10">• Google Sheet CSV (直連優先)</text>
+          <text x="552" y="357" fill="#94a3b8" font-size="10">• 3 Public CORS Proxies</text>
+          <text x="552" y="373" fill="#94a3b8" font-size="10">• Yahoo Chart / OKX Candles</text>
+          <text x="552" y="389" fill="#94a3b8" font-size="10">• open.er-api.com (1h FX)</text>
+          <text x="552" y="405" fill="#94a3b8" font-size="10">• CoinGecko USDT/TWD</text>
+          <text x="552" y="421" fill="#94a3b8" font-size="10">• MyMemory 新聞翻譯</text>
+
+          <!-- Right Frontend PWA -->
+          <rect x="774" y="56" width="160" height="374" rx="10" fill="#081224" stroke="#60a5fa" stroke-opacity="0.7"/>
+          <text x="786" y="80" fill="#60a5fa" font-size="12" font-weight="700">portfolio-tracker-v15</text>
+          <text x="786" y="100" fill="#cbd5e1" font-size="10.5">• 60s 自動報價輪詢</text>
+          <text x="786" y="118" fill="#cbd5e1" font-size="10.5">• 台北 08:00 投資日引擎</text>
+          <text x="786" y="136" fill="#cbd5e1" font-size="10.5">• 3m TTL 讀 final-closes</text>
+          <text x="786" y="154" fill="#cbd5e1" font-size="10.5">• User vs System 雙通道</text>
+          <text x="786" y="172" fill="#cbd5e1" font-size="10.5">• localStorage (~50 keys)</text>
+          <text x="786" y="190" fill="#cbd5e1" font-size="10.5">• IndexedDB 回復點/FSA</text>
+          <text x="786" y="208" fill="#cbd5e1" font-size="10.5">• sw.js v4 (no-op)</text>
+          <line x1="786" y1="224" x2="922" y2="224" stroke="rgba(96,165,250,0.2)"/>
+          <text x="786" y="244" fill="#fbbf24" font-size="10.5" font-weight="700">跨平台規則</text>
+          <text x="786" y="262" fill="#94a3b8" font-size="10">• Android / iOS PWA</text>
+          <text x="786" y="278" fill="#94a3b8" font-size="10">• 桌機限定 FSA 同步</text>
+          <text x="786" y="294" fill="#94a3b8" font-size="10">• AbortController 降級</text>
+          <text x="786" y="310" fill="#94a3b8" font-size="10">• 30m 檢查線上版號</text>
+
+          <!-- Arrows -->
+          <path d="M 213 90 L 540 83" stroke="#fbbf24" stroke-width="1.6" fill="none" marker-end="url(#arr-a)"/>
+          <path d="M 213 182 L 540 182" stroke="#fbbf24" stroke-width="1.6" fill="none" marker-end="url(#arr-a)"/>
+          <path d="M 213 277 L 268 96" stroke="#10b981" stroke-width="1.6" fill="none" marker-end="url(#arr-g)"/>
+          <path d="M 485 189 L 508 189 L 508 268 L 487 268" stroke="#10b981" stroke-width="1.5" fill="none" marker-end="url(#arr-g)"/>
+          <path d="M 542 158 L 487 368" stroke="#fbbf24" stroke-width="1.3" stroke-dasharray="4 3" fill="none" marker-end="url(#arr-a)"/>
+          <path d="M 485 96 L 772 135" stroke="#10b981" stroke-width="1.6" fill="none" marker-end="url(#arr-g)"/>
+          <path d="M 485 278 L 772 95" stroke="#60a5fa" stroke-width="1.6" fill="none" marker-end="url(#arr)"/>
+          <path d="M 719 83 L 772 105" stroke="#fbbf24" stroke-width="1.6" fill="none" marker-end="url(#arr-a)"/>
+          <path d="M 719 170 L 772 170" stroke="#60a5fa" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+          <path d="M 772 184 L 719 184" stroke="#60a5fa" stroke-width="1.8" fill="none" marker-end="url(#arr)"/>
+          <path d="M 719 366 L 772 366" stroke="#60a5fa" stroke-width="1.5" fill="none" marker-end="url(#arr)"/>
+          <path d="M 213 382 L 540 382" stroke="#60a5fa" stroke-width="1.4" stroke-dasharray="4 3" fill="none" marker-end="url(#arr)"/>
+        </svg>
+        <div class="diagram-caption">圖 1：由本機橋接腳本、GitHub Actions、Gist、Proxy/Render 與單檔前端構成之全系統架構</div>
+      </div>
+
+      <div class="grid-3">
+        <div class="mini-card">
+          <h4>盤中報價優先序 <span class="tag t-green">Realtime</span></h4>
+          <p><code>_fetchFutuQuotesSafe()</code> 與 Google Sheet CSV（直連優先，失敗輪詢 3 個公共 Proxy + 記憶成功節點 <code>pt_*_proxy_idx_v1</code> + Render <code>/fetch-sheet</code>）並行；Sheet 套用後，<strong>富途 OpenD（5 分鐘內、regular 或收盤 +35m）</strong> 覆蓋美/港股現價，缺漏市場再由 Yahoo Chart 獨立補齊。</p>
+        </div>
+        <div class="mini-card">
+          <h4>權威收盤資料鏈 <span class="tag t-blue">Final Close</span></h4>
+          <p><code>update_final_closes.py</code>：TW 抓 TWSE <code>STOCK_DAY</code>、HK 抓 HKEX Daily Quotation、US 抓 <code>yfinance</code> + Yahoo Chart <code>meta</code> 補抓（解盤後數小時 bar close=null 缺陷）。前端以 3 分鐘 TTL 依序讀 GitHub API raw → <code>raw.githubusercontent</code> → <code>./data/final-closes.json</code>。</p>
+        </div>
+        <div class="mini-card">
+          <h4>後端與輔助腳本 <span class="tag t-purple">Support</span></h4>
+          <p><code>server.py</code> 具備 SSRF 防護（<code>_validate_upstream_url</code> 白名單僅放行 Yahoo 與 Google Sheets），提供 <code>/health</code> 供前端啟動 warm-up Render；<code>syncsymbols.workers.dev</code> 負責從前端將新增標的寫入 <code>data/symbols.json</code>。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 4. Financial Model -->
+    <section id="sec-finance" class="glass-card">
+      <div class="sec-head">
+        <h2><i class="ic">△</i> 4. 核心金融計算模型：投資日與 Close Pair</h2>
+        <span class="sec-tag">PNL &amp; CALENDAR</span>
+      </div>
+      <p>
+        從程式碼歷史（<code>v15.069 → v15.988</code>）與 <code>sync-invariants.md</code> 可看出，<strong>「今日損益」與「前次收盤損益」的準確度</strong>是整個專案歷經最多迭代、也最嚴謹的金融核心。經過多次重構後，已收斂為單一時間軸與單一公式模型：
+      </p>
+
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>台北 08:00 投資日模型（v15.907+）</h4>
+          <ul>
+            <li><strong>換日點</strong>：<code>_portfolioDay(now)</code> 以 <strong>台北時間 08:00</strong> 為一日邊界（貼合美股收盤 04:00/05:00 後接續台股 09:00 開盤）。</li>
+            <li><strong>四狀態機</strong>（<code>_marketPortfolioDayStatus</code>）：<code>open</code>（盤中浮動）、<code>closed_retained</code>（當個投資日已收盤，凍結顯示於今日損益並標灰色「已收盤」直到隔日 08:00）、<code>not_open</code>、<code>closed_or_holiday</code>（排除）。</li>
+            <li><strong>防重複／防兩倍漲幅</strong>：<code>closed_retained</code> 與前次收盤損益<strong>一律只採計標記 <code>final: true</code> 的精確 close pair</strong>，嚴禁盤中價或跨日跳日（<code>v15.923</code>）。</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h4>單一公式與特殊事件守護</h4>
+          <ul>
+            <li><strong>Close Pair v3（<code>pt_close_pair_v3</code>）</strong>：前次收盤損益與凍結收盤不再讀 CSV <code>dayChange</code> 或混合快照，統一用 <code>(close[target] − close[prevTrading]) × quantity</code>。</li>
+            <li><strong>休市偵測與自癒</strong>：內建 <code>MARKET_CALENDARS</code>（TW/HK 2026 含颱風假 7/10 與 10/23、US 2026+2027 含半日市）。偵測到無成交疑似休市會記在 <code>pt_adhoc_closures_v1</code>；一旦官方 <code>final-closes.json</code> 補進有效 bar 即自動清除誤判（<code>v15.959</code> / <code>v15.969</code>）。</li>
+            <li><strong>公司行動與特別轉換</strong>：FIFO lots 拆股／反分割與預約；<code>MSTU</code> 2026-08-24 1:10 反分割以最新對齊之 final close 作尺度錨點自動自癒；<code>9747 → 7747.HK</code> 已於啟動/拉取完成後一次性轉為 HKD 成本。</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="callout callout-amber">
+        <div class="callout-title"><i class="ic">!</i> 關鍵金融細節：Futu 盤中現價 vs 損益基準分離</div>
+        <code>v15.975</code> 接入富途 OpenD 僅更新 <code>h.currentPrice</code>（並受 <code>_acceptIncomingPriceForHolding</code> 分割防護），<strong>絕不碰 <code>prevClose</code> / close pair / final close</strong>；且 <code>v15.988</code> 的「富途 中斷（最後 HH:MM）・目前為延遲報價」紅字與一次性 toast 提醒（<code>_futuOutageKind</code> 純函式）嚴格限定只影響顯示，不影響報價套用與同步。
+      </div>
+    </section>
+
+    <!-- 5. Sync Invariants -->
+    <section id="sec-sync" class="glass-card">
+      <div class="sec-head">
+        <h2><i class="ic">☁</i> 5. 跨裝置同步架構與不可破壞不變式</h2>
+        <span class="sec-tag">SYNC INVARIANTS</span>
+      </div>
+      <p>
+        <code>v15.069 → v15.082</code> 及後續 <code>v15.979 / v15.984</code> 建立了一套極度防禦性的雙通道同步架構，專為「手機 PWA ＋ 電腦瀏覽器共用一個 GitHub Gist」且兩端同時會產生背景快照與報價的情境設計：
+      </p>
+
+      <div class="diagram-box">
+        <svg class="arch" viewBox="0 0 920 275" xmlns="http://www.w3.org/2000/svg">
+          <defs>
+            <marker id="s-arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#60a5fa"/>
+            </marker>
+            <marker id="s-arr-g" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#10b981"/>
+            </marker>
+            <marker id="s-arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="#ef4444"/>
+            </marker>
+          </defs>
+
+          <!-- Step 1 -->
+          <rect x="14" y="24" width="185" height="92" rx="10" fill="#0b182e" stroke="#60a5fa"/>
+          <text x="26" y="47" fill="#60a5fa" font-size="11.5" font-weight="700">1. Canonical SHA-256</text>
+          <text x="26" y="66" fill="#cbd5e1" font-size="10">_buildLocalUserPayload()</text>
+          <text x="26" y="82" fill="#94a3b8" font-size="10">holdings 經白名單 normalize</text>
+          <text x="26" y="98" fill="#10b981" font-size="10">排除報價 / 快照 / 快取</text>
+
+          <!-- Step 2 -->
+          <rect x="235" y="24" width="210" height="92" rx="10" fill="#0b182e" stroke="#fbbf24"/>
+          <text x="247" y="47" fill="#fbbf24" font-size="11.5" font-weight="700">2. _classifyCloudSyncStateV2</text>
+          <text x="247" y="66" fill="#cbd5e1" font-size="10">比對 cloudHash vs localHash</text>
+          <text x="247" y="82" fill="#cbd5e1" font-size="10">與 lastUserDataHash（無視 rev）</text>
+          <text x="247" y="98" fill="#94a3b8" font-size="10">讀 API inline content 避 CDN</text>
+
+          <!-- Outcomes -->
+          <rect x="490" y="14" width="415" height="58" rx="8" fill="rgba(16,185,129,0.1)" stroke="#10b981"/>
+          <text x="504" y="36" fill="#10b981" font-size="11" font-weight="700" font-family="JetBrains Mono">hash_match</text>
+          <text x="595" y="36" fill="#e2e8f0" font-size="10.5">→ User 跳過 PATCH（noop），僅聯集合併 System Data</text>
+          <text x="504" y="55" fill="#94a3b8" font-size="10">_systemSyncPush() 僅在此狀態才允許 PATCH snapshots / closePairs / baselines</text>
+
+          <rect x="490" y="84" width="415" height="58" rx="8" fill="rgba(96,165,250,0.12)" stroke="#60a5fa"/>
+          <text x="504" y="106" fill="#60a5fa" font-size="11" font-weight="700" font-family="JetBrains Mono">cloud_user_same_system_newer</text>
+          <text x="708" y="106" fill="#e2e8f0" font-size="10.5">→ 本機才是較新修改</text>
+          <text x="504" y="125" fill="#94a3b8" font-size="10">Preflight 放行 Push；v15.984 修補 Silent Pull 絕不覆蓋，有 dirty 直接補推</text>
+
+          <rect x="490" y="154" width="415" height="50" rx="8" fill="rgba(251,191,36,0.1)" stroke="#fbbf24"/>
+          <text x="504" y="175" fill="#fbbf24" font-size="11" font-weight="700" font-family="JetBrains Mono">unprocessed Master Flag</text>
+          <text x="676" y="175" fill="#e2e8f0" font-size="10.5">→ Force Pull，apply 成功後才記 processedId</text>
+          <text x="504" y="192" fill="#94a3b8" font-size="10">推送方先於 IndexedDB 存本機回復點，Rollback 只還原本機並標 dirty</text>
+
+          <rect x="490" y="216" width="415" height="46" rx="8" fill="rgba(239,68,68,0.1)" stroke="#ef4444"/>
+          <text x="504" y="236" fill="#fca5a5" font-size="11" font-weight="700" font-family="JetBrains Mono">dirty_cloud_newer_conflict</text>
+          <text x="692" y="236" fill="#e2e8f0" font-size="10.5">→ 拒絕覆蓋，提示手動處理或強制推送</text>
+          <text x="504" y="252" fill="#94a3b8" font-size="10">Rate Limit 403/429 等重置自動重試；Auth 401/403 立即停止 retry</text>
+
+          <!-- Bottom note box -->
+          <rect x="14" y="142" width="431" height="120" rx="10" fill="rgba(6,13,26,0.75)" stroke="rgba(148,163,184,0.22)"/>
+          <text x="28" y="165" fill="#f8fafc" font-size="11" font-weight="700">嚴格防護規則（v15.075–v15.984 踩坑結晶）</text>
+          <text x="28" y="185" fill="#cbd5e1" font-size="10">• _isApplyingCloudPull = true 期間封鎖 _markLocalModified 與 _markAndAutoPush</text>
+          <text x="28" y="202" fill="#cbd5e1" font-size="10">• trend_list 空清單不入 hash；payload 缺 key 保留本機並提示重新上傳</text>
+          <text x="28" y="219" fill="#cbd5e1" font-size="10">• 禁恢復「pending &gt; 0 且 dirty 空 → ['general']」fallback</text>
+          <text x="28" y="236" fill="#cbd5e1" font-size="10">• 桌機 FSA 同步（File System Access + IDB）三層擋手機 UA，與 Gist 互斥</text>
+          <text x="28" y="253" fill="#64748b" font-size="9.5">• 403/429 需細分 X-RateLimit-Remaining / Retry-After，不可誤判為 Token 失效</text>
+
+          <!-- Arrows -->
+          <path d="M 199 70 L 233 70" stroke="#60a5fa" stroke-width="1.8" fill="none" marker-end="url(#s-arr)"/>
+          <path d="M 445 48 L 488 43" stroke="#10b981" stroke-width="1.6" fill="none" marker-end="url(#s-arr-g)"/>
+          <path d="M 445 70 L 488 112" stroke="#60a5fa" stroke-width="1.6" fill="none" marker-end="url(#s-arr)"/>
+          <path d="M 445 88 L 488 178" stroke="#60a5fa" stroke-width="1.5" fill="none" marker-end="url(#s-arr)"/>
+          <path d="M 445 104 L 488 238" stroke="#ef4444" stroke-width="1.5" fill="none" marker-end="url(#s-arr-r)"/>
+        </svg>
+        <div class="diagram-caption">圖 2：Hash-First 分類狀態機與 User / System 雙通道隔離原則</div>
+      </div>
+    </section>
+
+    <!-- 6. Engineering, Storage, Performance -->
+    <section id="sec-eng" class="glass-card">
+      <div class="sec-head">
+        <h2><i class="ic">◇</i> 6. 前端工程規範、儲存與效能機制</h2>
+        <span class="sec-tag">FRONTEND ENGINEERING</span>
+      </div>
+      <div class="grid-3">
+        <div class="mini-card">
+          <h4>差異更新渲染 <span class="tag t-blue">rendering.md</span></h4>
+          <p>持倉明細與持倉一覽表（<code>v15.022</code> / <code>v15.066</code>）採 <code>_cardFingerprint</code> / <code>_holdingRowFingerprint</code> 比對，僅替換異動節點，保留展開狀態與選中列，嚴禁改回整包 <code>innerHTML</code> 重建。圖表亦採指紋與 <code>update('none')</code>。</p>
+        </div>
+        <div class="mini-card">
+          <h4>儲存與容量防護 <span class="tag t-amber">storage-keys.md</span></h4>
+          <p><code>STORAGE_KEYS</code> 凍結物件集中登記約 50 個 key，含一次性 migration 標記。<code>v15.944</code> 加入 <code>QuotaExceededError</code> 攔截與啟動後 4 MiB 用量警示；<code>v15.976</code> 派網網格改先更新記憶體再寫 localStorage 防止滿載卡死。</p>
+        </div>
+        <div class="mini-card">
+          <h4>節能與可觀測性 <span class="tag t-green">performance.md</span></h4>
+          <p><code>_debouncedSave</code>（500ms）集中存檔；手動欄用 <code>onchange</code>；<code>visibilitychange</code> 隱藏時暫停全部輪詢計時器；<code>_recordAppError</code>（60s 去重，上限 50 筆）與設定頁一鍵複製錯誤 JSON 供 review。</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- 7. Governance & Tests -->
+    <section id="sec-gov" class="glass-card">
+      <div class="sec-head">
+        <h2><i class="ic">▣</i> 7. 規則治理體系與自動化測試實測</h2>
+        <span class="sec-tag">QUALITY &amp; VERIFICATION</span>
+      </div>
+      <p>
+        本專案的 <code>.claude/rules/</code> 並非一般範本，而是高度演化後的工程紀律系統：包含改同步必對照的 <strong>8 條修改前 Checklist</strong>、<strong>例外 5 步回報與「同條破例第 3 次強制修訂規則」機制</strong>（<code>sync-invariants.md §0</code>，目前 <code>§11</code> 例外日誌為 0 筆）、<code>APP_VERSION</code> 三處同步檢查，以及 fallback 後直接 +1 不跳號規則。
+      </p>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>測試套件</th>
+              <th>執行命令</th>
+              <th>實測結果</th>
+              <th>驗證核心範圍</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><code>tests/final-close-loader.test.cjs</code></td>
+              <td><code>node --test</code></td>
+              <td><span class="tag t-green">15 / 15 PASS</span></td>
+              <td>全 inline script 語法編譯、<code>APP_VERSION</code> 三處一致（<code>v15.988</code>）、3m TTL、API→raw→local 降級、台北 08:00 換日與颱風假、Yahoo null bar 靠 <code>meta</code> 治癒誤判休市、派網含資金費淨利與最新帳本開頁</td>
+            </tr>
+            <tr>
+              <td><code>tests/futu-outage.test.cjs</code></td>
+              <td><code>node --test</code></td>
+              <td><span class="tag t-green">11 / 11 PASS</span></td>
+              <td><code>_futuOutageKind</code> 純函式全邊界條件（無 Token、非提醒窗、idle、5 分鐘邊界、<code>failed</code> vs <code>stale</code>）</td>
+            </tr>
+            <tr>
+              <td><code>tests/trend-core.test.cjs</code></td>
+              <td><code>node --test</code></td>
+              <td><span class="tag t-green">12 / 12 PASS</span></td>
+              <td><code>tcSMA</code>/<code>tcEMA</code>/<code>tcTrueRange</code>/<code>tcAggregateWeekly</code>/<code>tcParseYahooChart</code>（時區與 null 對齊）、規則 A/B/C/D/H、<code>tcSignals</code> 已收盤日週線過濾</td>
+            </tr>
+            <tr>
+              <td><code>tests/test_final_closes.py</code></td>
+              <td><code>python -m unittest</code></td>
+              <td><span class="tag t-green">16 / 16 PASS</span></td>
+              <td>30 分鐘定盤緩衝與半日市、<code>yfinance</code> 缺漏靠 chart+meta 補齊、禁跳日、bootstrap 不升等為 final、錯誤保留既有 bar</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- 8. Risks & Tech Debt -->
+    <section id="sec-risks" class="glass-card">
+      <div class="sec-head">
+        <h2><i class="ic">!</i> 8. 純原始碼視角識別的風險與技術債</h2>
+        <span class="sec-tag">AUDIT FINDINGS</span>
+      </div>
+      <ul>
+        <li>
+          <strong>迫切時限風險 — TW / HK 2027 年市場行事曆尚未補齊</strong>：
+          當前時間為 <code>2026-12-09</code>，距離跨年僅剩 22 天。程式碼中 <code>MARKET_CALENDARS.US.years</code> 已補入 <code>2027</code>（<code>v15.925</code>），但 <strong>TW 與 HK 仍只有 <code>2026: true</code></strong>。若元旦前未補上 TWSE 與 HKEX 2027 官方休市表，2027 年起台港股將退回週末降級判斷（<code>_isPossibleTradingDay</code>），元旦及農曆春節前後「前次收盤損益」會顯示資料不足。
+        </li>
+        <li>
+          <strong>Git 倉庫膨脹（<code>data/portfolio_backup.db</code>）</strong>：
+          每日排程將整包 Gist raw JSON 寫入 SQLite 並 commit 進 repo，目前單檔已達 <strong>52.9 MB</strong>，長期將拖慢 clone / pull / Actions checkout 速度。
+        </li>
+        <li>
+          <strong>Python 腳本與單檔 HTML 的 Regex 耦合</strong>：
+          <code>update_final_closes.py</code>（L386）與 <code>scripts/trigger_final_closes.py</code>（L38）以正規表達式直接從 <code>portfolio-tracker-v15.html</code> 內文剖析 <code>MARKET_CALENDARS</code>。雖然保證了單一來源，但若前端調整該物件的 JS 縮排或格式（例如新增 nested 屬性或註解格式變化），Python regex 可能靜默失效或拋出 <code>ValueError</code>。
+        </li>
+        <li>
+          <strong>文件版本漂移</strong>：
+          <code>CLAUDE.md</code>（停在 <code>v15.924</code>）、<code>README.md</code>（仍寫無同步）、<code>deploy-pages.yml</code> 註解（8MB vs 53MB）與最新代碼 <code>v15.988</code> 存在明顯落差；另外專案根目錄同時存在 <code>.claude/</code> 與 <code>.agents/</code> 兩套規則／skill，以及幾個看似歷史遺留檔（如零位元組檔案 <code>x!</code>、<code>portfolio-tracker-v15-exp.html</code>、<code>exp/</code>）。
+        </li>
+      </ul>
+    </section>
+
+    <!-- 9. Self Assessment -->
+    <section id="sec-eval" class="glass-card">
+      <div class="sec-head">
+        <h2><i class="ic">★</i> 9. 自我理解力與未來接手能力評估（Notion 比對前）</h2>
+        <span class="sec-tag">SELF-ASSESSMENT</span>
+      </div>
+      <div class="callout callout-green">
+        <div class="callout-title"><i class="ic">✓</i> 結論：我讀得懂這份程式碼，也有能力接手安全修改</div>
+        <p style="margin-bottom:0;">
+          即使尚未看 Notion，從單檔 1.97 萬行實作與 <code>.claude/rules/</code> 的歷史脈絡中，我已能精準還原它的「單檔核心＋外部自動化管線」全貌、為什麼會有這些反直覺保護（例如 no-op SW、Hash-First、<code>cloud_user_same_system_newer</code>、30 分鐘定盤緩衝、台北 08:00 換日），並可跑通全部 54 項 Node/Python 自動化測試。
+        </p>
+      </div>
+      <div class="grid-2">
+        <div class="mini-card">
+          <h4>接手後我能做到和 Claude 一樣的事</h4>
+          <ul>
+            <li>嚴格遵守 <code>AGENTS.md</code> / <code>.claude/rules/</code>，改同步先逐條核對 8 項 Checklist、不靜默破例。</li>
+            <li>遵守差異更新、<code>STORAGE_KEYS</code> 登記、<code>APP_VERSION</code> 三處同步、fallback 不跳號與純函式抽取測試習慣。</li>
+            <li>每次改版可立即執行 <code>node --test</code> 與 <code>python -m unittest</code> 實證所有 inline script 編譯與核心回歸。</li>
+          </ul>
+        </div>
+        <div class="mini-card">
+          <h4>誠實點出的環境／盲區差異</h4>
+          <ul>
+            <li><strong>本機跨專案脈絡</strong>：<code>portfolio-quote-bridge</code>、<code>Pionex Grid v2</code>、Cloudflare Worker 原始碼不在本 repo 內，目前僅能從 PT 端接收契約推敲（期待稍後看 Notion 補全）。</li>
+            <li><strong>工具鏈自動化差異</strong>：<code>.claude/settings.local.json</code> 的 Claude hooks（例如 auto-commit hook）與 Notion MCP 工具不一定在本 CLI 自動觸發，操作時需明確透過終端確認 git 與同步狀態。</li>
+          </ul>
+        </div>
+      </div>
+    </section>
+
+    <footer>
+      Portfolio Tracker · Gemini-專案理解-v1.html · 生成於 2026-12-09（嚴格隔離 Notion 前之純代碼盲測基線）
+    </footer>
+  </main>
+</div>
+
+<script>
+(function() {
+  const links = [...document.querySelectorAll('#toc-list a')];
+  const sections = links.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  if (!('IntersectionObserver' in window) || !sections.length) return;
+  const obs = new IntersectionObserver(entries => {
+    const visible = entries.filter(e => e.isIntersecting).sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+    if (!visible.length) return;
+    const id = '#' + visible[0].target.id;
+    links.forEach(a => a.classList.toggle('active', a.getAttribute('href') === id));
+  }, { rootMargin: '-10% 0px -70% 0px', threshold: 0.01 });
+  sections.forEach(s => obs.observe(s));
+})();
+</script>
+</body>
+</html>
