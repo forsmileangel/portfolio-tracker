@@ -10,7 +10,7 @@ const to = html.indexOf('// #endregion Dividend Core END');
 assert.ok(from >= 0 && to > from, 'Dividend Core block found');
 const ctx = vm.createContext({});
 vm.runInContext(html.slice(from, to), ctx);
-const { dvIsDividend, dvNetPerShare, dvPlan, dvApply, dvRecord, dvReverse, dvSummarize } = ctx;
+const { dvIsDividend, dvNetPerShare, dvPlan, dvApply, dvRecord, dvReverse, dvSummarize, dvLooksUnapplied } = ctx;
 
 const plain = x => JSON.parse(JSON.stringify(x));
 const near = (a, b, m) => assert.ok(Math.abs(a - b) < 1e-8, `${m || ''} ${a} vs ${b}`);
@@ -332,4 +332,26 @@ test('dvReverse: a later lot that shares the date string is not over-restored', 
     assert.deepEqual(plain(b.lots.map(l => l.cost)), [70, 100]);
     near(b.restoredQty, 6); near(b.missingQty, 4);
     assert.equal(dvNetPerShare(1e305, 0), null);
+});
+
+test('dvLooksUnapplied', () => {
+    const { lots, rec, after } = applied();
+    // 已套用（成本已扣）→ false
+    assert.equal(dvLooksUnapplied(after, rec), false);
+    // 批次仍是套用前成本（例如被舊資料蓋回）→ true；C 批次日期不在紀錄內，不影響
+    assert.equal(dvLooksUnapplied(lots, rec), true);
+    // 舊欄位 quantity／costPrice 也認得
+    assert.equal(dvLooksUnapplied(lots.map(l => ({ quantity: l.qty, costPrice: l.cost, date: l.date })), rec), true);
+    // 混合：A 已扣、B 沒扣 → false
+    const mixed = plain(lots); mixed[0].cost = after[0].cost;
+    assert.equal(dvLooksUnapplied(mixed, rec), false);
+    // 日期都對不上 → false
+    assert.equal(dvLooksUnapplied([{ qty: 10, cost: 100, date: '2025-01-01T00:00:00.000Z' }], rec), false);
+    // 對上的批次 qty 為 0 或成本壞掉 → 不算對上 → false
+    assert.equal(dvLooksUnapplied([{ qty: 0, cost: 100, date: lots[0].date }, { qty: 20, date: lots[1].date }], rec), false);
+    // 壞輸入 → false
+    for (const [l, r] of [[null, rec], [lots, null], [lots, {}], [lots, { lotsConsumed: 'x' }], ['x', rec], [[null, 1, 'a'], rec],
+            [lots, { lotsConsumed: [null, 1, { date: lots[0].date, cost: 'abc' }] }]]) {
+        assert.equal(dvLooksUnapplied(l, r), false);
+    }
 });

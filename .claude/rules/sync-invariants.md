@@ -230,6 +230,24 @@
 - iOS Safari < 17.4 / 舊 Chrome 缺 API 時必須有 fallback
 - 違反案例：v15.064 `AbortSignal.timeout` 直接呼叫 → v15.065 改 try/catch + AbortController + setTimeout 降級
 
+### 多分頁保護（v15.989 同版修正）
+同一個瀏覽器的每個 PT 分頁（含已安裝的 PWA 視窗）共用 localStorage，但各有自己的記憶體。持倉每分鐘連同報價整包存檔，所以記憶體是舊資料的分頁會把舊持倉寫回去。
+
+- **另一個分頁改了使用者資料，本分頁就算過期**（`_xtabStale`）。過期的分頁不存持倉、不刪持倉、不做 silent push，啟動拉取也在每個 `await` 之後檢查並中止（比對用的是過期的記憶體，不可據此清 dirty 或套用雲端）。在前景時先用遮罩擋住操作，1.5 秒後自動重新載入；在背景時等切回前景再載入。
+- **通知方式**：`_xtabBumpRev()` 寫 `pt_xtab_user_rev_v1`（system／meta，不進 hash、不進 Gist、不進 pending），其他分頁靠 `storage` 事件得知。呼叫點只有兩種：
+  - `_markLocalModified()`（所有使用者修改的共同入口）。
+  - 四條「換掉本機資料」的路徑結尾：手動拉取、silent pull 套用、本地資料夾拉取、rollback。
+- **不可在啟動流程或定時流程無條件 bump**。會讓兩個分頁互相重新載入。系統自動帶入（加密欄帶入派網金額）要用 `_xtabSkipBump` 包起來。
+- **rollback 的通知要帶「不可自動推送」**（`_xtabBumpRev(true)`，戳記結尾 `:nopush`）。收到的分頁重新載入後，啟動拉取遇到 `dirty_cloud_same`／`cloud_user_same_system_newer` 只顯示提示、不呼叫 `_gistSilentPush()`。否則開著兩個分頁時，還原本機 1.5 秒後就被另一個分頁推上雲端，違反 §5「rollback 不可自動推送」。
+- **寫持倉前的共用檢查 `_xtabCanWriteHoldings()`**，依序看三件事，任一不過就不寫並視為過期：
+  1. 已經是過期狀態。
+  2. 戳記和本分頁最後看到的不同（`_xtabSeenRev`，`init()` 讀資料前記下、自己 bump 時更新）。這一道補抓漏收的 `storage` 事件，持倉以外的資料被改也抓得到；切回前景與 `pageshow` 也會查一次。
+  3. `xtabSaveDecision()` 比對 localStorage、本分頁上次讀寫、本分頁記憶體三個「使用者資料指紋」（持倉結構欄位＋currency，不含報價）：localStorage 被別人改過而本分頁自己沒改。
+- **只有 `saveToStorage()` 和 `confirmDelete()` 可以寫 `pt_v13p_state`**，兩者都先過 `_xtabCanWriteHoldings()`，寫完都要更新 `_lastSavedHoldingsFp`。新增第三個寫入點也要照做，否則下一次存檔會把自己的寫入誤判成別的分頁改的（刪除持倉後立刻按「上一步」就會踩到）。
+- **重新載入有節流**（`xtabReloadPlan`，次數記在 sessionStorage）：60 秒內最多 3 次，10 分鐘內滿 8 次就停止自動載入（`_xtabHalted`，之後不再自動載入，只能按遮罩上的按鈕）。
+- 雲端套用途中丟出例外時仍然會通知其他分頁（資料可能已寫了一部分）。如果例外每次都發生，兩個分頁會輪流重新載入，由上面的節流擋下。
+- 緣由：2026-12-11 在使用者 Chrome 的新分頁套用 TSMX 配息並推上雲端後，使用者原本開著的分頁切回前景，把舊成本寫回 localStorage。本機變成「有配息紀錄、成本沒降」，啟動同步判成 `cloud_user_same_system_newer` 且沒有 dirty，不會自己修好。
+
 ---
 
 ## 8. 修改前 Checklist（每次都要對）
@@ -273,6 +291,7 @@
 | v15.923 | Yahoo 前日 close=null 時 pair 跳到更早交易日 → prevClose 取錯日、損益放大 | final close pair 必須精確銜接 `_previousTradingDate(target)`；缺值只可用同日期 fundamentals / cache 補，禁止跳日 |
 | v15.924 | `MARKET_CALENDARS` 只涵蓋 2026，`_isExactFinalClosePair` 與兩個抓取端要求 `_isTradingDay === true`（2027 回 null）→ 2027 起今日/前次收盤損益全滅、close pair fetch 無限重試 | 未涵蓋年份降級週末判斷（`_isPossibleTradingDay` / `_expectedPrevTradingDate`）；`=== false`（明確週末/假日）仍 reject；**2026-Q4 必須補 2027 年表**（TWSE 約 9-10 月 / HKEX 約 7 月公告，NYSE 已可查）恢復精確假日 |
 | v15.984 | （既有臭蟲，新增趨勢清單時由獨立審查找出並實測重現）`_gistSilentPull` 沒有處理 `cloud_user_same_system_newer`，落到「套用雲端」：改完資料 2 秒內（auto-push 防抖）或離線時關掉 App，下次啟動修改被雲端舊資料覆蓋、dirty / pending 也被清掉，修改永遠沒推上去（v15.080 加這個 state 時只改了 preflight） | silent pull 加分支：有 dirty / pending → `_gistSilentPush()`，否則 return，都不套用雲端。同版新增 user data 欄位 `trend_list`（空清單不進 hash、缺 key 保留本機，見 §2） |
+| v15.989（同版修正） | （既有臭蟲）同一個瀏覽器開兩個分頁：分頁 B 改了持倉與交易紀錄並推上雲端，舊分頁 A 切回前景後定時存檔，把記憶體裡的舊持倉寫回 `pt_v13p_state`，本機變成新紀錄配舊持倉，且 dirty 已被 B 清掉，啟動同步不會修正 | 多分頁保護（§7）：修改戳記＋`storage` 事件讓舊分頁停止存檔並重新載入；`saveToStorage()` 寫入前比對使用者資料指紋；過期分頁不做 silent push |
 | v15.925 | （v15.924 deferred 落地）補 **NYSE 2027** 行事曆（US `years` 加 2027 + 10 個全休日 + 11/26 半日，對照官方表），美股 2027 恢復精確；**TW/HK 2027 仍未補**，待 2026-Q4 官方公告後補（在那之前 TW/HK 2027 走週末降級，per-market 獨立不影響 US）|
 
 ---

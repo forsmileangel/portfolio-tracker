@@ -1,6 +1,6 @@
 <!--
   Portfolio Tracker v15
-  v15.989 - 2026-12-11 配息沖減成本工具：持倉頁「公司行動 / 股票分割」下方新增「配息（沖減成本）」卡片，選標的、除息日、每股配息（稅前）與預扣稅率後預覽適用股數、每股實收、實收總額與平均成本前後。只有除息日之前買進的批次適用（可勾選「除息日當天及之後買進的批次也適用」，被排除的批次會列出日期與股數）；套用後各適用批次成本減「每股實收」，保留買進批次與 FIFO 順序，平均成本依批次重算，股數與現價不動；同一檔同一除息日重複套用會先確認。紀錄放在已實現損益頁下方「配息紀錄」（除息日新到舊、累計實收約合台幣），不計入已實現損益：累計、當年、各市場、圖表、交易筆數與報酬分析都只算賣出，沒有配息時數字與先前完全相同。刪除紀錄會把成本加回（依批次日期對回當時適用的批次，已賣出的股數不調整；這檔之後做過分割／轉換的不自動加回，可選擇只刪紀錄）；上一步／下一步會連配息紀錄一起還原。「清除紀錄」與未設定同步時的啟動清空都保留配息紀錄；配息紀錄不再擋股票分割。CSV 匯出的 [TradeHistory] 多兩欄 Type、Dividend（前 7 欄位置不變），匯入可還原配息紀錄；順帶修正既有問題：CSV 的成本批次欄位（Lots、LotsConsumed）沒加引號，匯入時批次會遺失，改為加引號並只保留數字欄位。成本會變成 0 或負數、或金額小到進位後為 0 時不能套用。不新增同步欄位：紀錄放在既有的已實現紀錄（tradeHistory，type: 'dividend'）內，舊版裝置會顯示成損益 0 的賣出；不新增 localStorage key，不改 Gist payload、userDataHash、pending、push／pull。不動現金欄位，除息當日的今日損益不補回。
+  v15.989 - 2026-12-11 配息沖減成本工具：持倉頁「公司行動 / 股票分割」下方新增「配息（沖減成本）」卡片，選標的、除息日、每股配息（稅前）與預扣稅率後預覽適用股數、每股實收、實收總額與平均成本前後。只有除息日之前買進的批次適用（可勾選「除息日當天及之後買進的批次也適用」，被排除的批次會列出日期與股數）；套用後各適用批次成本減「每股實收」，保留買進批次與 FIFO 順序，平均成本依批次重算，股數與現價不動；同一檔同一除息日重複套用會先確認。紀錄放在已實現損益頁下方「配息紀錄」（除息日新到舊、累計實收約合台幣），不計入已實現損益：累計、當年、各市場、圖表、交易筆數與報酬分析都只算賣出，沒有配息時數字與先前完全相同。刪除紀錄會把成本加回（依批次日期對回當時適用的批次，已賣出的股數不調整；這檔之後做過分割／轉換的不自動加回，可選擇只刪紀錄）；上一步／下一步會連配息紀錄一起還原。「清除紀錄」與未設定同步時的啟動清空都保留配息紀錄；配息紀錄不再擋股票分割。CSV 匯出的 [TradeHistory] 多兩欄 Type、Dividend（前 7 欄位置不變），匯入可還原配息紀錄；順帶修正既有問題：CSV 的成本批次欄位（Lots、LotsConsumed）沒加引號，匯入時批次會遺失，改為加引號並只保留數字欄位。成本會變成 0 或負數、或金額小到進位後為 0 時不能套用。不新增同步欄位：紀錄放在既有的已實現紀錄（tradeHistory，type: 'dividend'）內，舊版裝置會顯示成損益 0 的賣出；不新增 localStorage key，不改 Gist payload、userDataHash、pending、push／pull。不動現金欄位，除息當日的今日損益不補回。同版修正：同一個瀏覽器開兩個分頁時，舊分頁不再把舊持倉寫回去，偵測到另一個分頁改了資料會自動重新載入；配息卡片加「清除」與最近紀錄的「刪除」；成本沒有被扣到的配息紀錄，刪除時不再把成本加回。
   v15.988 - 2026-12-09 富途報價中斷提醒：開盤時段富途資料超過 5 分鐘沒更新或讀不到時，狀態列改顯示紅字「富途 中斷（最後時間）・目前為延遲報價」並跳一次提示（每次中斷只提示一次）；沒填 Token 的裝置顯示「富途 未設定」。只改顯示，不影響報價套用、損益與同步。
   v15.987 - 2026-11-21 隱藏網格分頁、加密欄自動帶入派網總金額：(1) 持倉頁「加密（TWD）」新增本機開關「自動帶入派網總金額」（預設開，pt_crypto_auto_pionex_v1）：開著時，總資產列、圓餅圖、USDT 提示、貸款頁總資產／淨資產（含其每日快照）改用派網總金額——取 pionex-grid-live.json 與 pionex-grid-ledger.json 中擷取時間較新的那份錢包台幣總額；超過 7 天沒更新就不採用、退回手動值並註明。加密列下方顯示「自動：NT$ ○○（派網 MM/DD HH:mm）」，1 天內灰、1–3 天黃、超過 3 天紅；自動值生效時手動欄位變灰唯讀，值保留。只在計算與顯示時換數字：手動欄位、crypto_twd、Gist payload、userDataHash、dirty／pending、備份匯出都照舊讀手動值，切開關只重畫。原本網格頁的「填入加密欄」按鈕保留。(2) 網格分頁預設隱藏，持倉頁最下方新增「分頁顯示」設定「顯示網格分頁」（本機，pt_show_grid_tab_v1，預設關），打開立即出現；網格頁程式與資料全部保留。(3) 網格頁沒開時也會在啟動與回到前景時重讀派網兩檔（只 GET，距上次讀到 Gist 至少 10 分鐘，啟動時 silent pull 已讀過就跳過），不另開常駐計時器；派網總金額有變才重畫。新增兩個本機 localStorage key（已登記 STORAGE_KEYS）；不改 Gist payload、PT_SCHEMA_VERSION、holdings、userDataHash、pending、push／pull。
   v15.986 - 2026-11-21 （同版追加：K 線窗格自己也顯示日期軸，不用捲到最下面）趨勢頁上方新增「轉色訊號」區塊：列出清單裡日線近 5 根、週線近 4 週內轉色的標的，分轉強／轉弱兩組（綠→灰→黑 賣出、黑→灰→綠 買進等），最新一根的變化特別標出；只看已收盤的 K 線，週線等當週收完才算（依市場行事曆判斷），點一下就跳到該標的的日線或週線圖。狀態快取升 v2（舊快取重抓），不新增 localStorage key、不碰同步。
@@ -129,7 +129,7 @@
   v15.063 - 資料新鮮度 UX + Chart.js SRI + STORAGE_KEYS 集中 + Claude rules：(1) 新增 _freshnessColor() helper；_updateSourceTimes() 與兩處匯率顯示函式依資料年齡套色（基本面 TTL 8hr <6hr 灰藍、6-12hr 橘、>12hr 紅；技術面與匯率 TTL 1hr 同邏輯），看一眼知道資料是否新鮮；(2) Chart.js CDN script tag 加 integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" + crossorigin="anonymous"，CDN 被入侵時瀏覽器拒絕執行；(3) 新增 STORAGE_KEYS 集中物件登記全部 ~30 個 localStorage key，採保守路線：純新增不動既有 PT_*_KEY 常數，避免破壞既有資料；(4) 新增 .claude/rules/storage-keys.md 與 .claude/rules/cache-strategy.md；更新 .claude/rules/gist-sync.md 補 v15.061/062 auth status 規則。Notion 同步本批不做，等 Codex review 後再補
   v15.064 - 錯誤可觀測性 UI + Region 標記 + Render Health Check：(1) 新增 _recordAppError(source, err, meta) helper；STORAGE_KEYS 加 errorLog ('pt_error_log_v1')，最多 50 筆滾動式錯誤日誌；_recordPushError 連動寫入；(2) 設定 Tab 加錯誤日誌 glass-card：「查看（N 筆）」+「清除」兩按鈕、pre 區塊用 textContent 倒序顯示（避免 innerHTML 注入）；(3) 三類 catch 點埋設：gist_push / gist_pull / csv_proxy_all_fail / fundamentals_json_load / render_health；(4) server.py 新增 GET /health 端點回 JSON {ok:true, service:'portfolio-tracker-backend'}；前端啟動 IIFE 內加 Render warm-up（背景 fetch /health，60s timeout，失敗只寫 log 不彈 toast）；(5) HTML 加 // #region / // #endregion 標記三個關鍵區段（Storage Keys & Freshness Helper / Gist Sync / Analysis Data）方便 VS Code 折疊；(6) Notion 同步本批不做，等 Codex review 後補
   v15.065 - 修補 v15.064 的 P2/P3（Codex review）：(1) P2 startup 相容性：Render warm-up 改用 try/catch + AbortController + setTimeout，避免 iOS Safari < 17.4 / 舊 Chrome 缺 AbortSignal.timeout 時 sync throw 中斷 startAutoRefresh / startAutoAnalysis 等啟動序列；(2) P3 錯誤日誌洗版：_recordAppError 加 60s 內同 source+message 去重，僅更新最後一筆的 ts 與 count，避免 fetchSymbolDataFromYahoo 31 個 symbol 同輪刷新時 fundamentals_json_load 寫 31 筆把 50 筆上限填滿；toggleErrorLog UI 顯示「× N」標示重複次數；(3) 順手把 scripts/pull_log.txt 加進 .gitignore 並 git rm --cached，避免每日排程 log 混進功能批次 commit history
-        v15.989 - 2026-12-11 配息沖減成本工具：配息後把適用批次的成本各減每股實收，保留買進批次；紀錄在已實現損益頁、不計入已實現損益；可刪除還原、支援上一步；CSV 帶得回來（順帶修正 CSV 成本批次欄位沒加引號、匯入會遺失批次的既有問題）；不新增同步欄位（紀錄放在既有的已實現紀錄內，舊版裝置會顯示成損益 0 的賣出）；不動現金欄位、除息當日的今日損益不補回。
+        v15.989 - 2026-12-11 配息沖減成本工具：配息後把適用批次的成本各減每股實收，保留買進批次；紀錄在已實現損益頁、不計入已實現損益；可刪除還原、支援上一步；CSV 帶得回來（順帶修正 CSV 成本批次欄位沒加引號、匯入會遺失批次的既有問題）；不新增同步欄位（紀錄放在既有的已實現紀錄內，舊版裝置會顯示成損益 0 的賣出）；不動現金欄位、除息當日的今日損益不補回。同版修正：同一個瀏覽器開兩個分頁時，舊分頁不再把舊持倉寫回去，偵測到另一個分頁改了資料會自動重新載入；配息卡片加「清除」與最近紀錄的「刪除」；成本沒有被扣到的配息紀錄，刪除時不再把成本加回。
         v15.988 - 2026-12-09 富途報價中斷提醒：開盤時段富途資料超過 5 分鐘沒更新或讀不到時，狀態列改顯示紅字「富途 中斷（最後時間）・目前為延遲報價」並跳一次提示（每次中斷只提示一次）；沒填 Token 的裝置顯示「富途 未設定」。只改顯示，不影響報價套用、損益與同步。
         v15.987 - 2026-11-21 網格分頁預設隱藏（持倉頁最下方「分頁顯示」可叫回）；加密欄可自動帶入派網總金額（預設開，只用在總資產、圓餅與提示，不改手動值、不影響同步），超過 7 天沒更新就退回手動值。
         v15.986 - 2026-11-21 （追加：K 線窗格也顯示日期軸）趨勢頁新增「轉色訊號」：列出日線近 5 根、週線近 4 週內轉色的標的（分轉強／轉弱，最新一根特別標出），只看已收盤 K 線、週線等當週收完，點一下跳到該標的的圖。
@@ -1363,9 +1363,12 @@
                     </label>
                 </div>
                 <div style="grid-column:1 / -1;"><label style="display:block;color:#7e93a6;font-size:0.74rem;margin-bottom:0.2rem;">備註</label><input id="dv-note" type="text" placeholder="可留空" style="width:100%; padding:0.48rem 0.6rem; background:rgba(6,13,26,0.9); border:1.5px solid rgba(56,139,253,0.22); border-radius:7px; color:#e2e8f0; font-size:0.82rem;"></div>
-                <div style="grid-column:1 / -1; display:grid; grid-template-columns:1fr auto; gap:0.6rem; align-items:stretch;">
-                    <div id="dv-preview" style="min-height:2.2rem; padding:0.65rem 0.75rem; border:1px solid rgba(56,139,253,0.16); border-radius:8px; background:rgba(6,13,26,0.28); color:#7e93a6; font-size:0.78rem;">選擇標的並輸入每股配息後會顯示預覽。</div>
+                <div style="grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:0.6rem; align-items:stretch;">
+                    <div id="dv-preview" style="flex:1 1 260px; min-width:0; min-height:2.2rem; padding:0.65rem 0.75rem; border:1px solid rgba(56,139,253,0.16); border-radius:8px; background:rgba(6,13,26,0.28); color:#7e93a6; font-size:0.78rem;">選擇標的並輸入每股配息後會顯示預覽。</div>
+                    <div style="display:flex; gap:0.6rem; margin-left:auto; align-items:stretch;">
+                    <button onclick="resetDividendForm()" title="清除輸入（保留選擇的標的）" style="padding:0.55rem 1rem; background:rgba(148,163,184,0.1); color:#94a3b8; border:1.5px solid rgba(148,163,184,0.3); border-radius:8px; font-weight:700; font-size:0.84rem; cursor:pointer; text-transform:none; letter-spacing:0;">清除</button>
                     <button onclick="applyDividend()" style="padding:0.55rem 1.25rem; background:rgba(16,185,129,0.15); color:#10b981; border:1.5px solid rgba(16,185,129,0.4); border-radius:8px; font-weight:800; font-size:0.84rem; cursor:pointer; text-transform:none; letter-spacing:0;">套用配息</button>
+                    </div>
                 </div>
             </div>
             <div id="dv-recent" style="margin-top:0.7rem; color:#607585; font-size:0.72rem;"></div>
@@ -2059,6 +2062,7 @@
             marketAnalysisMeta:'pt_market_analysis_meta_v1', // v15.073：runAnalysis 完成後 prevClose/prevPrevClose 對齊的 marketDate
             // v15.079：userDataHash + master flag tracking（純本機）
             lastUserDataHash:        'pt_last_user_data_hash_v1',
+            xtabUserRev:             'pt_xtab_user_rev_v1',   // 多分頁保護用的使用者資料修改戳記（system／meta：不進 hash、不進 Gist、不進 pending）
             processedMasterIds:      'pt_processed_master_ids_v1',
             rollbackSummary:         'pt_cloud_master_rollback_summary_v1',
             // v15.077：本地資料夾同步（FSA），桌機限定，獨立於 Gist 流程
@@ -10796,6 +10800,8 @@
                 showImportToast('✅ 已還原本機至標記前雲端資料（雲端未變動，請手動選擇推送方式）', 3500);
                 return true;
             } finally {
+                // 多分頁保護：本分頁換掉了使用者資料，通知其他分頁；並告知對方重新載入後不可自動推送（還原是「只還原本機」）
+                if (_isApplyingCloudPull) _xtabBumpRev(true);
                 _isApplyingCloudPull = false;
             }
         }
@@ -10902,6 +10908,7 @@
             if (_isApplyingCloudPull) return;
             const ts = new Date().toISOString();
             localStorage.setItem(PT_LOCAL_MODIFY_TS, ts);
+            _xtabBumpRev();   // 多分頁保護：通知其他分頁本分頁改了使用者資料
             // v15.076 P0-1：pending count 從「呼叫次數」改成「多少類資料尚未同步」
             // 同 domain 重複呼叫只更新 ts，pending count 不再累加
             const before = new Set(_getDirtyDomains());
@@ -11218,6 +11225,7 @@
 
         // 靜默推送 Gist（從 localStorage 讀憑證，無 UI 反饋，無 Token 則略過）
         async function _gistSilentPush() {
+            if (_xtabStale) return false;   // 記憶體已過期的分頁不可推送（重新載入後由啟動流程接手）
             const token  = localStorage.getItem(GIST_TOKEN_KEY);
             const gistId = localStorage.getItem(GIST_ID_KEY);
             if (!token || !gistId) return false; // 未設定憑證，只存 localStorage
@@ -12874,7 +12882,9 @@
             saveCrypto();
             if (cur === twd) return true;
             if (_isApplyingCloudPull) return true;
-            try { _markAndAutoPush(['settings']); } catch (_) {}
+            // 多分頁保護：自動帶入不是使用者操作；兩個分頁都開著時若互相通知會反覆重新載入
+            _xtabSkipBump = true;
+            try { _markAndAutoPush(['settings']); } catch (_) {} finally { _xtabSkipBump = false; }
             try { renderAll(); } catch (_) {}
             return true;
         }
@@ -13342,6 +13352,7 @@
                 // v15.064：記錄到錯誤日誌
                 _recordAppError('gist_pull', e);
             } finally {
+                if (_isApplyingCloudPull) _xtabBumpRev();   // 多分頁保護：本分頁換掉了使用者資料，通知其他分頁
                 _isApplyingCloudPull = false;   // v15.075：解除防反彈 flag
                 try { _processAllLoansAutoDebit(); } catch(_) {}   // v15.918：相容 no-op，日期推導不寫資料
                 try { _migrate9747HoldingsTo7747Once('gist-pull-manual'); } catch(_) {}
@@ -13357,6 +13368,8 @@
 
             try {
                 const gistState = await _fetchGistState(token, gistId);
+                // 多分頁保護：等待期間另一個分頁改了資料 → 本分頁記憶體已過期、即將重新載入，不可再比對或套用（由載入後的啟動同步接手）
+                if (_xtabStale) return;
                 const saved = gistState.saved;
                 if (!saved) return;
 
@@ -13378,6 +13391,7 @@
                 try { _applyClosePairSystemDataFromPayload(saved); } catch(_) {}
 
                 const v2 = await _classifyCloudSyncStateV2(gistState);
+                if (_xtabStale) return;   // 多分頁保護：同上（比對用的是過期的記憶體，不可據此清 dirty 或套用雲端）
                 const _localHashV = v2.localHash;
                 const _cloudHashV = v2.cloudHash;
                 const _masterFlag = saved.sync_meta?.userConfirmedCloudMaster || null;
@@ -13427,12 +13441,15 @@
                         const _hasLocalDirty = _getDirtyDomains().length > 0
                             || parseInt(localStorage.getItem(PT_PENDING_PUSH_COUNT) || '0', 10) > 0;
                         if (_hasLocalDirty) {
+                            if (_xtabNoStartupPush) { setGistStatus(_XTAB_NO_PUSH_STATUS, '#fbbf24'); return; }
                             setGistStatus('本機有未上傳修改，啟動推送…', '#fbbf24');
                             _gistSilentPush();
                         }
                         return;
                     }
                     if (cls === 'dirty_cloud_same') {
+                        // 多分頁保護：這次載入是因為另一個分頁做了「還原本機」→ 還原後不可自動推送（sync-invariants §5），留給使用者手動選
+                        if (_xtabNoStartupPush) { setGistStatus(_XTAB_NO_PUSH_STATUS, '#fbbf24'); return; }
                         // 本機有未上傳修改但 baseline 對齊雲端 → 安全 push
                         setGistStatus('本機有未上傳修改，啟動推送…', '#fbbf24');
                         _gistSilentPush();
@@ -13590,6 +13607,7 @@
                 console.warn('[Auto-pull] 靜默拉取失敗：', e.message);
                 if (_isRateLimitError(e)) _noteGistRateLimit(e);   // v15.979：之後的 silent push 等額度重置再打
             } finally {
+                if (_isApplyingCloudPull) _xtabBumpRev();   // 多分頁保護：本分頁換掉了使用者資料，通知其他分頁
                 _isApplyingCloudPull = false;   // v15.075：解除防反彈 flag
                 try { _processAllLoansAutoDebit(); } catch(_) {}   // v15.918：相容 no-op，日期推導不寫資料
                 try { _migrate9747HoldingsTo7747Once('gist-pull-silent'); } catch(_) {}
@@ -13652,10 +13670,186 @@
             }
         }
 
+        // ── 多分頁保護：同一個瀏覽器開兩個分頁時，舊分頁不可把記憶體裡的舊持倉寫回 localStorage ──
+        // 另一個分頁改了使用者資料 → 本分頁停止存檔／推送，並在前景時自動重新載入（背景分頁等切回來才載入）。
+        // 修改戳記 pt_xtab_user_rev_v1 是 system／meta：不進 hash、不進 Gist、不進 pending。
+        const _XTAB_ID = Math.random().toString(36).slice(2, 10);
+        const _XTAB_RELOADS_KEY = 'pt_xtab_reloads';   // sessionStorage（每個分頁各自）
+        const _XTAB_NOTICE_KEY  = 'pt_xtab_notice';    // sessionStorage
+        const _XTAB_NO_PUSH_STATUS = '⚠ 另一個分頁已還原本機資料，尚未上傳；請手動選擇推送方式';
+        let _xtabSeq = 0;
+        let _xtabStale = false;          // 另一個分頁改了使用者資料，本分頁記憶體已過期
+        let _xtabReloadTimer = null;
+        let _xtabSkipBump = false;       // 系統自動帶入（非使用者操作）時不通知其他分頁
+        let _xtabHalted = false;         // 已停止自動重新載入（次數過多或無法記錄次數），由遮罩請使用者手動重新整理
+        let _xtabStaleAt = 0;            // 最近一次得知過期的時間
+        let _xtabSeenRev = null;         // 本分頁最後看到（或自己寫出）的修改戳記；和 localStorage 不同 = 漏收了通知
+        let _xtabPeerNoPush = false;     // 另一個分頁做的是「還原本機」→ 本分頁重新載入後的啟動同步不可自動推送
+        let _xtabNoStartupPush = false;  // 本次載入屬於上述情況（sync-invariants §5：還原後不可自動推送）
+        let _lastSavedHoldingsFp = null; // 本分頁上次讀入／寫出的持倉指紋
+        // 過期分頁暫時無法自動重新載入時，用遮罩擋住操作：這時存檔與推送都已停止，繼續操作的修改會不見
+        function _xtabShowBlocker(text) {
+            try {
+                let el = document.getElementById('xtab-blocker');
+                if (!el) {
+                    el = document.createElement('div');
+                    el.id = 'xtab-blocker';
+                    el.setAttribute('style', 'position:fixed; inset:0; z-index:99999; background:rgba(2,6,14,0.86); display:flex; align-items:center; justify-content:center; padding:1.5rem;');
+                    el.innerHTML = '<div style="max-width:420px; background:#0b1626; border:1.5px solid rgba(251,191,36,0.45); border-radius:12px; padding:1.1rem 1.25rem; text-align:center;">'
+                        + '<div id="xtab-blocker-text" style="color:#fbbf24; font-size:0.9rem; font-weight:700; line-height:1.6; margin-bottom:0.9rem;"></div>'
+                        + '<button onclick="_xtabManualReload()" style="padding:0.55rem 1.25rem; background:rgba(96,165,250,0.15); color:#60a5fa; border:1.5px solid rgba(96,165,250,0.4); border-radius:8px; font-weight:800; font-size:0.84rem; cursor:pointer; text-transform:none; letter-spacing:0;">重新整理這個分頁</button>'
+                        + '</div>';
+                    document.body.appendChild(el);
+                }
+                const t = document.getElementById('xtab-blocker-text');
+                if (t) t.textContent = text;
+            } catch(_) {}
+        }
+        function _xtabStoredFp(raw) {
+            if (!raw) return 'empty';
+            try { return xtabStateFp(JSON.parse(raw), _normalizeHoldingForHash); } catch(_) { return null; }
+        }
+        function _xtabMemoryFp() {
+            try {
+                const p = holdings.filter(h => h.persist === true);
+                return p.length ? xtabStateFp({ holdings: p, currency }, _normalizeHoldingForHash) : 'empty';
+            } catch(_) { return null; }
+        }
+        function _xtabReadRev() {
+            try { return localStorage.getItem(STORAGE_KEYS.xtabUserRev); } catch(_) { return _xtabSeenRev; }
+        }
+        // 通知其他分頁：本分頁改了使用者資料。peerNoPush = 這次是「還原本機」，對方重新載入後不可自動推送
+        function _xtabBumpRev(peerNoPush) {
+            if (_xtabSkipBump) return;
+            try {
+                const v = `${_XTAB_ID}:${Date.now()}:${++_xtabSeq}${peerNoPush ? ':nopush' : ''}`;
+                localStorage.setItem(STORAGE_KEYS.xtabUserRev, v);
+                _xtabSeenRev = v;
+            } catch(_) {}
+        }
+        // 漏收 storage 事件的補救（例如從上一頁快取回來的頁面收不到凍結期間的事件）：戳記和本分頁最後看到的不同
+        function _xtabRevMissed() {
+            return _xtabReadRev() !== _xtabSeenRev;
+        }
+        function _xtabMarkStale(reason, rev) {
+            try {
+                if (!_xtabStale) console.log(`[XTab] 另一個分頁改了資料（${reason}），本分頁暫停存檔並準備重新載入`);
+                _xtabStale = true;
+                _xtabStaleAt = Date.now();
+                const cur = _xtabReadRev();
+                if ([rev, cur].some(v => typeof v === 'string' && v.endsWith(':nopush'))) _xtabPeerNoPush = true;
+                _xtabScheduleReload();
+            } catch(_) {}
+        }
+        // 前景：先用遮罩擋住操作（這時存檔與推送都已停止），再重新載入；背景：等切回前景
+        function _xtabScheduleReload() {
+            clearTimeout(_xtabReloadTimer); _xtabReloadTimer = null;
+            if (!_xtabStale || _xtabHalted || document.hidden) return;
+            _xtabShowBlocker('另一個分頁修改了資料，正在重新載入這個分頁…');
+            // 距離最近一次通知至少 1.5 秒，讓另一個分頁 500ms 防抖的存檔先寫完
+            _xtabReloadTimer = setTimeout(_xtabReloadNow, Math.max(0, 1500 - (Date.now() - _xtabStaleAt)));
+        }
+        // 寫持倉 key 之前的共用檢查。回 false = 本分頁記憶體已過期，不可寫（已排定重新載入）
+        function _xtabCanWriteHoldings() {
+            try {
+                if (_isApplyingCloudPull) return true;   // 雲端套用中照常寫
+                if (_xtabStale) {
+                    // 前景卻沒有排定重新載入 → 補排一次，避免一直停在過期狀態
+                    if (!_xtabHalted && _xtabReloadTimer == null && !document.hidden) _xtabScheduleReload();
+                    return false;
+                }
+                if (_xtabRevMissed()) { _xtabMarkStale('rev-missed'); return false; }
+                // localStorage 被另一個分頁改過、本分頁沒有自己的修改 → 不寫回舊持倉
+                if (xtabSaveDecision(_xtabStoredFp(localStorage.getItem(PT_STORAGE_KEY)), _lastSavedHoldingsFp, _xtabMemoryFp()) === 'stale') {
+                    _xtabMarkStale('save-guard');
+                    return false;
+                }
+            } catch(_) {}
+            return true;
+        }
+        // 遮罩上的按鈕：手動重新整理也要帶著「不可自動推送」的記號
+        function _xtabManualReload() {
+            try { if (_xtabPeerNoPush) sessionStorage.setItem(_XTAB_NOTICE_KEY, 'nopush'); } catch(_) {}
+            location.reload();
+        }
+        function _xtabOnVisible() {
+            try {
+                if (document.hidden || _xtabHalted) return;
+                if (!_xtabStale && _xtabRevMissed()) { _xtabMarkStale('rev-missed'); return; }
+                if (_xtabStale) _xtabScheduleReload();
+            } catch(_) {}
+        }
+        function _xtabReloadNow() {
+            try {
+                clearTimeout(_xtabReloadTimer); _xtabReloadTimer = null;
+                if (!_xtabStale || _xtabHalted) return;
+                let stamps = [];
+                try { stamps = JSON.parse(sessionStorage.getItem(_XTAB_RELOADS_KEY) || '[]'); } catch(_) { stamps = []; }
+                const now = Date.now();
+                const plan = xtabReloadPlan(stamps, now);
+                if (plan.action === 'stop') {
+                    // 多個分頁互相觸發 → 不再自動重新載入，維持停止存檔，並擋住操作
+                    _xtabHalted = true;
+                    _xtabShowBlocker('另一個分頁修改了資料，這個分頁的內容已過期。多個 PT 分頁反覆互相更新，已停止自動重新載入；請只保留一個分頁。');
+                    return;
+                }
+                if (plan.action === 'wait') {
+                    // 一分鐘內已自動重新載入 3 次 → 等一下再載入；等待期間擋住操作（可手動重新整理）
+                    _xtabShowBlocker('另一個分頁修改了資料，這個分頁的內容已過期，稍後會自動重新載入。');
+                    _xtabReloadTimer = setTimeout(_xtabReloadNow, plan.waitMs + 50);
+                    return;
+                }
+                try {
+                    const keep = (Array.isArray(stamps) ? stamps : []).map(Number).filter(t => isFinite(t) && now - t < 10 * 60 * 1000 && t <= now);
+                    keep.push(now);
+                    sessionStorage.setItem(_XTAB_RELOADS_KEY, JSON.stringify(keep));
+                    sessionStorage.setItem(_XTAB_NOTICE_KEY, _xtabPeerNoPush ? 'nopush' : '1');
+                } catch(_) {
+                    // 記不下次數就不自動重新載入（避免無限重新載入），改由遮罩請使用者手動重新整理
+                    _xtabHalted = true;
+                    _xtabShowBlocker('另一個分頁修改了資料，這個分頁的內容已過期。');
+                    return;
+                }
+                location.reload();
+            } catch(_) {}
+        }
+        function _xtabOnStorage(e) {
+            try {
+                if (!e || e.storageArea !== localStorage || !_storageReady) return;
+                if (e.key === null) { _xtabMarkStale('cleared'); return; }
+                if (e.key === STORAGE_KEYS.xtabUserRev) {
+                    if (e.newValue && e.newValue !== e.oldValue) _xtabMarkStale('user-rev', e.newValue);
+                    return;
+                }
+                if (e.key === PT_STORAGE_KEY) {
+                    const storedFp = _xtabStoredFp(e.newValue), memFp = _xtabMemoryFp();
+                    if (xtabIncomingDecision(storedFp, _lastSavedHoldingsFp, memFp) === 'stale') _xtabMarkStale('holdings');
+                    else if (storedFp != null && storedFp === memFp) _lastSavedHoldingsFp = storedFp;
+                }
+            } catch(_) {}
+        }
+        function _xtabInit() {
+            _lastSavedHoldingsFp = _xtabStoredFp(localStorage.getItem(PT_STORAGE_KEY));
+            window.addEventListener('storage', _xtabOnStorage);
+            // 切回前景／從上一頁快取回來：過期就重新載入，並補查有沒有漏收的通知
+            document.addEventListener('visibilitychange', _xtabOnVisible);
+            window.addEventListener('pageshow', e => { if (e && e.persisted) _xtabOnVisible(); });
+            try {
+                const notice = sessionStorage.getItem(_XTAB_NOTICE_KEY);
+                if (notice) {
+                    sessionStorage.removeItem(_XTAB_NOTICE_KEY);
+                    if (notice === 'nopush') _xtabNoStartupPush = true;
+                    setTimeout(() => showImportToast('另一個分頁修改了資料，這個分頁已重新載入', 3500), 800);
+                }
+            } catch(_) {}
+        }
+
         function saveToStorage() {
             if (!_storageReady) return;
+            if (!_xtabCanWriteHoldings()) return;   // 多分頁保護：記憶體已過期，不可寫回
             try {
                 const persistedHoldings = holdings.filter(h => h.persist === true);
+                const _memFp = _xtabMemoryFp();
                 const state = {
                     holdings: persistedHoldings,
                     sheetUrl: document.getElementById('sheet-url')?.value || '',
@@ -13668,6 +13862,7 @@
                 } else {
                     localStorage.removeItem(PT_STORAGE_KEY);
                 }
+                _lastSavedHoldingsFp = _memFp;
             } catch(e) { _handleStorageWriteError('holdings', e); }   // v15.944：不再靜默（原註解自承「超出容量時靜默失敗」）
         }
 
@@ -14040,7 +14235,78 @@
             });
             return { records, bySymbol };
         }
+        // 契約：這筆股利的成本扣減是否「不在」目前的 lots 上（例如持倉被舊資料蓋回、紀錄卻留著）。不修改輸入。
+        //   record.lotsConsumed 記的是調整前成本；目前批次 date 字串與其中某筆相同（且 qty > 0.000001、cost 為有限數）即算「對上」，
+        //   對上的批次成本與該日期任一筆調整前成本相差 <= 0.000001 → 這個批次沒被扣過。
+        //   至少對上 1 個批次、且對上的全部都沒被扣過才回 true；其餘（含壞輸入）回 false。
+        //   record.price（每股實收）> 0，所以扣過的批次成本一定嚴格低於調整前成本。
+        //   限制：同一批次有兩筆以上配息都沒被扣到時，只有最早那筆的調整前成本等於目前成本，較晚的會判成「已扣過」。
+        //   不可改成「目前成本 >= 調整前成本」：先刪掉較早、金額較大的配息後，較晚那筆會被誤判成沒扣過。
+        function dvLooksUnapplied(lots, record) {
+            if (!Array.isArray(lots) || !record || typeof record !== 'object' || !Array.isArray(record.lotsConsumed)) return false;
+            const before = new Map();
+            record.lotsConsumed.forEach(c => {
+                if (!c || typeof c !== 'object') return;
+                const cost = _dvLotCost(c);
+                if (!isFinite(cost)) return;
+                const d = String(c.date || '');
+                if (!before.has(d)) before.set(d, []);
+                before.get(d).push(cost);
+            });
+            let matched = 0, unapplied = 0;
+            lots.forEach(l => {
+                if (!l || typeof l !== 'object') return;
+                const d = String(l.date || '');
+                if (!before.has(d)) return;
+                const q = _dvLotQty(l), cur = _dvLotCost(l);
+                if (!isFinite(q) || q <= 0.000001 || !isFinite(cur)) return;
+                matched++;
+                if (before.get(d).some(b => Math.abs(cur - b) <= 0.000001)) unapplied++;
+            });
+            return matched >= 1 && unapplied === matched;
+        }
         // #endregion Dividend Core END
+        // #region XTab Core BEGIN (pure)
+        // 同一個瀏覽器開多個分頁時的保護：判斷 localStorage 的持倉是否被別的分頁改過、本分頁記憶體是否已過期。
+        // 全部是純函式（無 DOM／全域／localStorage），可在 Node 單獨測試。
+        // 契約：儲存狀態的「使用者資料指紋」。只看持倉結構欄位（由 normalizeHolding 決定）與 currency，
+        //   不看報價、匯率、sheetUrl、savedAt（這些每分鐘都在變，不代表使用者改了資料）。
+        //   沒有狀態或 holdings 不是非空陣列 → 'empty'；出錯 → null。
+        function xtabStateFp(state, normalizeHolding) {
+            try {
+                if (!state || !Array.isArray(state.holdings) || state.holdings.length === 0) return 'empty';
+                return JSON.stringify([state.holdings.map(normalizeHolding), state.currency || '']);
+            } catch (_) { return null; }
+        }
+        // 契約：本分頁要寫入持倉前的判斷 → 'write' | 'stale'。
+        //   storedFp = 目前 localStorage 的指紋；lastFp = 本分頁上次讀入／寫出的指紋；memFp = 本分頁記憶體的指紋。
+        //   localStorage 從本分頁上次讀寫後被別人改過、改成的內容和記憶體不同、本分頁自己也沒改 → 'stale'（記憶體過期，不可寫回）。
+        function xtabSaveDecision(storedFp, lastFp, memFp) {
+            if (storedFp == null || lastFp == null) return 'write';
+            if (storedFp === lastFp) return 'write';   // 上次讀寫後沒人改過
+            if (storedFp === memFp) return 'write';    // 別人寫的內容和本分頁相同
+            if (memFp !== lastFp) return 'write';      // 本分頁自己也改了 → 後寫的為準（同舊行為）
+            return 'stale';
+        }
+        // 契約：別的分頁寫了持倉 key 時的判斷 → 'ignore' | 'stale'。
+        function xtabIncomingDecision(storedFp, lastFp, memFp) {
+            if (storedFp == null) return 'ignore';
+            if (lastFp != null && storedFp === lastFp) return 'ignore';   // 只有報價變了
+            if (storedFp === memFp) return 'ignore';
+            return 'stale';
+        }
+        // 契約：自動重新載入的節流。stamps = 之前自動重新載入的時間（ms，容忍非陣列／壞值）。
+        //   10 分鐘內 >= 8 次 → 'stop'（不再自動重新載入）；60 秒內 >= 3 次 → 'wait' 到最舊那次滿 60 秒；否則 'reload'。
+        function xtabReloadPlan(stamps, now) {
+            const list = (Array.isArray(stamps) ? stamps : [])
+                .map(Number).filter(t => isFinite(t) && t <= now);
+            const recent10 = list.filter(t => now - t < 10 * 60 * 1000);
+            const recent1 = list.filter(t => now - t < 60 * 1000);
+            if (recent10.length >= 8) return { action: 'stop', waitMs: 0 };
+            if (recent1.length >= 3) return { action: 'wait', waitMs: Math.max(1, Math.min(...recent1) + 60000 - now) };
+            return { action: 'reload', waitMs: 0 };
+        }
+        // #endregion XTab Core END
         // ==================== v15.989 配息（沖減成本）工具 ====================
         // 紀錄寫入既有 tradeHistory（type: 'dividend'，由 dvRecord 產生）：不新增 localStorage key、不新增 Gist 欄位，
         // 同步只走與賣出相同的 _markAndAutoPush(['holdings', 'tradeHistory'])。舊版裝置會把它顯示成損益 0 的賣出。
@@ -14099,7 +14365,7 @@
             try {
                 _fp = list.map(h => [h.symbol, h.market || '', h.quantity, h.costPrice,
                         (Array.isArray(h.lots) ? h.lots : []).map(l => `${l && (l.qty ?? l.quantity)}@${l && (l.cost ?? l.costPrice)}@${l && l.date}`).join(';')].join('|')).join(',')
-                    + '#d' + (tradeHistory || []).filter(dvIsDividend).map(t => [t.id, t.symbol, t.date, t.price].join(':')).join(',')
+                    + '#d' + (tradeHistory || []).map((t, i) => dvIsDividend(t) ? [i, t.id, t.symbol, t.date, t.price].join(':') : '').filter(Boolean).join(',')   // 含位置：沒有 id 的紀錄用位置刪除，位置變了要重畫
                     + '#pv' + (_privacyMode ? 1 : 0);
             } catch(_) { _fp = 'err' + Date.now(); }
             if (_fp === _dvToolFingerprint) return;
@@ -14115,8 +14381,16 @@
             if (recent) {
                 const rows = dvSummarize(tradeHistory).records.slice(-3).reverse();
                 recent.innerHTML = rows.length
-                    ? '<div>最近配息紀錄（全部紀錄在已實現損益頁）</div>' + rows.map(t =>
-                        `<div>${_escapeHtml(_dvRecordExDate(t))} ${_escapeHtml(t.symbol)} 每股實收 ${_nativeCurrencySymbol(t)}${_caFmt(t.price, 8)}</div>`).join('')
+                    ? '<div>最近配息紀錄（全部紀錄在已實現損益頁）</div>' + rows.map(t => {
+                        // 刪除按鈕：id／位置判斷與已實現損益頁「配息紀錄」相同
+                        const hasId = t.id !== null && t.id !== undefined && typeof t.id !== 'boolean' && String(t.id).trim() !== '';
+                        const delAttr = hasId
+                            ? `data-dv-id="${_escapeHtml(String(t.id))}" onclick="removeDividendRecord(this.dataset.dvId)"`
+                            : `data-dv-idx="${tradeHistory.indexOf(t)}" onclick="removeDividendRecord(null, Number(this.dataset.dvIdx))"`;   // 沒有 id 的舊紀錄用位置找
+                        return `<div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.2rem 0.6rem;padding:0.15rem 0;">`
+                            + `<span style="min-width:0;overflow-wrap:anywhere;">${_escapeHtml(_dvRecordExDate(t))} ${_escapeHtml(t.symbol)} 每股實收 ${_nativeCurrencySymbol(t)}${_caFmt(t.price, 8)}</span>`
+                            + `<button ${delAttr} title="刪除紀錄並把成本加回" style="margin-left:auto;padding:0.25rem 0.6rem;background:rgba(239,68,68,0.1);border:1px solid rgba(239,68,68,0.25);border-radius:6px;color:#f87171;font-size:0.78rem;cursor:pointer;text-transform:none;letter-spacing:0;white-space:nowrap;">刪除</button></div>`;
+                    }).join('')
                     : '尚無配息紀錄（全部紀錄在已實現損益頁）';
             }
             previewDividend();
@@ -14158,6 +14432,13 @@
                     <div><span style="color:#607585;">實收總額</span><br><b style="color:#a8bdd0;">${_caMoney(plan.netTotal, h)}</b></div>
                     <div><span style="color:#607585;">平均成本</span><br><b style="color:#60a5fa;">${_caMoney(plan.avgBefore, h)} → ${_caMoney(plan.avgAfter, h)}</b></div>
                 </div>${excludedHtml}`;
+        }
+        // 「清除」：清空輸入、除息日回到今天，保留選擇的標的
+        function resetDividendForm() {
+            ['dv-gross', 'dv-tax', 'dv-note'].forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+            const allEl = document.getElementById('dv-include-all'); if (allEl) allEl.checked = false;
+            const dateEl = document.getElementById('dv-exdate'); if (dateEl) dateEl.value = _caToday();
+            previewDividend();
         }
         function applyDividend() {
             const d = _getDividendDraft();
@@ -14210,7 +14491,7 @@
             // 有 id 用 id 找；沒有 id 的舊紀錄用位置找（必須仍是一筆沒有 id 的配息紀錄）
             const rec = (id !== null && id !== undefined)
                 ? list.find(t => dvIsDividend(t) && String(t.id) === String(id))
-                : ((Number.isInteger(idx) && dvIsDividend(list[idx]) && (list[idx].id === null || list[idx].id === undefined || String(list[idx].id).trim() === '')) ? list[idx] : null);
+                : ((Number.isInteger(idx) && dvIsDividend(list[idx]) && (list[idx].id === null || list[idx].id === undefined || typeof list[idx].id === 'boolean' || String(list[idx].id).trim() === '')) ? list[idx] : null);
             if (!rec) { showWarnToast('找不到這筆配息紀錄，請重新整理後再試', 3000); return; }
             if (_dvHasLaterCorporateAction(rec)) {
                 const blockMsg = '這筆配息之後這檔做過股票分割／轉換，每股金額的尺度已不同，無法自動加回；請手動調整成本價後再刪除紀錄';
@@ -14221,6 +14502,11 @@
             const h = holdings.find(x => x.symbol === rec.symbol && _caNum(x.quantity) > 0) || holdings.find(x => x.symbol === rec.symbol);
             if (!h) {
                 if (confirm(`${rec.symbol} 這檔已無持倉，只刪除紀錄、不調整成本？`)) _dvRemoveRecordOnly(rec);
+                return;
+            }
+            // 成本看起來沒被扣過（例如持倉被另一個分頁的舊資料蓋回、紀錄卻留著）→ 不可再加回，否則成本會被多加一次
+            if (dvLooksUnapplied(Array.isArray(h.lots) ? h.lots : [], rec)) {
+                if (confirm(`${rec.symbol} 目前的批次成本和這筆配息套用前相同，看起來成本沒有被扣過（例如被另一個分頁的舊資料蓋回）。\n\n只刪除這筆紀錄、不調整成本？`)) _dvRemoveRecordOnly(rec);
                 return;
             }
             const rev = dvReverse(Array.isArray(h.lots) ? h.lots : [], rec);
@@ -14900,6 +15186,7 @@ function _isLegacy9747Holding(h) {
             document.getElementById('confirm-modal').style.display = 'flex';
         }
         function confirmDelete() {
+            if (!_xtabCanWriteHoldings()) { hideConfirmModal(); return; }   // 多分頁保護：本分頁資料已過期，不可刪（即將重新載入）
             saveHistory();
             const deletedId = currentDeleteId;
             holdings = holdings.filter(h => h.id !== deletedId);
@@ -14918,6 +15205,8 @@ function _isLegacy9747Holding(h) {
                     }
                 }
             } catch(_) {}
+            // 多分頁保護：這裡直接寫了持倉 key，指紋要跟上；否則馬上按「上一步」會被存檔檢查誤判成別的分頁改的
+            try { _lastSavedHoldingsFp = _xtabStoredFp(localStorage.getItem(PT_STORAGE_KEY)); } catch(_) {}
             hideConfirmModal();
             _markAndAutoPush(['holdings']);
             renderAll();
@@ -17597,6 +17886,7 @@ function _isLegacy9747Holding(h) {
                 try { _hydrateDailyPnlCachesFromAnalysisCache(); } catch(_) {}
                 renderAll();
             } finally {
+                if (_isApplyingCloudPull) _xtabBumpRev();   // 多分頁保護：本分頁換掉了使用者資料，通知其他分頁
                 _isApplyingCloudPull = false;
                 try { _processAllLoansAutoDebit(); } catch(_) {}   // v15.918：相容 no-op，日期推導不寫資料
             }
@@ -18929,9 +19219,11 @@ function _isLegacy9747Holding(h) {
         function init() {
             holdings = [];
             _storageReady = false; // 還原期間禁止寫入
+            _xtabSeenRev = _xtabReadRev();   // 多分頁保護：讀資料之前先記下修改戳記，之後不同就代表別的分頁改過
             // v13：優先從 localStorage 還原上次持倉
             const hadSaved = loadFromStorage();
             _storageReady = true;  // 還原完成，開放寫入
+            try { _xtabInit(); } catch(_) {}   // 多分頁保護：記下讀入的持倉指紋、監聽其他分頁的修改
             loadSheetUrlSetting(); // 還原雲端 CSV 路徑設定
             loadGistSettings();      // 還原 Gist Token & ID
             loadCash();
@@ -19091,6 +19383,7 @@ function _isLegacy9747Holding(h) {
                     _schedulePionexLiveRefresh();   // v15.981：隱藏時只會清除網格定時重讀
                     _scheduleTrendRefresh();        // 趨勢 Tab：隱藏時清除定時重抓
                 } else {
+                    if (_xtabStale) return;   // 多分頁保護：背景時另一個分頁改了資料 → 不恢復計時器，由 _xtabOnVisible（較早註冊）重新載入
                     startAutoRefresh();
                     startAutoAnalysis();
                     startAutoMacro();
