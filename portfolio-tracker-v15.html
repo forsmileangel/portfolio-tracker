@@ -1,5 +1,6 @@
 <!--
   Portfolio Tracker v15
+  v15.992 - 2026-12-16 新增「槓桿模擬」分頁：帶入目前部位，試算原型股漲跌（槓桿標的照倍數放大，可個別設定漲跌與倍數）、匯率變動、存提現金、買進新部位（1／2／3 倍）、賣出槓桿部位 %、借款／還款之後的槓桿倍數；可選含貸款（÷ 淨值）、可填目標倍數看要買賣多少 2 倍部位；附對照表、槓桿對原型漲跌的折線圖（−80%～+150%，超過 10 倍不畫）、快速對照與各檔明細。純試算：參數只放記憶體，不寫任何資料、不新增 Storage Key、不改 Gist／userDataHash／pending；切到分頁才計算。
   v15.991 - 2026-12-16 槓桿倍數可選擇是否計入貸款：總資產列的槓桿旁新增「含貸款」勾選框（有進行中的貸款才出現）。勾選後分母改用淨值（總資產 − 貸款剩餘本金），淨值 ≤ 0 顯示 —；滑鼠停留同時列出兩個數字。勾選狀態存本機 pt_lev_include_loans_v1（UI 偏好，不同步、不進 hash、不進 pending）。
   v15.990 - 2026-12-16 總資產列新增部位槓桿倍數：（各持倉市值 × 該檔倍數 ＋ 現金 ＋ 加密 ＋ 未上市）÷ 總資產；原型股、現金、加密、未上市都算 1 倍，LEVERAGED_MAP 內的標的與台股代號 L 結尾算 2 倍，LEVERAGE_FACTORS 另列 3 倍標的；滑鼠停留顯示槓桿標的占比與各檔倍數；不受圓餅勾選框影響、不計貸款。只是顯示用計算，不改 Gist、userDataHash、pending、Storage Key 或損益。
   v15.989 - 2026-12-11 配息沖減成本工具：持倉頁「公司行動 / 股票分割」下方新增「配息（沖減成本）」卡片，選標的、除息日、每股配息（稅前）與預扣稅率後預覽適用股數、每股實收、實收總額與平均成本前後。只有除息日之前買進的批次適用（可勾選「除息日當天及之後買進的批次也適用」，被排除的批次會列出日期與股數）；套用後各適用批次成本減「每股實收」，保留買進批次與 FIFO 順序，平均成本依批次重算，股數與現價不動；同一檔同一除息日重複套用會先確認。紀錄放在已實現損益頁下方「配息紀錄」（除息日新到舊、累計實收約合台幣），不計入已實現損益：累計、當年、各市場、圖表、交易筆數與報酬分析都只算賣出，沒有配息時數字與先前完全相同。刪除紀錄會把成本加回（依批次日期對回當時適用的批次，已賣出的股數不調整；這檔之後做過分割／轉換的不自動加回，可選擇只刪紀錄）；上一步／下一步會連配息紀錄一起還原。「清除紀錄」與未設定同步時的啟動清空都保留配息紀錄；配息紀錄不再擋股票分割。CSV 匯出的 [TradeHistory] 多兩欄 Type、Dividend（前 7 欄位置不變），匯入可還原配息紀錄；順帶修正既有問題：CSV 的成本批次欄位（Lots、LotsConsumed）沒加引號，匯入時批次會遺失，改為加引號並只保留數字欄位。成本會變成 0 或負數、或金額小到進位後為 0 時不能套用。不新增同步欄位：紀錄放在既有的已實現紀錄（tradeHistory，type: 'dividend'）內，舊版裝置會顯示成損益 0 的賣出；不新增 localStorage key，不改 Gist payload、userDataHash、pending、push／pull。不動現金欄位，除息當日的今日損益不補回。同版修正：同一個瀏覽器開兩個分頁時，舊分頁不再把舊持倉寫回去，偵測到另一個分頁改了資料會自動重新載入；配息卡片加「清除」與最近紀錄的「刪除」；成本沒有被扣到的配息紀錄，刪除時不再把成本加回。
@@ -131,6 +132,7 @@
   v15.063 - 資料新鮮度 UX + Chart.js SRI + STORAGE_KEYS 集中 + Claude rules：(1) 新增 _freshnessColor() helper；_updateSourceTimes() 與兩處匯率顯示函式依資料年齡套色（基本面 TTL 8hr <6hr 灰藍、6-12hr 橘、>12hr 紅；技術面與匯率 TTL 1hr 同邏輯），看一眼知道資料是否新鮮；(2) Chart.js CDN script tag 加 integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" + crossorigin="anonymous"，CDN 被入侵時瀏覽器拒絕執行；(3) 新增 STORAGE_KEYS 集中物件登記全部 ~30 個 localStorage key，採保守路線：純新增不動既有 PT_*_KEY 常數，避免破壞既有資料；(4) 新增 .claude/rules/storage-keys.md 與 .claude/rules/cache-strategy.md；更新 .claude/rules/gist-sync.md 補 v15.061/062 auth status 規則。Notion 同步本批不做，等 Codex review 後再補
   v15.064 - 錯誤可觀測性 UI + Region 標記 + Render Health Check：(1) 新增 _recordAppError(source, err, meta) helper；STORAGE_KEYS 加 errorLog ('pt_error_log_v1')，最多 50 筆滾動式錯誤日誌；_recordPushError 連動寫入；(2) 設定 Tab 加錯誤日誌 glass-card：「查看（N 筆）」+「清除」兩按鈕、pre 區塊用 textContent 倒序顯示（避免 innerHTML 注入）；(3) 三類 catch 點埋設：gist_push / gist_pull / csv_proxy_all_fail / fundamentals_json_load / render_health；(4) server.py 新增 GET /health 端點回 JSON {ok:true, service:'portfolio-tracker-backend'}；前端啟動 IIFE 內加 Render warm-up（背景 fetch /health，60s timeout，失敗只寫 log 不彈 toast）；(5) HTML 加 // #region / // #endregion 標記三個關鍵區段（Storage Keys & Freshness Helper / Gist Sync / Analysis Data）方便 VS Code 折疊；(6) Notion 同步本批不做，等 Codex review 後補
   v15.065 - 修補 v15.064 的 P2/P3（Codex review）：(1) P2 startup 相容性：Render warm-up 改用 try/catch + AbortController + setTimeout，避免 iOS Safari < 17.4 / 舊 Chrome 缺 AbortSignal.timeout 時 sync throw 中斷 startAutoRefresh / startAutoAnalysis 等啟動序列；(2) P3 錯誤日誌洗版：_recordAppError 加 60s 內同 source+message 去重，僅更新最後一筆的 ts 與 count，避免 fetchSymbolDataFromYahoo 31 個 symbol 同輪刷新時 fundamentals_json_load 寫 31 筆把 50 筆上限填滿；toggleErrorLog UI 顯示「× N」標示重複次數；(3) 順手把 scripts/pull_log.txt 加進 .gitignore 並 git rm --cached，避免每日排程 log 混進功能批次 commit history
+        v15.992 - 2026-12-16 新增「槓桿模擬」分頁：帶入目前部位，試算原型股漲跌（槓桿標的照倍數放大，可個別設定漲跌與倍數）、匯率變動、存提現金、買進新部位（1／2／3 倍）、賣出槓桿部位 %、借款／還款之後的槓桿倍數；可選含貸款（÷ 淨值）、可填目標倍數看要買賣多少 2 倍部位；附對照表、槓桿對原型漲跌的折線圖（−80%～+150%，超過 10 倍不畫）、快速對照與各檔明細。純試算：參數只放記憶體，不寫任何資料、不新增 Storage Key、不改 Gist／userDataHash／pending；切到分頁才計算。
         v15.991 - 2026-12-16 槓桿倍數可選擇是否計入貸款：總資產列的槓桿旁新增「含貸款」勾選框（有進行中的貸款才出現）。勾選後分母改用淨值（總資產 − 貸款剩餘本金），淨值 ≤ 0 顯示 —；滑鼠停留同時列出兩個數字。勾選狀態存本機 pt_lev_include_loans_v1（UI 偏好，不同步、不進 hash、不進 pending）。
         v15.990 - 2026-12-16 總資產列新增部位槓桿倍數：（各持倉市值 × 該檔倍數 ＋ 現金 ＋ 加密 ＋ 未上市）÷ 總資產；原型股、現金、加密、未上市都算 1 倍，LEVERAGED_MAP 內的標的與台股代號 L 結尾算 2 倍，LEVERAGE_FACTORS 另列 3 倍標的；滑鼠停留顯示槓桿標的占比與各檔倍數；不受圓餅勾選框影響、不計貸款。只是顯示用計算，不改 Gist、userDataHash、pending、Storage Key 或損益。
         v15.989 - 2026-12-11 配息沖減成本工具：配息後把適用批次的成本各減每股實收，保留買進批次；紀錄在已實現損益頁、不計入已實現損益；可刪除還原、支援上一步；CSV 帶得回來（順帶修正 CSV 成本批次欄位沒加引號、匯入會遺失批次的既有問題）；不新增同步欄位（紀錄放在既有的已實現紀錄內，舊版裝置會顯示成損益 0 的賣出）；不動現金欄位、除息當日的今日損益不補回。同版修正：同一個瀏覽器開兩個分頁時，舊分頁不再把舊持倉寫回去，偵測到另一個分頁改了資料會自動重新載入；配息卡片加「清除」與最近紀錄的「刪除」；成本沒有被扣到的配息紀錄，刪除時不再把成本加回。
@@ -738,7 +740,8 @@
             #tab-pane-7,
             #tab-pane-8,
             #tab-pane-9,
-            #tab-pane-11 { padding-top: 0.4rem !important; }
+            #tab-pane-11,
+            #tab-pane-12 { padding-top: 0.4rem !important; }
             .watchlist-pro-layout { grid-template-columns:1fr !important; }
             .trend-layout { grid-template-columns:1fr !important; }
             .trend-list { max-height:340px !important; }
@@ -1072,7 +1075,7 @@
     <div style="max-width:1200px; margin:0 auto; position:relative; z-index:1;">
         
         <!-- Header -->
-        <div style="position:fixed; top:0.5rem; left:0.5rem; z-index:9999; font-size:0.7rem; color:rgba(230,235,231,0.45); font-family:monospace; pointer-events:none;">v15.991</div>
+        <div style="position:fixed; top:0.5rem; left:0.5rem; z-index:9999; font-size:0.7rem; color:rgba(230,235,231,0.45); font-family:monospace; pointer-events:none;">v15.992</div>
         <div id="pending-push-indicator" style="position:fixed; top:1.8rem; left:0.5rem; z-index:9999; font-size:0.72rem; color:#fbbf24; font-family:monospace; display:none; background:rgba(251,191,36,0.15); padding:2px 8px; border-radius:4px; border:1px solid rgba(251,191,36,0.3); cursor:pointer;" title="點此立即重試推送" onclick="_retryPushNow()">⚠ <span id="pending-push-count">0</span> 筆改動尚未同步</div>
         <div id="main-header" style="margin-bottom:1.25rem; text-align:center; padding-top:2.5rem;">
             <div id="main-header-wrap" style="display:inline-block; position:relative; padding:0.75rem 1rem; margin-bottom:0.5rem;">
@@ -1094,6 +1097,7 @@
             <button class="tab-btn" id="tab-btn-9" onclick="switchTab(9)"><i class="ic">◉</i> 觀察清單</button>
             <button class="tab-btn" id="tab-btn-10" onclick="switchTab(10)" style="display:none;"><i class="ic">▥</i> 網格</button><!-- v15.987：預設隱藏，設定「顯示網格分頁」打開才出現 -->
             <button class="tab-btn" id="tab-btn-11" onclick="switchTab(11)"><i class="ic">◩</i> 趨勢</button>
+            <button class="tab-btn" id="tab-btn-12" onclick="switchTab(12)"><i class="ic">◭</i> 槓桿模擬</button>
         </div>
 
         <!-- Tab 1: Holdings -->
@@ -1702,6 +1706,7 @@
         <!-- Tab 9: 觀察清單 Pro（v15.926） -->
         <div id="tab-pane-10" class="tab-pane" style="padding-top:1rem;"></div>
         <div id="tab-pane-11" class="tab-pane" style="padding-top:1rem;"></div>
+        <div id="tab-pane-12" class="tab-pane" style="padding-top:1rem;"></div>
 
         <div id="tab-pane-9" class="tab-pane" style="padding-top:1rem;">
             <div class="glass-card" style="padding:1.5rem 1.75rem;">
@@ -2019,7 +2024,7 @@
         // v15.066：PWA 版本基準（每次 bump 版本要同步更新此常數）
         // 用於與網路上抓回的 HTML 版本字串比對；不同 → 提示重載
         // ────────────────────────────────────────────────────────
-        const APP_VERSION = 'v15.991';
+        const APP_VERSION = 'v15.992';
 
         // ────────────────────────────────────────────────────────
         // STORAGE_KEYS — 集中登記所有 localStorage key（v15.063 起）
@@ -16733,6 +16738,7 @@ function _isLegacy9747Holding(h) {
                 _refreshPionexGridFiles();
             }
             if (n === 11) { renderTrendTab(); _trendRefreshStatuses(); }
+            if (n === 12) renderLevSimTab();
             _schedulePionexLiveRefresh();   // v15.981：切到網格才排定時重讀，切走即清除
             _scheduleTrendRefresh();        // 趨勢 Tab：切到才排 15 分鐘重抓，切走即清除
         }
@@ -17291,6 +17297,128 @@ function _isLegacy9747Holding(h) {
             const net = total - debt;
             return { ratio: exposure / total, ratioNet: net > 0 ? exposure / net : null, debtTWD: debt, leveragedPct: levValue / total * 100, members };
         }
+
+        // ── 槓桿模擬（純函式，唯讀試算；不碰 holdings / deposits / loans）──
+        // 數字防呆：不是有限數字就當預設值（字串空白、null、NaN 都算）
+        function _lsNum(v, d) {
+            if (v == null || (typeof v === 'string' && v.trim() === '')) return d === undefined ? 0 : d;
+            const n = Number(v);
+            return Number.isFinite(n) ? n : (d === undefined ? 0 : d);
+        }
+        // 取「有填」的數字；沒填（null / 空字串 / NaN）回 null
+        function _lsOpt(v) {
+            if (v == null || (typeof v === 'string' && v.trim() === '')) return null;
+            const n = Number(v);
+            return Number.isFinite(n) ? n : null;
+        }
+        function _lsOwn(o, k) {
+            return (o && typeof o === 'object' && Object.prototype.hasOwnProperty.call(o, k)) ? o[k] : undefined;
+        }
+        // pos: [{valueTWD, factor}]（已正規化）；cash 可為負（買進時現金不夠）
+        // 欄位定義與 levPortfolio 一致：ratio = 曝險 ÷ 總資產、ratioNet = 曝險 ÷ 淨值（淨值 ≤ 0 為 null）
+        function _levSimStats(pos, cash, debt) {
+            let stock = 0, exposure = 0, levValue = 0, levExposure = 0;
+            pos.forEach(p => {
+                stock += p.valueTWD; exposure += p.valueTWD * p.factor;
+                if (p.factor !== 1) { levValue += p.valueTWD; levExposure += p.valueTWD * p.factor; }
+            });
+            exposure += cash;
+            const total = stock + cash, net = total - debt;
+            return {
+                stockTWD: stock, cashLikeTWD: cash, totalTWD: total, debtTWD: debt, netTWD: net, exposureTWD: exposure,
+                ratio: total > 0 ? exposure / total : null,
+                ratioNet: net > 0 ? exposure / net : null,
+                leveragedPct: total > 0 ? levValue / total * 100 : 0,
+                levValueTWD: levValue, levExposureTWD: levExposure
+            };
+        }
+        // input = { positions: [{symbol, valueTWD, factor, isForeign}], cashLikeTWD, debtTWD }
+        // params 見 levSimCurve 上方說明；順序：漲跌（含匯率）→ 賣出槓桿部位 → 借款/還款 → 存提現金 → 買進
+        // 回傳 { before, after, positions, cashShort }；壞輸入不丟例外。
+        function levSimulate(input, params) {
+            const inp = (input && typeof input === 'object') ? input : {};
+            const p = (params && typeof params === 'object') ? params : {};
+            const cash0 = Math.max(0, _lsNum(inp.cashLikeTWD));
+            const debt0 = Math.max(0, _lsNum(inp.debtTWD));
+            const base = [];
+            (Array.isArray(inp.positions) ? inp.positions : []).forEach(it => {
+                const v = _lsNum(it && it.valueTWD);
+                if (!(v > 0)) return;
+                const f = _lsNum(it.factor) > 0 ? _lsNum(it.factor) : 1;
+                base.push({ symbol: String(it.symbol == null ? '' : it.symbol), valueTWD: v, factor: f, isForeign: !!it.isForeign });
+            });
+            const before = _levSimStats(base, cash0, debt0);
+            const movePct = _lsNum(p.movePct);
+            const fxPct = _lsNum(p.fxPct);
+            // 1. 漲跌：新市值 = 市值 × (1 + 倍數 × 漲跌%)，最低 0；外幣持倉再乘匯率變動
+            const sim = base.map(b => {
+                const own = _lsOpt(_lsOwn(p.moveBySymbol, b.symbol));
+                const mv = own != null ? own : movePct;
+                const fo = _lsOpt(_lsOwn(p.factorBySymbol, b.symbol));
+                const f = fo != null && fo > 0 ? fo : b.factor;
+                let v = b.valueTWD * Math.max(0, 1 + f * mv / 100);
+                if (b.isForeign) v *= Math.max(0, 1 + fxPct / 100);
+                return { symbol: b.symbol, factor: f, beforeFactor: b.factor, beforeTWD: b.valueTWD, afterMoveTWD: v, afterTWD: v, movePct: mv, isForeign: b.isForeign, isNew: false };
+            });
+            let cash = cash0, debt = debt0;
+            // 2. 賣出槓桿部位（倍數 ≠ 1）的 %，變現成現金
+            const sellPct = Math.min(100, Math.max(0, _lsNum(p.sellLevPct)));
+            if (sellPct > 0) sim.forEach(s => {
+                if (s.factor === 1) return;
+                const sold = s.afterTWD * sellPct / 100;
+                s.afterTWD -= sold; cash += sold;
+            });
+            // 3. 借款(+)／還款(-)：debt、cash 同步增減；還款最多還到 0
+            const borrow = _lsNum(p.borrowTWD);
+            if (borrow !== 0) {
+                const nd = Math.max(0, debt + borrow);
+                cash += nd - debt; debt = nd;
+            }
+            // 4. 存入(+)／提出(-) 現金
+            cash += _lsNum(p.cashDeltaTWD);
+            // 5. 用現金買進新部位；現金不夠時 cash 變負，並標 cashShort
+            const buy = Math.max(0, _lsNum(p.buyTWD));
+            if (buy > 0) {
+                const bf = _lsNum(p.buyFactor) > 0 ? _lsNum(p.buyFactor) : 1;
+                cash -= buy;
+                sim.push({ symbol: '(新買進)', factor: bf, beforeFactor: bf, beforeTWD: 0, afterMoveTWD: buy, afterTWD: buy, movePct: 0, isForeign: false, isNew: true });
+            }
+            const after = _levSimStats(sim.map(s => ({ valueTWD: s.afterTWD, factor: s.factor })), cash, debt);
+            return { before, after, positions: sim, cashShort: cash < -0.5 };
+        }
+        // 對一串原型漲跌 % 算曲線（其餘參數不變、moveBySymbol 忽略），給圖表用
+        function levSimCurve(input, params, pcts) {
+            const p = Object.assign({}, (params && typeof params === 'object') ? params : {}, { moveBySymbol: {} });
+            const out = [];
+            (Array.isArray(pcts) ? pcts : []).forEach(pct => {
+                const x = _lsOpt(pct);
+                if (x == null) return;
+                const a = levSimulate(input, Object.assign({}, p, { movePct: x })).after;
+                out.push({ pct: x, ratio: a.ratio, ratioNet: a.ratioNet, totalTWD: a.totalTWD, netTWD: a.netTWD });
+            });
+            return out;
+        }
+        // 要回到目標倍數 t 需要多少 TWD。令 E = 曝險、D = 分母（useNet ? 淨值 : 總資產）。
+        // 賣出 S 的 2 倍部位變現：曝險 −2S +S（現金 1 倍）= −S，總資產與淨值不變 → (E − S)/D = t → S = E − t·D（> 0 時賣出）。
+        // 用現金買進 X 的 2 倍部位：曝險 +2X −X = +X → (E + X)/D = t → X = t·D − E（> 0 時買進）。
+        // 做不到回 null：D ≤ 0、目標無效、可賣的槓桿部位不足（以 levValueTWD 當上限，視為 2 倍）、現金不足。
+        // 回傳 { action: 'sell' | 'buy' | 'none', amountTWD }
+        function levSimToTarget(after, targetRatio, useNet) {
+            if (!after || typeof after !== 'object') return null;
+            const t = _lsOpt(targetRatio);
+            if (t == null || !(t > 0)) return null;
+            const E = _lsOpt(after.exposureTWD);
+            const D = _lsOpt(useNet ? after.netTWD : after.totalTWD);
+            if (E == null || D == null || !(D > 0)) return null;
+            const need = E - t * D;
+            if (Math.abs(need) < 0.5) return { action: 'none', amountTWD: 0 };
+            if (need > 0) {
+                const cap = _lsNum(after.levValueTWD);
+                return cap >= need ? { action: 'sell', amountTWD: need } : null;
+            }
+            const cash = _lsNum(after.cashLikeTWD);
+            return cash >= -need ? { action: 'buy', amountTWD: -need } : null;
+        }
         // #endregion Leverage Core END
         function _holdingLevFactor(h) {
             const raw = _cleanSymbolKey(h?.symbol);
@@ -17334,6 +17462,317 @@ function _isLegacy9747Holding(h) {
             else lines.push('沒有槓桿標的');
             lines.push('持倉以外的現金、加密、未上市都算 1 倍');
             wrap.title = lines.join('\n');
+        }
+
+        // ==================== 槓桿模擬 Tab（唯讀試算）====================
+        // 只讀目前部位；所有參數只放記憶體 _levSimState，不寫 localStorage、不碰 holdings / deposits / loans、不呼叫 renderAll / saveToStorage。
+        // 計算全在上方 Leverage Core 的 levSimulate / levSimCurve / levSimToTarget（純函式，有單元測試）。
+        let _levSimState = null;   // { params, useNet, target, base }
+        let _levSimChart = null;
+        const _LS_IN = 'padding:0.3rem 0.5rem;background:rgba(6,13,26,0.9);border:1px solid rgba(56,139,253,0.25);border-radius:6px;color:#f1f5f9;font-size:0.86rem;outline:none;';
+        const _LS_LABEL = 'font-size:0.74rem;color:#7e93a6;margin-bottom:0.25rem;';
+        const _LS_QUICK = [-30, -20, -10, 0, 10, 20, 50];
+        const _LS_QUICK_TABLE = [-50, -30, -20, -10, 0, 10, 20, 30, 50, 100];
+        function _levSimDefaults() {
+            return { movePct: 0, moveBySymbol: {}, factorBySymbol: {}, fxPct: 0, cashDeltaTWD: 0, buyTWD: 0, buyFactor: 2, sellLevPct: 0, borrowTWD: 0 };
+        }
+        // 帶入目前部位（同代號合併）；現金類 = 現金 + 加密 + 未上市，與 renderPie 同口徑
+        function _levSimGatherBase() {
+            let stats = null;
+            try { stats = calculateStats(); } catch (e) { console.warn('[levSim] stats failed', e); }
+            const map = new Map();
+            ((stats && stats.holdingsWithStats) || []).forEach(h => {
+                const v = Number(h.valueTotalTWD);
+                if (!(v > 0)) return;
+                const sym = String(h.symbol || '');
+                const cur = map.get(sym);
+                if (cur) { cur.valueTWD += v; return; }
+                map.set(sym, { symbol: sym, valueTWD: v, factor: _holdingLevFactor(h), isForeign: _holdingMarketKey(h) !== 'TW' });
+            });
+            const positions = Array.from(map.values()).sort((a, b) => b.valueTWD - a.valueTWD);
+            let cash = 0, debt = 0;
+            try { cash = (_depositsTWD() || 0) + (_cryptoTwdEffective() || 0) + (parseFloat(document.getElementById('moxa-twd-input')?.value) || 0); } catch (_) {}
+            try { debt = _activeLoansTotalTWD() || 0; } catch (_) {}
+            return { positions, cashLikeTWD: Math.max(0, cash), debtTWD: Math.max(0, debt) };
+        }
+        const _lsFmtTWD = v => (v < 0 ? '-' : '') + Math.round(Math.abs(v)).toLocaleString('en-US');
+        const _lsFmtSigned = v => (v > 0 ? '+' : v < 0 ? '-' : '') + Math.round(Math.abs(v)).toLocaleString('en-US');
+        const _lsFmtX = v => v == null ? '—' : v.toFixed(2) + 'x';
+        const _lsFmtPct = (v, d) => (v > 0 ? '+' : '') + v.toFixed(d == null ? 1 : d) + '%';
+
+        function renderLevSimTab() {
+            const pane = document.getElementById('tab-pane-12');
+            if (!pane || !pane.classList.contains('active')) return;   // 未開啟的 Tab 不渲染
+            const base = _levSimGatherBase();
+            // 第一次進來才建立預設參數；之後切回來保留參數、只重新帶入最新部位數字
+            if (!_levSimState) _levSimState = { params: _levSimDefaults(), useNet: _levIncludeLoans(), target: '', base };
+            const S = _levSimState;
+            S.base = base;
+            const P = S.params;
+            _levSimChart = _ptDestroyChart(_levSimChart);
+            if (!base.positions.length && !(base.cashLikeTWD > 0)) {
+                pane.innerHTML = `<div class="glass-card" style="padding:1.5rem 1.75rem;"><div style="color:#7e93a6;font-size:0.9rem;">目前沒有部位可以模擬</div></div>`;
+                return;
+            }
+            const b = levSimulate(base, {}).before;
+            const chip = (label, html, color) => `<div style="min-width:6.5rem;"><div style="font-size:0.72rem;color:#7e93a6;">${label}</div><div class="mono" style="font-size:1rem;color:${color || '#f1f5f9'};">${html}</div></div>`;
+            const lblRow = (label, inner) => `<div><div style="${_LS_LABEL}">${label}</div>${inner}</div>`;
+            const numIn = (key, step, ph) => `<input type="number" id="lsim-in-${key}" step="${step}" value="${P[key]}" placeholder="${ph || '0'}" onchange="_levSimSet('${key}', this.value)" class="mono" style="${_LS_IN}width:100%;">`;
+            const quickBtns = _LS_QUICK.map(v => `<button class="trend-btn" id="lsim-q-${v}" style="padding:0.25rem 0.55rem;font-size:0.76rem;" onclick="_levSimSet('movePct', ${v})">${v > 0 ? '+' + v : v}</button>`).join('');
+            const rowsHtml = base.positions.map((p, i) => {
+                const fo = _lsOpt(_lsOwn(P.factorBySymbol, p.symbol));
+                const mo = _lsOpt(_lsOwn(P.moveBySymbol, p.symbol));
+                return `<tr style="border-bottom:1px solid rgba(56,139,253,0.1);">
+                    <td style="padding:0.35rem 0.5rem;color:#f1f5f9;font-weight:700;white-space:nowrap;">${_escapeHtml(p.symbol)}</td>
+                    <td style="padding:0.35rem 0.5rem;"><input type="number" id="lsim-fc-${i}" min="0.1" step="0.5" value="${fo != null && fo > 0 ? fo : p.factor}" onchange="_levSimSetSym('factor', ${i}, this.value)" class="mono" style="${_LS_IN}width:4.2rem;padding:0.2rem 0.35rem;"></td>
+                    <td class="mono" style="padding:0.35rem 0.5rem;text-align:right;">${pv(_lsFmtTWD(p.valueTWD))}</td>
+                    <td style="padding:0.35rem 0.5rem;"><input type="number" id="lsim-mv-${i}" step="1" value="${mo != null ? mo : ''}" placeholder="跟全域" onchange="_levSimSetSym('move', ${i}, this.value)" class="mono" style="${_LS_IN}width:5.2rem;padding:0.2rem 0.35rem;"></td>
+                    <td class="mono" id="lsim-av-${i}" style="padding:0.35rem 0.5rem;text-align:right;"></td>
+                    <td class="mono" id="lsim-ch-${i}" style="padding:0.35rem 0.5rem;text-align:right;"></td>
+                </tr>`;
+            }).join('');
+            const thS = 'padding:0.35rem 0.5rem;font-size:0.72rem;color:#7e93a6;font-weight:600;text-align:left;white-space:nowrap;border-bottom:1px solid rgba(56,139,253,0.2);';
+            pane.innerHTML = `<div class="glass-card" style="padding:1.5rem 1.75rem;">
+                <div style="display:flex;align-items:flex-start;justify-content:space-between;gap:0.75rem;flex-wrap:wrap;margin-bottom:0.9rem;">
+                    <div>
+                        <div style="font-size:1.05rem;font-weight:800;color:#f1f5f9;"><i class="ic">◭</i> 槓桿模擬</div>
+                        <div style="font-size:0.78rem;color:#7e93a6;margin-top:0.25rem;">只是試算，不會改動任何資料。調整下面的參數，看槓桿倍數怎麼變。</div>
+                    </div>
+                    <div style="display:flex;gap:0.4rem;flex-wrap:wrap;">
+                        <button class="trend-btn" onclick="renderLevSimTab()">重新帶入目前部位</button>
+                        <button class="trend-btn" onclick="_levSimReset()">全部重設</button>
+                    </div>
+                </div>
+                <div id="lsim-summary" style="display:flex;gap:1.1rem 1.6rem;flex-wrap:wrap;padding:0.7rem 0.9rem;border:1px solid rgba(56,139,253,0.18);border-radius:8px;background:rgba(6,13,26,0.4);margin-bottom:1rem;">
+                    ${chip('總資產', pv(_lsFmtTWD(b.totalTWD)))}
+                    ${chip('持倉', pv(_lsFmtTWD(b.stockTWD)))}
+                    ${chip('現金類', pv(_lsFmtTWD(b.cashLikeTWD)))}
+                    ${chip('貸款', pv(_lsFmtTWD(b.debtTWD)))}
+                    ${chip('目前槓桿（不含貸款）', _lsFmtX(b.ratio), b.ratio != null && b.ratio > 1.005 ? '#e8d7a8' : '#f1f5f9')}
+                    ${chip('目前槓桿（含貸款）', b.debtTWD > 0 ? _lsFmtX(b.ratioNet) : '—', b.ratioNet != null && b.ratioNet > 1.005 && b.debtTWD > 0 ? '#e8d7a8' : '#f1f5f9')}
+                </div>
+
+                <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:0.85rem 1.1rem;margin-bottom:1rem;">
+                    <div style="grid-column:1/-1;">
+                        <div style="${_LS_LABEL}">原型股漲跌 %（全部持倉共用）</div>
+                        <div style="display:flex;align-items:center;gap:0.6rem;flex-wrap:wrap;">
+                            <input type="range" id="lsim-sl-movePct" min="-80" max="150" step="1" value="${P.movePct}" oninput="_levSimSet('movePct', this.value)" style="flex:1 1 220px;width:auto;min-width:160px;padding:0;">
+                            <input type="number" id="lsim-in-movePct" step="1" value="${P.movePct}" onchange="_levSimSet('movePct', this.value)" class="mono" style="${_LS_IN}width:5.5rem;">
+                        </div>
+                        <div style="display:flex;gap:0.35rem;flex-wrap:wrap;margin-top:0.45rem;">${quickBtns}</div>
+                    </div>
+                    ${lblRow('匯率變動 %（外幣持倉）', numIn('fxPct', 0.5))}
+                    ${lblRow('存入(+)／提出(−) 現金（TWD）', numIn('cashDeltaTWD', 1000))}
+                    ${lblRow('買進金額（TWD，用現金買）', `<div style="display:flex;gap:0.4rem;">${numIn('buyTWD', 1000)}<select id="lsim-in-buyFactor" onchange="_levSimSet('buyFactor', this.value)" style="${_LS_IN}width:5rem;flex-shrink:0;"><option value="1"${P.buyFactor === 1 ? ' selected' : ''}>1×</option><option value="2"${P.buyFactor === 2 ? ' selected' : ''}>2×</option><option value="3"${P.buyFactor === 3 ? ' selected' : ''}>3×</option></select></div>`)}
+                    ${lblRow(`賣出槓桿部位 %（<span id="lsim-sell-val" class="mono">${P.sellLevPct}%</span>）`, `<input type="range" id="lsim-sl-sellLevPct" min="0" max="100" step="1" value="${P.sellLevPct}" oninput="_levSimSet('sellLevPct', this.value)" style="width:100%;padding:0;">`)}
+                    ${lblRow('新增借款(+)／還款(−)（TWD）', numIn('borrowTWD', 1000))}
+                    ${lblRow('目標槓桿倍數（選填）', `<input type="number" id="lsim-in-target" step="0.05" min="0" value="${_escapeHtml(String(S.target))}" placeholder="例如 1.5" onchange="_levSimSetTarget(this.value)" class="mono" style="${_LS_IN}width:100%;"><div id="lsim-target-msg" style="font-size:0.78rem;color:#a8bdd0;margin-top:0.3rem;"></div>`)}
+                    <div style="display:flex;align-items:flex-end;">
+                        <label style="display:inline-flex;align-items:center;gap:0.4rem;font-size:0.82rem;color:#c5d0d8;cursor:pointer;"><input type="checkbox" id="lsim-cb-net" ${S.useNet ? 'checked' : ''} onchange="_levSimSetNet(this.checked)" style="width:auto;padding:0;margin:0;"> 含貸款（用淨值算）</label>
+                    </div>
+                </div>
+
+                <div id="lsim-short" style="display:none;color:#ef4444;font-size:0.82rem;margin-bottom:0.6rem;">現金不夠：買進或提出的金額超過現金類，下面的數字把不足的部分當成負現金計算。</div>
+                <div id="lsim-hero" style="margin-bottom:1rem;"></div>
+                <div id="lsim-compare" style="margin-bottom:1rem;"></div>
+
+                <div style="margin-bottom:1rem;">
+                    <div style="font-size:0.8rem;color:#a8bdd0;font-weight:700;margin-bottom:0.4rem;">原型股漲跌對槓桿倍數的影響</div>
+                    <div style="position:relative;height:260px;"><canvas id="lsim-chart"></canvas></div>
+                    <div id="lsim-chart-note" style="font-size:0.72rem;color:#607585;margin-top:0.3rem;"></div>
+                </div>
+
+                <div style="margin-bottom:1rem;">
+                    <div style="font-size:0.8rem;color:#a8bdd0;font-weight:700;margin-bottom:0.4rem;">快速對照</div>
+                    <div id="lsim-quick" style="overflow-x:auto;"></div>
+                </div>
+
+                <div style="margin-bottom:1rem;">
+                    <div style="font-size:0.8rem;color:#a8bdd0;font-weight:700;margin-bottom:0.4rem;">各檔明細</div>
+                    <div style="overflow-x:auto;">
+                        <table style="width:100%;min-width:560px;border-collapse:collapse;font-size:0.84rem;color:#c5d0d8;">
+                            <thead><tr><th style="${thS}">代號</th><th style="${thS}">倍數</th><th style="${thS}text-align:right;">目前市值</th><th style="${thS}">原型漲跌 %</th><th style="${thS}text-align:right;">模擬後市值</th><th style="${thS}text-align:right;">變化</th></tr></thead>
+                            <tbody>${rowsHtml}
+                                <tr id="lsim-newrow" style="display:none;border-bottom:1px solid rgba(56,139,253,0.1);"><td style="padding:0.35rem 0.5rem;color:#e8d7a8;font-weight:700;">(新買進)</td><td id="lsim-new-fc" class="mono" style="padding:0.35rem 0.5rem;"></td><td class="mono" style="padding:0.35rem 0.5rem;text-align:right;">—</td><td style="padding:0.35rem 0.5rem;color:#607585;">—</td><td id="lsim-new-av" class="mono" style="padding:0.35rem 0.5rem;text-align:right;"></td><td id="lsim-new-ch" class="mono" style="padding:0.35rem 0.5rem;text-align:right;"></td></tr>
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+
+                <div style="font-size:0.74rem;color:#607585;line-height:1.6;">
+                    槓桿 ETF 是每日重設倍數，這裡用「原型漲跌 × 倍數」一次算完，實際多日累積的結果會有落差（震盪時通常更差）。<br>
+                    槓桿＝（各持倉市值 × 倍數 ＋ 現金 ＋ 加密 ＋ 未上市）÷ 總資產；含貸款時改除以淨值（總資產 − 貸款）。
+                </div>
+            </div>`;
+            _levSimUpdate();
+        }
+
+        // 滑桿／數字框共用：寫進記憶體參數、同步另一個輸入元件、只重畫結果區
+        function _levSimSet(key, raw) {
+            const S = _levSimState; if (!S) return;
+            const P = S.params;
+            if (key === 'buyFactor') P.buyFactor = [1, 2, 3].indexOf(Number(raw)) >= 0 ? Number(raw) : 2;
+            else if (key === 'sellLevPct') P.sellLevPct = Math.min(100, Math.max(0, _lsNum(raw)));
+            else if (key === 'buyTWD') P.buyTWD = Math.max(0, _lsNum(raw));
+            else P[key] = _lsNum(raw);
+            ['lsim-in-', 'lsim-sl-'].forEach(pre => {
+                const el = document.getElementById(pre + key);
+                if (el && document.activeElement !== el) el.value = P[key];
+            });
+            _levSimUpdate();
+        }
+        function _levSimSetSym(kind, i, raw) {
+            const S = _levSimState; if (!S || !S.base) return;
+            const row = S.base.positions[i]; if (!row) return;
+            const map = kind === 'move' ? S.params.moveBySymbol : S.params.factorBySymbol;
+            const n = _lsOpt(raw);
+            const bad = n == null || (kind === 'factor' && !(n > 0));
+            if (bad) delete map[row.symbol]; else map[row.symbol] = n;
+            const el = document.getElementById((kind === 'move' ? 'lsim-mv-' : 'lsim-fc-') + i);
+            if (el && bad) el.value = kind === 'move' ? '' : row.factor;
+            _levSimUpdate();
+        }
+        function _levSimSetTarget(raw) { if (!_levSimState) return; _levSimState.target = String(raw == null ? '' : raw).trim(); _levSimUpdate(); }
+        function _levSimSetNet(on) { if (!_levSimState) return; _levSimState.useNet = !!on; _levSimUpdate(); }   // 只記在記憶體，不寫回 _levIncludeLoans 的 storage
+        function _levSimReset() { _levSimState = null; renderLevSimTab(); }
+
+        // 只更新結果區；輸入區不重建（否則會掉焦點）
+        function _levSimUpdate() {
+            const S = _levSimState;
+            const hero = document.getElementById('lsim-hero');
+            if (!S || !S.base || !hero) return;
+            const P = S.params;
+            const res = levSimulate(S.base, P);
+            const b = res.before, a = res.after;
+            const hasDebt = b.debtTWD > 0 || a.debtTWD > 0;
+            const useNet = !!S.useNet;
+            const pick = r => useNet ? r.ratioNet : r.ratio;
+            const rb = pick(b), ra = pick(a);
+
+            const sell = document.getElementById('lsim-sell-val'); if (sell) sell.textContent = P.sellLevPct + '%';
+            _LS_QUICK.forEach(v => { const el = document.getElementById('lsim-q-' + v); if (el) el.classList.toggle('active', P.movePct === v); });
+            const shortEl = document.getElementById('lsim-short'); if (shortEl) shortEl.style.display = res.cashShort ? 'block' : 'none';
+
+            // 大數字
+            let heroColor = '#f1f5f9', deltaTxt = '';
+            if (rb != null && ra != null) {
+                const d = ra - rb;
+                heroColor = d > 0.005 ? '#e8d7a8' : d < -0.005 ? '#22c55e' : '#f1f5f9';
+                deltaTxt = `（${d >= 0 ? '+' : ''}${d.toFixed(2)}）`;
+            }
+            hero.innerHTML = `<div style="font-size:0.74rem;color:#7e93a6;">模擬後槓桿（${useNet ? '含貸款，÷ 淨值' : '不含貸款，÷ 總資產'}）</div>`
+                + `<div class="mono" style="font-size:1.8rem;font-weight:800;color:${heroColor};line-height:1.3;">${_lsFmtX(rb)} → ${_lsFmtX(ra)}<span style="font-size:1.05rem;margin-left:0.4rem;">${deltaTxt}</span></div>`
+                + (useNet && ra == null ? `<div style="font-size:0.76rem;color:#ef4444;">淨值 ≤ 0，含貸款的倍數無法計算</div>` : '');
+
+            // 對照表
+            const rowDef = [
+                ['總資產', 'totalTWD', 'twd'], ['持倉市值', 'stockTWD', 'twd'], ['現金類', 'cashLikeTWD', 'twd'], ['貸款', 'debtTWD', 'twd'],
+                ['淨值', 'netTWD', 'twd'], ['曝險', 'exposureTWD', 'twd'],
+                ['槓桿（不含貸款）', 'ratio', 'x'], ['槓桿（含貸款）', 'ratioNet', 'x'], ['槓桿標的占比', 'leveragedPct', 'pct']
+            ];
+            const cell = (r, key, kind) => kind === 'twd' ? pv(_lsFmtTWD(r[key])) : kind === 'x' ? _lsFmtX(r[key]) : r[key].toFixed(1) + '%';
+            const th2 = 'padding:0.3rem 0.5rem;font-size:0.72rem;color:#7e93a6;font-weight:600;border-bottom:1px solid rgba(56,139,253,0.2);';
+            const chg = (cur, old) => {
+                const d = cur - old;
+                const pct = old > 0 ? ` (${_lsFmtPct(d / old * 100)})` : '';
+                return `<span class="mono" style="color:${_pnlColor(d)};">${pv(_lsFmtSigned(d))}${pct}</span>`;
+            };
+            document.getElementById('lsim-compare').innerHTML = `<table style="width:100%;max-width:560px;border-collapse:collapse;font-size:0.84rem;color:#c5d0d8;">
+                <thead><tr><th style="${th2}text-align:left;"></th><th style="${th2}text-align:right;">目前</th><th style="${th2}text-align:right;">模擬後</th></tr></thead><tbody>`
+                + rowDef.map(([label, key, kind]) => `<tr style="border-bottom:1px solid rgba(56,139,253,0.08);"><td style="padding:0.3rem 0.5rem;">${label}</td><td class="mono" style="padding:0.3rem 0.5rem;text-align:right;">${cell(b, key, kind)}</td><td class="mono" style="padding:0.3rem 0.5rem;text-align:right;color:#f1f5f9;">${cell(a, key, kind)}</td></tr>`).join('')
+                + `</tbody></table>`
+                + `<div style="font-size:0.82rem;color:#a8bdd0;margin-top:0.5rem;line-height:1.7;">總資產變化：${chg(a.totalTWD, b.totalTWD)}　淨值變化：${chg(a.netTWD, b.netTWD)}</div>`;
+
+            // 目標倍數建議
+            const tmsg = document.getElementById('lsim-target-msg');
+            if (tmsg) {
+                const tv = _lsOpt(S.target);
+                if (tv == null || !(tv > 0)) tmsg.innerHTML = '';
+                else {
+                    const t = levSimToTarget(a, tv, useNet);
+                    if (!t) tmsg.innerHTML = `<span style="color:#ef4444;">目前參數做不到 ${tv.toFixed(2)}x（槓桿部位或現金不夠調整，或淨值 ≤ 0）</span>`;
+                    else if (t.action === 'none') tmsg.textContent = '已經在目標附近';
+                    else if (t.action === 'sell') tmsg.innerHTML = `要降到 ${tv.toFixed(2)}x：再賣出約 NT$${pv(_lsFmtTWD(t.amountTWD))} 的 2 倍部位變現`;
+                    else tmsg.innerHTML = `要升到 ${tv.toFixed(2)}x：再用現金買進約 NT$${pv(_lsFmtTWD(t.amountTWD))} 的 2 倍部位`;
+                }
+            }
+
+            // 各檔明細（只更新「模擬後」與「變化」兩欄）
+            S.base.positions.forEach((p, i) => {
+                const rp = res.positions[i];
+                const av = document.getElementById('lsim-av-' + i), ch = document.getElementById('lsim-ch-' + i);
+                if (!rp || !av || !ch) return;
+                av.innerHTML = pv(_lsFmtTWD(rp.afterTWD));
+                const d = rp.afterTWD - rp.beforeTWD;
+                ch.innerHTML = `<span style="color:${_pnlColor(d)};">${pv(_lsFmtSigned(d))}</span>`;
+            });
+            const nr = document.getElementById('lsim-newrow');
+            const np = res.positions.find(x => x.isNew);
+            if (nr) {
+                nr.style.display = np ? '' : 'none';
+                if (np) {
+                    document.getElementById('lsim-new-fc').textContent = np.factor + '×';
+                    document.getElementById('lsim-new-av').innerHTML = pv(_lsFmtTWD(np.afterTWD));
+                    document.getElementById('lsim-new-ch').innerHTML = `<span style="color:${_pnlColor(np.afterTWD)};">${pv(_lsFmtSigned(np.afterTWD))}</span>`;
+                }
+            }
+
+            // 快速對照表
+            const qrows = _LS_QUICK_TABLE.map(pct => {
+                const r = levSimulate(S.base, Object.assign({}, P, { movePct: pct, moveBySymbol: {} })).after;
+                return `<tr style="border-bottom:1px solid rgba(56,139,253,0.08);${pct === P.movePct ? 'background:rgba(56,139,253,0.1);' : ''}"><td class="mono" style="padding:0.3rem 0.5rem;color:#f1f5f9;">${pct > 0 ? '+' + pct : pct}%</td><td class="mono" style="padding:0.3rem 0.5rem;text-align:right;">${pv(_lsFmtTWD(r.totalTWD))}</td><td class="mono" style="padding:0.3rem 0.5rem;text-align:right;">${pv(_lsFmtTWD(r.netTWD))}</td><td class="mono" style="padding:0.3rem 0.5rem;text-align:right;">${_lsFmtX(r.ratio)}</td><td class="mono" style="padding:0.3rem 0.5rem;text-align:right;">${_lsFmtX(r.ratioNet)}</td></tr>`;
+            }).join('');
+            document.getElementById('lsim-quick').innerHTML = `<table style="width:100%;min-width:420px;border-collapse:collapse;font-size:0.84rem;color:#c5d0d8;">
+                <thead><tr><th style="${th2}text-align:left;">原型漲跌</th><th style="${th2}text-align:right;">總資產</th><th style="${th2}text-align:right;">淨值</th><th style="${th2}text-align:right;">槓桿（不含貸款）</th><th style="${th2}text-align:right;">槓桿（含貸款）</th></tr></thead><tbody>${qrows}</tbody></table>`;
+
+            _levSimUpdateChart(S, ra, hasDebt, useNet);
+        }
+
+        // 圖表：沿用其餘參數（買進、賣出、借款…），原地 update('none')，不重建
+        function _levSimUpdateChart(S, markY, hasDebt, useNet) {
+            const canvas = document.getElementById('lsim-chart');
+            if (!canvas) return;
+            const P = S.params;
+            if (typeof Chart === 'undefined') { canvas.parentElement.innerHTML = '<div style="color:#7e93a6;font-size:0.82rem;">圖表元件尚未載入</div>'; return; }
+            const pcts = []; for (let p = -80; p <= 150; p += 5) pcts.push(p);
+            const curve = levSimCurve(S.base, P, pcts);
+            const clip = v => (v != null && v > 10) ? null : v;   // 超過 10 倍不畫，避免淨值接近 0 時把整張圖壓扁
+            const d0 = curve.map(c => ({ x: c.pct, y: clip(c.ratio) }));
+            const d1 = curve.map(c => ({ x: c.pct, y: clip(c.ratioNet) }));
+            const mark = [{ x: P.movePct, y: clip(markY) }];
+            const note = document.getElementById('lsim-chart-note');
+            if (note) note.textContent = (Object.keys(P.moveBySymbol).length ? '曲線忽略「個別原型漲跌」設定，圓點是含個別設定的結果。' : '') + (hasDebt ? '' : '沒有貸款，只畫不含貸款的線。');
+            if (!_levSimChart) {
+                const t = _ptChartTheme();
+                _levSimChart = new Chart(canvas, {
+                    type: 'line',
+                    data: { datasets: [
+                        { label: '不含貸款', data: d0, borderColor: '#60a5fa', backgroundColor: '#60a5fa', borderWidth: 2, pointRadius: 0, pointHitRadius: 6, tension: 0.15, spanGaps: false },
+                        { label: '含貸款', data: d1, borderColor: '#e8d7a8', backgroundColor: '#e8d7a8', borderWidth: 2, pointRadius: 0, pointHitRadius: 6, tension: 0.15, spanGaps: false, hidden: !hasDebt },
+                        { label: '目前設定', data: mark, showLine: false, borderColor: '#f1f5f9', backgroundColor: useNet ? '#e8d7a8' : '#60a5fa', pointRadius: 6, pointBorderWidth: 2, pointHoverRadius: 7 }
+                    ] },
+                    options: {
+                        responsive: true, maintainAspectRatio: false, animation: false,
+                        interaction: { mode: 'nearest', axis: 'x', intersect: false },
+                        plugins: {
+                            legend: { position: 'bottom', labels: { color: t.text, boxWidth: 10, font: { size: 11 }, filter: item => !_levSimChart || !_levSimChart.data.datasets[item.datasetIndex].hidden } },
+                            tooltip: _ptTooltip({
+                                title: items => items.length ? '原型 ' + _lsFmtPct(items[0].parsed.x, 0) : '',
+                                label: ctx => ctx.parsed.y == null ? ctx.dataset.label + '：—' : ctx.dataset.label + '：' + ctx.parsed.y.toFixed(2) + 'x'
+                            })
+                        },
+                        scales: {
+                            x: Object.assign({ type: 'linear', min: -80, max: 150 }, _ptAxis(v => (v > 0 ? '+' : '') + v + '%', { zeroLine: true, maxTicks: 12 })),
+                            y: _ptAxis(v => v.toFixed(2) + 'x')
+                        }
+                    }
+                });
+                return;
+            }
+            const ds = _levSimChart.data.datasets;
+            ds[0].data = d0; ds[1].data = d1; ds[1].hidden = !hasDebt;
+            ds[2].data = mark; ds[2].backgroundColor = useNet ? '#e8d7a8' : '#60a5fa';
+            _levSimChart.update('none');
         }
 
         // 港交所非 HKD 計價標的保留清單；9747 正式轉為 7747 後目前為空。
