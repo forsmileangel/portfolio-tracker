@@ -1,5 +1,6 @@
 <!--
   Portfolio Tracker v15
+  v15.993 - 2026-12-16 美股延長時段報價：美股自 2026-12-06 起每天交易 23 小時（夜盤→盤前→正規盤→盤後）。富途橋接程式多送夜盤／盤前／盤後價格，PT 在這些時段把美股現價換成延長時段價，今日損益以前一交易日官方收盤價為基準跟著浮動，並在今日損益卡與富途狀態列標示時段與報價時間。延遲的試算表報價不會把延長時段價蓋回收盤價；下一次正規盤開盤後自動交回。沒有延長時段報價時行為與之前相同。前次收盤損益、收盤資料、K 線不變；台股、港股不變。新增本機快取 pt_us_ext_quotes_v1（不同步、不入資料指紋）。
   v15.992 - 2026-12-16 新增「槓桿模擬」分頁：帶入目前部位，試算原型股漲跌（槓桿標的照倍數放大，可個別設定漲跌與倍數）、匯率變動、存提現金、買進新部位（1／2／3 倍）、賣出槓桿部位 %、借款／還款之後的槓桿倍數；可選含貸款（÷ 淨值）、可填目標倍數看要買賣多少 2 倍部位；附對照表、槓桿對原型漲跌的折線圖（−80%～+150%，超過 10 倍不畫）、快速對照與各檔明細。純試算：參數只放記憶體，不寫任何資料、不新增 Storage Key、不改 Gist／userDataHash／pending；切到分頁才計算。
   v15.991 - 2026-12-16 槓桿倍數可選擇是否計入貸款：總資產列的槓桿旁新增「含貸款」勾選框（有進行中的貸款才出現）。勾選後分母改用淨值（總資產 − 貸款剩餘本金），淨值 ≤ 0 顯示 —；滑鼠停留同時列出兩個數字。勾選狀態存本機 pt_lev_include_loans_v1（UI 偏好，不同步、不進 hash、不進 pending）。
   v15.990 - 2026-12-16 總資產列新增部位槓桿倍數：（各持倉市值 × 該檔倍數 ＋ 現金 ＋ 加密 ＋ 未上市）÷ 總資產；原型股、現金、加密、未上市都算 1 倍，LEVERAGED_MAP 內的標的與台股代號 L 結尾算 2 倍，LEVERAGE_FACTORS 另列 3 倍標的；滑鼠停留顯示槓桿標的占比與各檔倍數；不受圓餅勾選框影響、不計貸款。只是顯示用計算，不改 Gist、userDataHash、pending、Storage Key 或損益。
@@ -132,6 +133,7 @@
   v15.063 - 資料新鮮度 UX + Chart.js SRI + STORAGE_KEYS 集中 + Claude rules：(1) 新增 _freshnessColor() helper；_updateSourceTimes() 與兩處匯率顯示函式依資料年齡套色（基本面 TTL 8hr <6hr 灰藍、6-12hr 橘、>12hr 紅；技術面與匯率 TTL 1hr 同邏輯），看一眼知道資料是否新鮮；(2) Chart.js CDN script tag 加 integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" + crossorigin="anonymous"，CDN 被入侵時瀏覽器拒絕執行；(3) 新增 STORAGE_KEYS 集中物件登記全部 ~30 個 localStorage key，採保守路線：純新增不動既有 PT_*_KEY 常數，避免破壞既有資料；(4) 新增 .claude/rules/storage-keys.md 與 .claude/rules/cache-strategy.md；更新 .claude/rules/gist-sync.md 補 v15.061/062 auth status 規則。Notion 同步本批不做，等 Codex review 後再補
   v15.064 - 錯誤可觀測性 UI + Region 標記 + Render Health Check：(1) 新增 _recordAppError(source, err, meta) helper；STORAGE_KEYS 加 errorLog ('pt_error_log_v1')，最多 50 筆滾動式錯誤日誌；_recordPushError 連動寫入；(2) 設定 Tab 加錯誤日誌 glass-card：「查看（N 筆）」+「清除」兩按鈕、pre 區塊用 textContent 倒序顯示（避免 innerHTML 注入）；(3) 三類 catch 點埋設：gist_push / gist_pull / csv_proxy_all_fail / fundamentals_json_load / render_health；(4) server.py 新增 GET /health 端點回 JSON {ok:true, service:'portfolio-tracker-backend'}；前端啟動 IIFE 內加 Render warm-up（背景 fetch /health，60s timeout，失敗只寫 log 不彈 toast）；(5) HTML 加 // #region / // #endregion 標記三個關鍵區段（Storage Keys & Freshness Helper / Gist Sync / Analysis Data）方便 VS Code 折疊；(6) Notion 同步本批不做，等 Codex review 後補
   v15.065 - 修補 v15.064 的 P2/P3（Codex review）：(1) P2 startup 相容性：Render warm-up 改用 try/catch + AbortController + setTimeout，避免 iOS Safari < 17.4 / 舊 Chrome 缺 AbortSignal.timeout 時 sync throw 中斷 startAutoRefresh / startAutoAnalysis 等啟動序列；(2) P3 錯誤日誌洗版：_recordAppError 加 60s 內同 source+message 去重，僅更新最後一筆的 ts 與 count，避免 fetchSymbolDataFromYahoo 31 個 symbol 同輪刷新時 fundamentals_json_load 寫 31 筆把 50 筆上限填滿；toggleErrorLog UI 顯示「× N」標示重複次數；(3) 順手把 scripts/pull_log.txt 加進 .gitignore 並 git rm --cached，避免每日排程 log 混進功能批次 commit history
+        v15.993 - 2026-12-16 美股延長時段報價：美股自 2026-12-06 起每天交易 23 小時（夜盤→盤前→正規盤→盤後）。富途橋接程式多送夜盤／盤前／盤後價格，PT 在這些時段把美股現價換成延長時段價，今日損益以前一交易日官方收盤價為基準跟著浮動，並在今日損益卡與富途狀態列標示時段與報價時間。延遲的試算表報價不會把延長時段價蓋回收盤價；下一次正規盤開盤後自動交回。沒有延長時段報價時行為與之前相同。前次收盤損益、收盤資料、K 線不變；台股、港股不變。新增本機快取 pt_us_ext_quotes_v1（不同步、不入資料指紋）。
         v15.992 - 2026-12-16 新增「槓桿模擬」分頁：帶入目前部位，試算原型股漲跌（槓桿標的照倍數放大，可個別設定漲跌與倍數）、匯率變動、存提現金、買進新部位（1／2／3 倍）、賣出槓桿部位 %、借款／還款之後的槓桿倍數；可選含貸款（÷ 淨值）、可填目標倍數看要買賣多少 2 倍部位；附對照表、槓桿對原型漲跌的折線圖（−80%～+150%，超過 10 倍不畫）、快速對照與各檔明細。純試算：參數只放記憶體，不寫任何資料、不新增 Storage Key、不改 Gist／userDataHash／pending；切到分頁才計算。
         v15.991 - 2026-12-16 槓桿倍數可選擇是否計入貸款：總資產列的槓桿旁新增「含貸款」勾選框（有進行中的貸款才出現）。勾選後分母改用淨值（總資產 − 貸款剩餘本金），淨值 ≤ 0 顯示 —；滑鼠停留同時列出兩個數字。勾選狀態存本機 pt_lev_include_loans_v1（UI 偏好，不同步、不進 hash、不進 pending）。
         v15.990 - 2026-12-16 總資產列新增部位槓桿倍數：（各持倉市值 × 該檔倍數 ＋ 現金 ＋ 加密 ＋ 未上市）÷ 總資產；原型股、現金、加密、未上市都算 1 倍，LEVERAGED_MAP 內的標的與台股代號 L 結尾算 2 倍，LEVERAGE_FACTORS 另列 3 倍標的；滑鼠停留顯示槓桿標的占比與各檔倍數；不受圓餅勾選框影響、不計貸款。只是顯示用計算，不改 Gist、userDataHash、pending、Storage Key 或損益。
@@ -1075,7 +1077,7 @@
     <div style="max-width:1200px; margin:0 auto; position:relative; z-index:1;">
         
         <!-- Header -->
-        <div style="position:fixed; top:0.5rem; left:0.5rem; z-index:9999; font-size:0.7rem; color:rgba(230,235,231,0.45); font-family:monospace; pointer-events:none;">v15.992</div>
+        <div style="position:fixed; top:0.5rem; left:0.5rem; z-index:9999; font-size:0.7rem; color:rgba(230,235,231,0.45); font-family:monospace; pointer-events:none;">v15.993</div>
         <div id="pending-push-indicator" style="position:fixed; top:1.8rem; left:0.5rem; z-index:9999; font-size:0.72rem; color:#fbbf24; font-family:monospace; display:none; background:rgba(251,191,36,0.15); padding:2px 8px; border-radius:4px; border:1px solid rgba(251,191,36,0.3); cursor:pointer;" title="點此立即重試推送" onclick="_retryPushNow()">⚠ <span id="pending-push-count">0</span> 筆改動尚未同步</div>
         <div id="main-header" style="margin-bottom:1.25rem; text-align:center; padding-top:2.5rem;">
             <div id="main-header-wrap" style="display:inline-block; position:relative; padding:0.75rem 1rem; margin-bottom:0.5rem;">
@@ -2024,7 +2026,7 @@
         // v15.066：PWA 版本基準（每次 bump 版本要同步更新此常數）
         // 用於與網路上抓回的 HTML 版本字串比對；不同 → 提示重載
         // ────────────────────────────────────────────────────────
-        const APP_VERSION = 'v15.992';
+        const APP_VERSION = 'v15.993';
 
         // ────────────────────────────────────────────────────────
         // STORAGE_KEYS — 集中登記所有 localStorage key（v15.063 起）
@@ -2104,6 +2106,7 @@
             yfProxyIdx:       'pt_yf_proxy_idx_v1',    // v15.934：Yahoo proxy 上次成功節點（跨開頁持久化，冷開不再從死節點等 timeout）
             sheetProxyIdx:    'pt_sheet_proxy_idx_v1', // v15.934：Sheet CSV proxy 上次成功節點（同上）
             futuQuoteGistId:  'pt_futu_quote_gist_id_v1', // v15.975：富途報價獨立 Gist id（自動從 Gist 清單找到；本機、不同步、不入 hash）
+            usExtQuotes:      'pt_us_ext_quotes_v1',      // v15.993：美股盤前／盤後／夜盤報價快取（本機、不同步、不入 hash）
             trendStatusCache: 'pt_trend_status_v1',  // 趨勢 Tab：趨勢狀態計算結果快取（system data，不入 hash/pending/Gist）
             // 後端
             pionexGridLedger: 'pt_pionex_grid_ledger_v1', // v15.954：派網網格日記帳（Gist 第二檔，不入 hash/pending）
@@ -2768,6 +2771,165 @@
         }
         // 保留 _marketClock 為 alias，避免改太多既有 callers
         function _marketClock(marketKey, now) { return _marketSession(marketKey, now); }
+
+        // v15.993：美股 23×5 盤前／盤後／夜盤純函式核心（無全域相依，供 Node 測試抽出）
+        // #region US Ext Core BEGIN (pure)
+        const _US_EXT_ET_FMT = new Intl.DateTimeFormat('en-US', {
+            timeZone: 'America/New_York', weekday: 'short',
+            year: 'numeric', month: '2-digit', day: '2-digit',
+            hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+        });
+
+        function usExtShiftDate(dateStr, days) {
+            if (typeof dateStr !== 'string' || !Number.isFinite(days)) return null;
+            const d = new Date(dateStr + 'T12:00:00Z');
+            if (!Number.isFinite(d.getTime())) return null;
+            d.setUTCDate(d.getUTCDate() + days);
+            return d.toISOString().slice(0, 10);
+        }
+
+        function _usExtValidEntry(entry) {
+            return !!(entry && typeof entry === 'object'
+                && typeof entry.price === 'number' && Number.isFinite(entry.price) && entry.price > 0
+                && (entry.session === 'overnight' || entry.session === 'pre' || entry.session === 'after')
+                && typeof entry.tradeDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(entry.tradeDate)
+                && (entry.at === undefined || (typeof entry.at === 'number' && Number.isFinite(entry.at))));
+        }
+
+        function usExtSessionAt(nowMs, isTradingDay, closeMinFor) {
+            if (nowMs == null) return null;
+            const ms = typeof nowMs === 'number'
+                ? nowMs
+                : (typeof nowMs.getTime === 'function' ? nowMs.getTime() : NaN);
+            if (!Number.isFinite(ms)) return null;
+            const parts = {};
+            for (const p of _US_EXT_ET_FMT.formatToParts(new Date(ms))) parts[p.type] = p.value;
+            const localDate = `${parts.year}-${parts.month}-${parts.day}`;
+            const hh = parseInt(parts.hour, 10) % 24;
+            const mm = parseInt(parts.minute, 10);
+            const t = hh * 60 + mm;
+            const wd = parts.weekday;
+
+            if (wd === 'Sat') return null;
+            if (wd === 'Fri' && t >= 20 * 60) return null;
+            if (wd === 'Sun' && t < 21 * 60) return null;
+
+            const rawClose = typeof closeMinFor === 'function' ? closeMinFor(localDate) : 960;
+            const closeMin = Number.isFinite(rawClose) ? rawClose : 960;
+
+            let session, tradeDate;
+            if (t >= 21 * 60) {
+                session = 'overnight';
+                tradeDate = usExtShiftDate(localDate, 1);
+            } else if (t < 4 * 60) {
+                session = 'overnight';
+                tradeDate = localDate;
+            } else if (t < 9 * 60 + 30) {
+                session = 'pre';
+                tradeDate = localDate;
+            } else if (t < closeMin) {
+                return null;
+            } else if (t < 20 * 60) {
+                session = 'after';
+                tradeDate = localDate;
+            } else {
+                return null;
+            }
+
+            if (!tradeDate) return null;
+            if (typeof isTradingDay === 'function' && isTradingDay(tradeDate) === false) return null;
+            return { session, tradeDate };
+        }
+
+        function usExtEntryHoldsPrice(entry, usSession) {
+            if (!_usExtValidEntry(entry) || !usSession || typeof usSession !== 'object') return false;
+            if (usSession.status === 'open') return false;
+            const last = usSession.lastCompletedTradingDate;
+            if (typeof last !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(last)) return false;
+            if (entry.session === 'after') return last === entry.tradeDate;
+            return last < entry.tradeDate;
+        }
+
+        function usExtEntryInSession(entry, ext) {
+            if (!ext || typeof ext !== 'object' || !_usExtValidEntry(entry)) return false;
+            if (ext.session !== 'overnight' && ext.session !== 'pre' && ext.session !== 'after') return false;
+            if (typeof ext.tradeDate !== 'string') return false;
+            return entry.tradeDate === ext.tradeDate && ((entry.session === 'after') === (ext.session === 'after'));
+        }
+
+        function usExtPnlAllowed(ext, portfolioDay, previousTradingDate, targetDate) {
+            if (!ext || typeof ext.tradeDate !== 'string' || !targetDate) return false;
+            if (ext.tradeDate === portfolioDay) return true;
+            return ext.session === 'after' && ext.tradeDate === previousTradingDate;
+        }
+
+        function usExtRowQuote(row, ext, nowMs, maxAgeMs) {
+            if (!row || typeof row !== 'object' || !ext || typeof ext !== 'object') return null;
+            if (!Number.isFinite(nowMs)) return null;
+            if (ext.session !== 'overnight' && ext.session !== 'pre' && ext.session !== 'after') return null;
+            if (typeof ext.tradeDate !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(ext.tradeDate)) return null;
+            if (row.market !== 'US') return null;
+            if (row.extSession !== ext.session || row.extTradeDate !== ext.tradeDate) return null;
+            if (row.extPrice == null || row.extPrice === '' || typeof row.extPrice === 'boolean') return null;
+            const price = Number(row.extPrice);
+            if (!Number.isFinite(price) || !(price > 0)) return null;
+            if (typeof row.extUpdatedAt !== 'string' || !row.extUpdatedAt) return null;
+            const at = Date.parse(row.extUpdatedAt);
+            if (!Number.isFinite(at) || at > nowMs + 5 * 60 * 1000) return null;
+            return { price, session: row.extSession, tradeDate: row.extTradeDate, at };
+        }
+        // #endregion US Ext Core END
+
+        // v15.993：美股盤外報價本機快取與時段 helper（本機、不同步、不入 hash）
+        let _usExtMemCache = null;
+        function _usExtLoad() {
+            if (_usExtMemCache) return _usExtMemCache;
+            try {
+                const raw = localStorage.getItem(STORAGE_KEYS.usExtQuotes);
+                const parsed = raw ? JSON.parse(raw) : null;
+                _usExtMemCache = (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) ? parsed : {};
+            } catch (_) {
+                _usExtMemCache = {};
+            }
+            return _usExtMemCache;
+        }
+        function _usExtSave(map) {
+            const heldUs = new Set();
+            if (Array.isArray(holdings)) {
+                for (const h of holdings) {
+                    if (_holdingMarketKey(h) === 'US' && Number(h.quantity || 0) > 0) {
+                        heldUs.add(_cleanSymbolKey(h.symbol));
+                    }
+                }
+            }
+            const cleaned = {};
+            if (map && typeof map === 'object') {
+                for (const k of Object.keys(map)) {
+                    if (heldUs.has(k) && map[k]) cleaned[k] = map[k];
+                }
+            }
+            _usExtMemCache = cleaned;
+            try {
+                localStorage.setItem(STORAGE_KEYS.usExtQuotes, JSON.stringify(cleaned));
+            } catch (_) {}
+        }
+        function _usExtNow(now) {
+            const d = now || new Date();
+            return usExtSessionAt(
+                d.getTime(),
+                ds => _isTradingDay('US', ds),
+                ds => {
+                    const cal = MARKET_CALENDARS.US;
+                    return (cal && cal.earlyClose && cal.earlyClose[ds]) || (cal && cal.closeMin) || 960;
+                }
+            );
+        }
+        function _usExtLabel(session) {
+            if (session === 'overnight') return '夜盤';
+            if (session === 'pre') return '盤前';
+            if (session === 'after') return '盤後';
+            return '';
+        }
 
         // v15.907: portfolio day = user-facing investment day, rolling over at 08:00 Asia/Taipei.
         function _portfolioDay(now) {
@@ -4679,6 +4841,31 @@
                     count: 0, withData: 0
                 };
             }
+            // v15.993：美股盤前／盤後／夜盤今日損益浮動狀態（不改 status，無盤外報價時 ext 為 undefined）
+            const _usExt = _usExtNow(_now);
+            const _usExtMap = _usExtLoad();
+            const _usExtPnlOk = usExtPnlAllowed(_usExt, _portfolioDayValue, todayPnlByMarket.US.previousTradingDate, todayPnlByMarket.US.targetDate);
+            let _usExtActive = false;
+            if (_usExtPnlOk) {
+                let _extCount = 0, _extNewestAt = -Infinity;
+                for (const _h of holdings) {
+                    if (_holdingMarketKey(_h) !== 'US' || !(Number(_h.quantity || 0) > 0)) continue;
+                    const _e = _usExtMap[_cleanSymbolKey(_h.symbol)];
+                    if (usExtEntryInSession(_e, _usExt)) {
+                        _extCount++;
+                        if (Number.isFinite(_e.at) && _e.at > _extNewestAt) _extNewestAt = _e.at;
+                    }
+                }
+                if (_extCount > 0) {
+                    _usExtActive = true;
+                    todayPnlByMarket.US.ext = {
+                        session: _usExt.session,
+                        tradeDate: _usExt.tradeDate,
+                        at: Number.isFinite(_extNewestAt) ? _extNewestAt : null,
+                        count: _extCount
+                    };
+                }
+            }
             // v15.070：cost / value byMarket（總投入 / 總市值 / 總損益 三張卡片用）
             const holdingsByMarket = {};
             for (const mk of _MARKETS) {
@@ -4737,7 +4924,23 @@
                 const _todayBasisClose = _validFinalClosePair(_prevPair, _mkKey, _todayState.previousTradingDate)
                     ? _prevPair.close
                     : null;
-                if (_todayMarketStatus === 'open' && h.currentPrice != null && h.currentPrice > 0 && _todayBasisClose != null && _todayBasisClose > 0) {
+                // v15.993：美股盤外有報價時浮動計算今日損益（盤後無報價個股於 closed_retained 且有 final pair 時沿用凍結公式）
+                if (_mkKey === 'US' && _usExtActive && h.currentPrice != null && h.currentPrice > 0 && _todayBasisClose != null && _todayBasisClose > 0) {
+                    const _hHasExt = usExtEntryInSession(_usExtMap[_cleanSymbolKey(h.symbol)], _usExt);
+                    if (!_hHasExt && _usExt.session === 'after' && _todayMarketStatus === 'closed_retained' && _validFinalClosePair(_todayPair, _mkKey, _todayState.targetDate)) {
+                        const dayChange = _todayPair.close - _todayPair.prevClose;
+                        dayChangePct = (dayChange / _todayPair.prevClose) * 100;
+                        const conv = _nativePnlToCcy(dayChange * h.quantity, h);
+                        dayPnlUSD = conv.usd;
+                        dayPnlTWD = conv.twd;
+                    } else {
+                        const dayChange = h.currentPrice - _todayBasisClose;
+                        dayChangePct = (dayChange / _todayBasisClose) * 100;
+                        const conv = _nativePnlToCcy(dayChange * h.quantity, h);
+                        dayPnlUSD = conv.usd;
+                        dayPnlTWD = conv.twd;
+                    }
+                } else if (_todayMarketStatus === 'open' && h.currentPrice != null && h.currentPrice > 0 && _todayBasisClose != null && _todayBasisClose > 0) {
                     const dayChange = h.currentPrice - _todayBasisClose;
                     dayChangePct = (dayChange / _todayBasisClose) * 100;
                     const conv = _nativePnlToCcy(dayChange * h.quantity, h);
@@ -4785,15 +4988,17 @@
             // （已收盤凍結，只接受 final close pair）；收盤後凍結值保留在今日損益，至隔日 08:00 才整批切入前次收盤損益。
             // 'not_open' / 'closed_or_holiday' 排除。（v15.924 修正註解：原 v15.082「只算 open」描述已被 v15.907 設計取代）
             const _eligibleTodayStatus = (s) => s === 'open' || s === 'closed_retained';
+            // v15.993：美股盤外有報價時亦納入今日損益總計
+            const _eligibleTodayMk = (mk) => _eligibleTodayStatus(todayPnlByMarket[mk].status) || !!todayPnlByMarket[mk].ext;
             const _eligibleTodayMarkets = _MARKETS.filter(mk =>
-                _eligibleTodayStatus(todayPnlByMarket[mk].status) && todayPnlByMarket[mk].count > 0);
+                _eligibleTodayMk(mk) && todayPnlByMarket[mk].count > 0);
             const todayPnlTotal = {
                 pnlUSD: _MARKETS.reduce((s, mk) =>
-                    _eligibleTodayStatus(todayPnlByMarket[mk].status) ? s + (todayPnlByMarket[mk].pnlUSD || 0) : s, 0),
+                    _eligibleTodayMk(mk) ? s + (todayPnlByMarket[mk].pnlUSD || 0) : s, 0),
                 pnlTWD: _MARKETS.reduce((s, mk) =>
-                    _eligibleTodayStatus(todayPnlByMarket[mk].status) ? s + (todayPnlByMarket[mk].pnlTWD || 0) : s, 0),
+                    _eligibleTodayMk(mk) ? s + (todayPnlByMarket[mk].pnlTWD || 0) : s, 0),
                 hasAnyData: _MARKETS.some(mk =>
-                    _eligibleTodayStatus(todayPnlByMarket[mk].status) && todayPnlByMarket[mk].withData > 0),
+                    _eligibleTodayMk(mk) && todayPnlByMarket[mk].withData > 0),
                 complete: _eligibleTodayMarkets.length > 0
                        && _eligibleTodayMarkets.every(mk =>
                            todayPnlByMarket[mk].withData === todayPnlByMarket[mk].count)
@@ -5247,8 +5452,10 @@
                 const totVal = currency==='USD' ? tot.pnlUSD : tot.pnlTWD;
                 const totPos = totVal >= 0;
                 // v15.924：有持倉市場全為休市/未開盤時，headline 顯示對應狀態，不再永遠掛「資料讀取中」
-                const _activeStatuses = ['TW','US','HK'].filter(mk => (byMk[mk]?.count || 0) > 0).map(mk => byMk[mk].status);
-                const _anyEligibleMk = _activeStatuses.some(s => s === 'open' || s === 'closed_retained');
+                const _activeMks = ['TW','US','HK'].filter(mk => (byMk[mk]?.count || 0) > 0);
+                const _activeStatuses = _activeMks.map(mk => byMk[mk].status);
+                // v15.993：任一有持倉市場處於盤外浮動（.ext）時亦視為 eligible
+                const _anyEligibleMk = _activeMks.some(mk => byMk[mk].status === 'open' || byMk[mk].status === 'closed_retained' || !!byMk[mk].ext);
                 const _idleStr = _activeStatuses.length === 0 ? '—'
                                : _activeStatuses.every(s => s === 'closed_or_holiday') ? '休市'
                                : '今日未開盤';
@@ -5272,11 +5479,20 @@
                 const mkRow = (mk, label) => {
                     const m = byMk[mk];
                     let valStr, col, isAmount = false, labelNote = '';
+                    // v15.993：美股盤外時段顯示夜盤／盤前／盤後與本地時間小標（依最新 tick 年齡上色）
+                    if (m.count > 0 && m.ext) {
+                        const _extD = m.ext.at != null ? new Date(m.ext.at) : null;
+                        const _extHm = (_extD && Number.isFinite(_extD.getTime()))
+                            ? ' ' + String(_extD.getHours()).padStart(2, '0') + ':' + String(_extD.getMinutes()).padStart(2, '0')
+                            : '';
+                        const _extCol = _freshnessColor(m.ext.at != null ? Date.now() - m.ext.at : null, 6 * 60 * 1000, 20 * 60 * 1000);
+                        labelNote = '<span style="margin-left:0.3rem;color:' + _extCol + ';font-size:0.65rem;">' + _usExtLabel(m.ext.session) + _extHm + '</span>';
+                    }
                     if (m.count === 0) {
                         valStr = '無持倉'; col = '#607585';
-                    } else if (m.status === 'not_open') {
+                    } else if (!m.ext && m.status === 'not_open') {
                         valStr = '今日未開盤'; col = '#607585';
-                    } else if (m.status === 'closed_or_holiday') {
+                    } else if (!m.ext && m.status === 'closed_or_holiday') {
                         const lc = m.lastCompletedTradingDate ? m.lastCompletedTradingDate.slice(5) : '';
                         valStr = lc ? `休市，沿用 ${lc} 快照` : '休市'; col = '#607585';
                     } else if (m.withData === 0) {
@@ -5287,7 +5503,7 @@
                     } else {
                         // v15.924：closed_retained（收盤後凍結保留，至隔日 08:00 換日）加「已收盤」小標，與盤中浮動值區分
                         // （v15.907 後 status 不會再是 'closed'，原「已收盤，見前次收盤」分支為死碼，已移除）
-                        if (m.status === 'closed_retained') {
+                        if (!m.ext && m.status === 'closed_retained') {
                             labelNote = '<span style="margin-left:0.3rem;color:#607585;font-size:0.65rem;">已收盤</span>';
                         }
                         const v = currency==='USD' ? m.pnlUSD : m.pnlTWD;
@@ -16222,6 +16438,8 @@ function _isLegacy9747Holding(h) {
         function _futuMarketActive(mk, now) {
             const clock = _marketClock(mk, now);
             if (clock.status === 'open') return true;
+            // v15.993：美股盤前／盤後／夜盤納入讀取窗（不改 _futuInAlertWindow，盤外不跳中斷提示）
+            if (mk === 'US' && _usExtNow(now)) return true;
             const after = _futuMinutesAfterClose(clock);
             return after != null && after >= 0 && after <= FUTU_AFTER_CLOSE_MIN;
         }
@@ -16331,23 +16549,75 @@ function _isLegacy9747Holding(h) {
             return age <= FUTU_QUOTE_MAX_AGE_MS && age >= -60000;
         }
         // 盤中覆蓋 US/HK 持倉現價；回傳套用檔數，套到的 symbol 加進 updatedSymbols（Yahoo 備援會跳過）。
+        // v15.993：支援美股盤外報價（extPrice）覆蓋與本機快取重套（payload 為 null／過期時仍重套有效快取）
         function _applyFutuQuotes(payload, updatedSymbols) {
-            if (!payload) { _renderFutuQuoteStatus(); return 0; }
             const now = new Date();
-            const genMs = Date.parse(payload.generatedAt || '');
-            _futuQuoteStatus = { generatedAt: Number.isFinite(genMs) ? genMs : null, applied: 0 };
-            if (!_isFutuPayloadFresh(payload, now)) { _renderFutuQuoteStatus(); return 0; }
+            const nowMs = now.getTime();
+            const hasPayload = !!payload;
+            let fresh = false;
+            if (hasPayload) {
+                const genMs = Date.parse(payload.generatedAt || '');
+                _futuQuoteStatus = { generatedAt: Number.isFinite(genMs) ? genMs : null, applied: 0 };
+                fresh = _isFutuPayloadFresh(payload, now);
+            }
+            const ext = _usExtNow(now);
+            const usSession = _marketSession('US', now);
+            const extMap = _usExtLoad();
+            let extChanged = false;
+            let extApplied = 0;
+            const heldUsKeys = new Set();
             let applied = 0;
             holdings.forEach(h => {
-                const price = _futuPriceForHolding(payload, h, now);
+                const mk = _holdingMarketKey(h);
+                const qty = Number(h.quantity || 0);
+                const price = fresh ? _futuPriceForHolding(payload, h, now) : null;
+                if (mk === 'US' && qty > 0) {
+                    const symKey = _cleanSymbolKey(h.symbol);
+                    heldUsKeys.add(symKey);
+                    let extQ = null;
+                    if (fresh && ext && payload.quotes) {
+                        extQ = usExtRowQuote(payload.quotes[_futuQuoteKey(h.symbol, 'US')], ext, nowMs, FUTU_QUOTE_MAX_AGE_MS);
+                        if (extQ) {
+                            const prev = extMap[symKey];
+                            if (!prev || prev.price !== extQ.price || prev.session !== extQ.session || prev.tradeDate !== extQ.tradeDate || prev.at !== extQ.at) {
+                                extMap[symKey] = extQ;
+                                extChanged = true;
+                            }
+                        }
+                    }
+                    const entry = extMap[symKey];
+                    if (usExtEntryHoldsPrice(entry, usSession) && _acceptIncomingPriceForHolding(h, entry.price, 'futu-ext')) {
+                        h.currentPrice = parseFloat(entry.price.toFixed(4));
+                        if (updatedSymbols) updatedSymbols.add(h.symbol);
+                        extApplied++;
+                        if (extQ) applied++;
+                        return;
+                    }
+                    // 已失效，或被分割／異常價防呆拒收 → 丟掉快取，往下照常套官方價
+                    if (entry !== undefined) {
+                        delete extMap[symKey];
+                        extChanged = true;
+                    }
+                }
                 if (price == null || !_acceptIncomingPriceForHolding(h, price, 'futu')) return;
                 h.currentPrice = parseFloat(price.toFixed(4));
-                updatedSymbols.add(h.symbol);
+                if (updatedSymbols) updatedSymbols.add(h.symbol);
                 applied++;
             });
-            _futuQuoteStatus.applied = applied;
+            for (const k of Object.keys(extMap)) {
+                if (!heldUsKeys.has(k) || !usExtEntryHoldsPrice(extMap[k], usSession)) {
+                    delete extMap[k];
+                    extChanged = true;
+                }
+            }
+            if (extChanged) _usExtSave(extMap);
+            if (_futuQuoteStatus && typeof _futuQuoteStatus === 'object') {
+                if (hasPayload && fresh) _futuQuoteStatus.applied = applied;
+                _futuQuoteStatus.ext = (hasPayload && fresh && ext && extApplied > 0) ? ext.session : null;   // 這一輪資料新鮮且真的套用了盤外價才標示
+                _futuQuoteStatus.extApplied = extApplied;
+            }
             _renderFutuQuoteStatus();
-            return applied;
+            return (hasPayload && fresh) ? applied : 0;
         }
         function _renderFutuQuoteStatus() {
             const el = document.getElementById('futu-quote-status');
@@ -16384,6 +16654,13 @@ function _isLegacy9747Holding(h) {
                 el.style.color = '#7e93a6';
                 return;
             }
+            // v15.993：只因美股延長時段才讀富途的時候（不在提醒時段），橋接沒開／舊版橋接不算異常 → 灰字，不顯示紅色
+            const _extOnly = !_futuInAlertWindow(new Date()) && !!_usExtNow(new Date());
+            if (_extOnly && st && (st.failed || !st.generatedAt || (Date.now() - st.generatedAt) > FUTU_QUOTE_MAX_AGE_MS)) {
+                el.textContent = ' ｜ 富途 盤外無報價';
+                el.style.color = '#7e93a6';
+                return;
+            }
             if (st && st.failed) {
                 el.textContent = ' ｜ 富途 未取得';
                 el.style.color = '#ef4444';
@@ -16391,7 +16668,12 @@ function _isLegacy9747Holding(h) {
             }
             if (!st || !st.generatedAt) { el.textContent = ''; return; }
             const age = Date.now() - st.generatedAt;
-            el.textContent = ` ｜ 富途 ${new Date(st.generatedAt).toLocaleTimeString('zh-TW')}${st.applied ? `（${st.applied} 檔）` : ''}`;
+            // v15.993：美股盤外時段附加夜盤／盤前／盤後標示
+            const _extLbl = st.ext ? _usExtLabel(st.ext) : '';
+            const _parts = [];
+            if (st.applied) _parts.push(`${st.applied} 檔`);
+            if (_extLbl) _parts.push(_extLbl);
+            el.textContent = ` ｜ 富途 ${new Date(st.generatedAt).toLocaleTimeString('zh-TW')}${_parts.length ? `（${_parts.join('・')}）` : ''}`;
             el.style.color = _freshnessColor(age, 3 * 60 * 1000, FUTU_QUOTE_MAX_AGE_MS);   // v15.981：每 2 分鐘寫入 + PT 約 60 秒讀一次
         }
         // CSV 失敗的早退分支（v15.977 自動／手動共用）：先套富途，再讓 Yahoo 補其餘美股。
@@ -16483,8 +16765,8 @@ function _isLegacy9747Holding(h) {
                     updatedSymbols.add(h.symbol);
                 }
             });
-            // v15.975：富途盤中報價覆蓋 CSV 的 US/HK 現價（未傳 payload 時為 no-op）
-            if (futuPayload) updated += _applyFutuQuotes(futuPayload, updatedSymbols);
+            // v15.993：即使 futuPayload 為 null（休市或橋接暫離）仍呼叫以重套有效美股盤外快取，避免 CSV 覆回官方收盤價
+            updated += _applyFutuQuotes(futuPayload, updatedSymbols);
             // 已驗證的 CSV 價格先顯示，不等缺漏股票的 Yahoo 備援。
             if (updated > 0) _renderQuoteProgress(updatedSymbols, 'csv-manual');
             const fallback = await _refreshIndependentQuoteFallbacks('csv-manual', updatedSymbols);

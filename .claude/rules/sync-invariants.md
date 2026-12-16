@@ -47,6 +47,11 @@
 4. **baseline.prevClose 語意 = 今日 PnL basis = close[最近完成交易日]**（對齊 runAnalysis 未開盤路徑寫法）。backfill / hydrate 路徑都必須遵守此語意；marketDate 必須等於該市場目前的 lastCompletedTradingDate 才能 hydrate 進 `_prevCloseCache`，否則跳過避免兩倍漲幅 bug。
 5. **`_captureDailyPnlSnapshot` 必須用明確 close pair：`close[target] - close[prevTrading]`**（v15.082 起）。**禁止**用 `isToday ? h.prevClose : h.prevPrevClose` 這種「依 stats 變數語意決定 basis」的寫法 — v15.081 改 baseline 語意（prevClose = close[target]）後，isToday=true 會誤算 ≈ 0。capture 來源優先序：baseline.marketDate===target → price_cache → stats fallback。同 target 已有 complete fresh snapshot 時，新 pnlTWD 變化 > 5% 必印 console.warn（提早發現 basis 語意回歸）。
 6. **「今日損益」採投資日模型（v15.907 起，取代 v15.082「只算 'open'」舊規則）**。投資日 = 台北時間 08:00 換日（`_portfolioDay`）；今日總額採計 `open`（盤中浮動）與 `closed_retained`（已收盤凍結）兩種狀態（`_eligibleTodayStatus`），`closed_retained` 只接受 final close pair（`close[投資日] − close[前一交易日]`，v15.909 起），收盤後凍結值保留在今日損益、至隔日 08:00 才整批切入前次收盤損益；`not_open` / `closed_or_holiday` 排除。前次收盤損益 = 投資日前一交易日的 final close pair（v15.902 起單一來源 `pt_close_pair`，v15.907 升 v3 多日期）。UI 已收盤市場顯示凍結金額 + 灰色「已收盤」小標（v15.924）。
+   - **美股延長時段例外（v15.993，使用者 2026-12-16 同意升級本條）**：美股自 2026-12-06 起每天交易 23 小時（夜盤 21:00–04:00 → 盤前 → 正規盤 → 盤後至 20:00，美東時間；夜盤屬於下一個交易日）。美股處於夜盤／盤前／盤後、且至少一檔持倉有「本時段」的富途延長時段報價時，美股今日損益改以現價浮動：`現價 − close[投資日的前一交易日]`（基準 `_todayBasisClose` 不變，仍只接受 final close pair）。
+     - 沒有延長時段報價（橋接沒開、舊版橋接、該檔沒成交）時維持原規則。盤後沒有報價的個股仍用 final close pair 的凍結值。
+     - `status` 不改（仍是 `not_open`／`closed_retained`），另外在 `todayPnlByMarket.US.ext` 標示；判斷是否採計用 `_eligibleTodayMk`。不可為了顯示去改 `status`，其他讀 `status` 的地方（快照、前次收盤）會跟著錯。
+     - 延長時段價寫進 `h.currentPrice`，並存本機快取 `pt_us_ext_quotes_v1`（system data：不進 hash、不進 pending、不進 Gist）。下一個正規盤開盤前，延遲的試算表／Yahoo 報價不可把它蓋回官方收盤價（`_applyFutuQuotes` 每一輪都會重套，payload 是 null 也要呼叫）；正規盤開盤或出現更新的官方收盤後才丟棄（`usExtEntryHoldsPrice`）。
+     - 前次收盤損益、close pair、daily snapshot、K 線一律只用官方收盤（美東 16:00），不受延長時段價影響。台股、港股不適用本例外。
 
 ---
 
@@ -292,6 +297,7 @@
 | v15.924 | `MARKET_CALENDARS` 只涵蓋 2026，`_isExactFinalClosePair` 與兩個抓取端要求 `_isTradingDay === true`（2027 回 null）→ 2027 起今日/前次收盤損益全滅、close pair fetch 無限重試 | 未涵蓋年份降級週末判斷（`_isPossibleTradingDay` / `_expectedPrevTradingDate`）；`=== false`（明確週末/假日）仍 reject；**2026-Q4 必須補 2027 年表**（TWSE 約 9-10 月 / HKEX 約 7 月公告，NYSE 已可查）恢復精確假日 |
 | v15.984 | （既有臭蟲，新增趨勢清單時由獨立審查找出並實測重現）`_gistSilentPull` 沒有處理 `cloud_user_same_system_newer`，落到「套用雲端」：改完資料 2 秒內（auto-push 防抖）或離線時關掉 App，下次啟動修改被雲端舊資料覆蓋、dirty / pending 也被清掉，修改永遠沒推上去（v15.080 加這個 state 時只改了 preflight） | silent pull 加分支：有 dirty / pending → `_gistSilentPush()`，否則 return，都不套用雲端。同版新增 user data 欄位 `trend_list`（空清單不進 hash、缺 key 保留本機，見 §2） |
 | v15.989（同版修正） | （既有臭蟲）同一個瀏覽器開兩個分頁：分頁 B 改了持倉與交易紀錄並推上雲端，舊分頁 A 切回前景後定時存檔，把記憶體裡的舊持倉寫回 `pt_v13p_state`，本機變成新紀錄配舊持倉，且 dirty 已被 B 清掉，啟動同步不會修正 | 多分頁保護（§7）：修改戳記＋`storage` 事件讓舊分頁停止存檔並重新載入；`saveToStorage()` 寫入前比對使用者資料指紋；過期分頁不做 silent push |
+| v15.993 | （新需求，非臭蟲）美股 2026-12-06 起 23 小時交易，PT 只認 09:30–16:00，夜盤／盤前／盤後的波動完全看不到 | 富途橋接多送 `extPrice`／`extSession`／`extUpdatedAt`／`extTradeDate`（只加欄位）；PT 在延長時段換現價、今日損益浮動、標示時段；§1 第 6 條升級（不是例外）。無延長時段報價時行為不變 |
 | v15.925 | （v15.924 deferred 落地）補 **NYSE 2027** 行事曆（US `years` 加 2027 + 10 個全休日 + 11/26 半日，對照官方表），美股 2027 恢復精確；**TW/HK 2027 仍未補**，待 2026-Q4 官方公告後補（在那之前 TW/HK 2027 走週末降級，per-market 獨立不影響 US）|
 
 ---
