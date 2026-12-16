@@ -51,3 +51,13 @@ test('levPortfolio: empty / bad input', () => {
     const r = levPortfolio([{ symbol: 'X', valueTWD: NaN, factor: 2 }, { symbol: 'Y', valueTWD: 10 }], -5);
     near(r.ratio, 1);
 });
+
+test('levPortfolio: debt uses net worth', () => {
+    const items = [{ symbol: 'A', valueTWD: 100, factor: 1 }, { symbol: 'B', valueTWD: 100, factor: 2 }];
+    const r = levPortfolio(items, 0, 100);   // 曝險 300、總資產 200、淨值 100
+    near(r.ratio, 1.5); near(r.ratioNet, 3); near(r.debtTWD, 100);
+    near(levPortfolio(items, 0).ratioNet, 1.5);
+    near(levPortfolio(items, 0, -9).ratioNet, 1.5);
+    assert.equal(levPortfolio(items, 0, 200).ratioNet, null);
+    assert.equal(levPortfolio(items, 0, 999).ratioNet, null);
+});
