@@ -1,5 +1,6 @@
 <!--
   Portfolio Tracker v15
+  v15.994 - 2026-12-18 趨勢頁支援指數代號：新增指數時不用自己加 ^。輸入 SPX、NDX、DJI、SOX、VIX、RUT、TWII、HSI、N225 等常見指數代號（市場為美股或自動）會自動換成 Yahoo 的格式抓 K 線（SPX → ^GSPC、SOX → ^SOX）；不在對照表的代號先照原樣抓，抓不到再試加 ^ 的版本。清單裡已經存的 SPX 等項目不用刪掉重加，也不改存檔內容（trend_list 與 userDataHash 不變），只是抓資料時換代號。Yahoo 只給最近幾天、沒有歷史的指數（例如道瓊美國產業指數 DJUSSC，只回 1 根日線）仍然畫不出來，改為明確顯示「Yahoo 只提供最近 N 根日線」。純函式 tcFetchSymbols（Trend Core），tests/trend-core.test.cjs 加 1 項。
   v15.993 - 2026-12-16 美股延長時段報價：美股自 2026-12-06 起每天交易 23 小時（夜盤→盤前→正規盤→盤後）。富途橋接程式多送夜盤／盤前／盤後價格，PT 在這些時段把美股現價換成延長時段價，今日損益以前一交易日官方收盤價為基準跟著浮動，並在今日損益卡與富途狀態列標示時段與報價時間。延遲的試算表報價不會把延長時段價蓋回收盤價；下一次正規盤開盤後自動交回。沒有延長時段報價時行為與之前相同。前次收盤損益、收盤資料、K 線不變；台股、港股不變。新增本機快取 pt_us_ext_quotes_v1（不同步、不入資料指紋）。
   v15.992 - 2026-12-16 新增「槓桿模擬」分頁：帶入目前部位，試算原型股漲跌（槓桿標的照倍數放大，可個別設定漲跌與倍數）、匯率變動、存提現金、買進新部位（1／2／3 倍）、賣出槓桿部位 %、借款／還款之後的槓桿倍數；可選含貸款（÷ 淨值）、可填目標倍數看要買賣多少 2 倍部位；附對照表、槓桿對原型漲跌的折線圖（−80%～+150%，超過 10 倍不畫）、快速對照與各檔明細。純試算：參數只放記憶體，不寫任何資料、不新增 Storage Key、不改 Gist／userDataHash／pending；切到分頁才計算。
   v15.991 - 2026-12-16 槓桿倍數可選擇是否計入貸款：總資產列的槓桿旁新增「含貸款」勾選框（有進行中的貸款才出現）。勾選後分母改用淨值（總資產 − 貸款剩餘本金），淨值 ≤ 0 顯示 —；滑鼠停留同時列出兩個數字。勾選狀態存本機 pt_lev_include_loans_v1（UI 偏好，不同步、不進 hash、不進 pending）。
@@ -133,6 +134,7 @@
   v15.063 - 資料新鮮度 UX + Chart.js SRI + STORAGE_KEYS 集中 + Claude rules：(1) 新增 _freshnessColor() helper；_updateSourceTimes() 與兩處匯率顯示函式依資料年齡套色（基本面 TTL 8hr <6hr 灰藍、6-12hr 橘、>12hr 紅；技術面與匯率 TTL 1hr 同邏輯），看一眼知道資料是否新鮮；(2) Chart.js CDN script tag 加 integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" + crossorigin="anonymous"，CDN 被入侵時瀏覽器拒絕執行；(3) 新增 STORAGE_KEYS 集中物件登記全部 ~30 個 localStorage key，採保守路線：純新增不動既有 PT_*_KEY 常數，避免破壞既有資料；(4) 新增 .claude/rules/storage-keys.md 與 .claude/rules/cache-strategy.md；更新 .claude/rules/gist-sync.md 補 v15.061/062 auth status 規則。Notion 同步本批不做，等 Codex review 後再補
   v15.064 - 錯誤可觀測性 UI + Region 標記 + Render Health Check：(1) 新增 _recordAppError(source, err, meta) helper；STORAGE_KEYS 加 errorLog ('pt_error_log_v1')，最多 50 筆滾動式錯誤日誌；_recordPushError 連動寫入；(2) 設定 Tab 加錯誤日誌 glass-card：「查看（N 筆）」+「清除」兩按鈕、pre 區塊用 textContent 倒序顯示（避免 innerHTML 注入）；(3) 三類 catch 點埋設：gist_push / gist_pull / csv_proxy_all_fail / fundamentals_json_load / render_health；(4) server.py 新增 GET /health 端點回 JSON {ok:true, service:'portfolio-tracker-backend'}；前端啟動 IIFE 內加 Render warm-up（背景 fetch /health，60s timeout，失敗只寫 log 不彈 toast）；(5) HTML 加 // #region / // #endregion 標記三個關鍵區段（Storage Keys & Freshness Helper / Gist Sync / Analysis Data）方便 VS Code 折疊；(6) Notion 同步本批不做，等 Codex review 後補
   v15.065 - 修補 v15.064 的 P2/P3（Codex review）：(1) P2 startup 相容性：Render warm-up 改用 try/catch + AbortController + setTimeout，避免 iOS Safari < 17.4 / 舊 Chrome 缺 AbortSignal.timeout 時 sync throw 中斷 startAutoRefresh / startAutoAnalysis 等啟動序列；(2) P3 錯誤日誌洗版：_recordAppError 加 60s 內同 source+message 去重，僅更新最後一筆的 ts 與 count，避免 fetchSymbolDataFromYahoo 31 個 symbol 同輪刷新時 fundamentals_json_load 寫 31 筆把 50 筆上限填滿；toggleErrorLog UI 顯示「× N」標示重複次數；(3) 順手把 scripts/pull_log.txt 加進 .gitignore 並 git rm --cached，避免每日排程 log 混進功能批次 commit history
+        v15.994 - 2026-12-18 趨勢頁支援指數代號：新增指數時不用自己加 ^。輸入 SPX、NDX、DJI、SOX、VIX、RUT、TWII、HSI、N225 等常見指數代號（市場為美股或自動）會自動換成 Yahoo 的格式抓 K 線（SPX → ^GSPC、SOX → ^SOX）；不在對照表的代號先照原樣抓，抓不到再試加 ^ 的版本。清單裡已經存的 SPX 等項目不用刪掉重加，也不改存檔內容（trend_list 與 userDataHash 不變），只是抓資料時換代號。Yahoo 只給最近幾天、沒有歷史的指數（例如道瓊美國產業指數 DJUSSC，只回 1 根日線）仍然畫不出來，改為明確顯示「Yahoo 只提供最近 N 根日線」。純函式 tcFetchSymbols（Trend Core），tests/trend-core.test.cjs 加 1 項。
         v15.993 - 2026-12-16 美股延長時段報價：美股自 2026-12-06 起每天交易 23 小時（夜盤→盤前→正規盤→盤後）。富途橋接程式多送夜盤／盤前／盤後價格，PT 在這些時段把美股現價換成延長時段價，今日損益以前一交易日官方收盤價為基準跟著浮動，並在今日損益卡與富途狀態列標示時段與報價時間。延遲的試算表報價不會把延長時段價蓋回收盤價；下一次正規盤開盤後自動交回。沒有延長時段報價時行為與之前相同。前次收盤損益、收盤資料、K 線不變；台股、港股不變。新增本機快取 pt_us_ext_quotes_v1（不同步、不入資料指紋）。
         v15.992 - 2026-12-16 新增「槓桿模擬」分頁：帶入目前部位，試算原型股漲跌（槓桿標的照倍數放大，可個別設定漲跌與倍數）、匯率變動、存提現金、買進新部位（1／2／3 倍）、賣出槓桿部位 %、借款／還款之後的槓桿倍數；可選含貸款（÷ 淨值）、可填目標倍數看要買賣多少 2 倍部位；附對照表、槓桿對原型漲跌的折線圖（−80%～+150%，超過 10 倍不畫）、快速對照與各檔明細。純試算：參數只放記憶體，不寫任何資料、不新增 Storage Key、不改 Gist／userDataHash／pending；切到分頁才計算。
         v15.991 - 2026-12-16 槓桿倍數可選擇是否計入貸款：總資產列的槓桿旁新增「含貸款」勾選框（有進行中的貸款才出現）。勾選後分母改用淨值（總資產 − 貸款剩餘本金），淨值 ≤ 0 顯示 —；滑鼠停留同時列出兩個數字。勾選狀態存本機 pt_lev_include_loans_v1（UI 偏好，不同步、不進 hash、不進 pending）。
@@ -1077,7 +1079,7 @@
     <div style="max-width:1200px; margin:0 auto; position:relative; z-index:1;">
         
         <!-- Header -->
-        <div style="position:fixed; top:0.5rem; left:0.5rem; z-index:9999; font-size:0.7rem; color:rgba(230,235,231,0.45); font-family:monospace; pointer-events:none;">v15.993</div>
+        <div style="position:fixed; top:0.5rem; left:0.5rem; z-index:9999; font-size:0.7rem; color:rgba(230,235,231,0.45); font-family:monospace; pointer-events:none;">v15.994</div>
         <div id="pending-push-indicator" style="position:fixed; top:1.8rem; left:0.5rem; z-index:9999; font-size:0.72rem; color:#fbbf24; font-family:monospace; display:none; background:rgba(251,191,36,0.15); padding:2px 8px; border-radius:4px; border:1px solid rgba(251,191,36,0.3); cursor:pointer;" title="點此立即重試推送" onclick="_retryPushNow()">⚠ <span id="pending-push-count">0</span> 筆改動尚未同步</div>
         <div id="main-header" style="margin-bottom:1.25rem; text-align:center; padding-top:2.5rem;">
             <div id="main-header-wrap" style="display:inline-block; position:relative; padding:0.75rem 1rem; margin-bottom:0.5rem;">
@@ -2026,7 +2028,7 @@
         // v15.066：PWA 版本基準（每次 bump 版本要同步更新此常數）
         // 用於與網路上抓回的 HTML 版本字串比對；不同 → 提示重載
         // ────────────────────────────────────────────────────────
-        const APP_VERSION = 'v15.993';
+        const APP_VERSION = 'v15.994';
 
         // ────────────────────────────────────────────────────────
         // STORAGE_KEYS — 集中登記所有 localStorage key（v15.063 起）
@@ -6470,6 +6472,8 @@
         // 備選 'A'（只看 20 期雙線）、'B'、'C'、'D' 仍保留在 tcTrendStates，方便日後對照調整。
         const TREND_RULE = 'H';
         const TREND_BARS_TTL_MS = 10 * 60 * 1000;
+        const TREND_MIN_BARS = 5;                 // v15.994：少於這個根數視為「來源沒有歷史資料」（例：^DJUSSC 只回 1 根）
+        const _trendFetchSym = new Map();         // v15.994：yahooSymbol -> 實際抓得到 K 線的 Yahoo 代號（記憶體，不存檔）
         const TREND_REFRESH_MS = 15 * 60 * 1000;
         let _trendSelected = null;      // yahooSymbol
         let _trendTf = 'D';
@@ -6540,9 +6544,25 @@
             if (inflight) return inflight;
             const p = (async () => {
                 try {
-                    const json = await yfFetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(sym)}?interval=1d&range=5y`);
-                    const r = tcParseYahooChart(json, sym);
-                    if (!r.bars.length) throw new Error('無 K 線資料');
+                    // v15.994：指數代號自動換成 Yahoo 格式（SPX → ^GSPC、XXX 抓不到再試 ^XXX）；成功過的代號記在 _trendFetchSym，之後直接用
+                    const it = trendList.find(x => x.yahooSymbol === sym);
+                    const cands = _trendFetchSym.has(sym) ? [_trendFetchSym.get(sym)] : tcFetchSymbols(sym, it ? it.market : '');
+                    let r = null, used = sym, lastErr = null;
+                    for (const cand of (cands.length ? cands : [sym])) {
+                        try {
+                            const json = await yfFetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(cand)}?interval=1d&range=5y`);
+                            const parsed = tcParseYahooChart(json, cand);
+                            if (!parsed.bars.length) throw new Error('無 K 線資料');
+                            if (parsed.bars.length < TREND_MIN_BARS) throw new Error(`Yahoo 只提供 ${cand} 最近 ${parsed.bars.length} 根日線，沒有歷史資料，無法畫趨勢圖`);
+                            r = parsed; used = cand;
+                            break;
+                        } catch (e2) {
+                            // 「Yahoo 有這檔但沒有歷史」比「抓不到」更有用，後面的候選失敗時不蓋掉它
+                            if (!lastErr || !/沒有歷史資料/.test(String(lastErr.message))) lastErr = e2;
+                        }
+                    }
+                    if (!r) throw lastErr || new Error('無 K 線資料');
+                    _trendFetchSym.set(sym, used);
                     const e = { bars: r.bars, tz: r.tz, fetchedAt: Date.now(), error: null };
                     _trendBarsCache.set(sym, e);
                     return e;
@@ -9197,6 +9217,22 @@
         // #region Trend Core BEGIN (pure)
         // 趨勢頁計算核心：純函式（無 DOM／window／localStorage／Date.now），由 tests/trend-core.test.cjs 抽出測試。
         function tcFin(v) { return typeof v === 'number' && isFinite(v); }
+        // v15.994：指數代號 → 抓 Yahoo K 線時要試的代號（依序）。Yahoo 的指數要加 ^，常見別名另外對照（SPX → ^GSPC）。
+        // 只影響「抓資料用的代號」，不改清單裡存的 symbol／yahooSymbol（trend_list 是 user data，改了會動到 hash）。
+        // 只處理美股市場、純英數（沒有 ^ . - =）的代號：已知指數只回對照結果；其他先試原代號，失敗才由呼叫端試 ^ 版本。
+        function tcFetchSymbols(sym, market) {
+            const s = String(sym || '').trim().toUpperCase();
+            if (!s) return [];
+            if (market !== 'US' || !/^[A-Z][A-Z0-9]{1,9}$/.test(s)) return [s];
+            const alias = {
+                SPX: '^GSPC', GSPC: '^GSPC', SP500: '^GSPC', NDX: '^NDX', IXIC: '^IXIC', COMPQ: '^IXIC',
+                DJI: '^DJI', DJIA: '^DJI', INDU: '^DJI', RUT: '^RUT', VIX: '^VIX', SOX: '^SOX', NYA: '^NYA',
+                TWII: '^TWII', TAIEX: '^TWII', HSI: '^HSI', N225: '^N225', NKY: '^N225', KS11: '^KS11', KOSPI: '^KS11',
+            };
+            if (alias[s]) return [alias[s]];
+            if (/^DJUS[A-Z]{2}$/.test(s)) return ['^' + s];   // 道瓊美國產業指數（Yahoo 只有近幾天，畫不出趨勢圖）
+            return [s, '^' + s];
+        }
         function tcFallbackTz(sym) {
             const s = String(sym || '').toUpperCase();
             if (/\.(TW|TWO)$/.test(s)) return 'Asia/Taipei';

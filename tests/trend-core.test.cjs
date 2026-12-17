@@ -317,3 +317,16 @@ test('tcBuildModel / tcSummary shapes', () => {
     assert.equal(sum.lastTime, big[169].time);
     assert.equal(sum.D.cur, 'G');
 });
+
+test('tcFetchSymbols: index aliases and caret fallback (v15.994)', () => {
+    assert.deepEqual(J(T.tcFetchSymbols('SPX', 'US')), ['^GSPC']);
+    assert.deepEqual(J(T.tcFetchSymbols(' sox ', 'US')), ['^SOX']);
+    assert.deepEqual(J(T.tcFetchSymbols('DJUSSC', 'US')), ['^DJUSSC']);
+    assert.deepEqual(J(T.tcFetchSymbols('AAPL', 'US')), ['AAPL', '^AAPL']);
+    assert.deepEqual(J(T.tcFetchSymbols('^GSPC', 'US')), ['^GSPC']);
+    assert.deepEqual(J(T.tcFetchSymbols('BRK-B', 'US')), ['BRK-B']);
+    assert.deepEqual(J(T.tcFetchSymbols('2330.TW', 'TW')), ['2330.TW']);
+    assert.deepEqual(J(T.tcFetchSymbols('HSI', 'HK')), ['HSI']);
+    assert.deepEqual(J(T.tcFetchSymbols('BTC-USD', 'CRYPTO')), ['BTC-USD']);
+    assert.deepEqual(J(T.tcFetchSymbols('', 'US')), []);
+});
