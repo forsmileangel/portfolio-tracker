@@ -1,5 +1,6 @@
 <!--
   Portfolio Tracker v15
+  v15.998 - 2026-12-18 趨勢頁可以畫 Yahoo 沒有日線歷史的指數（例：DJUSSC 道瓊美國半導體指數）：(1) 原因：Yahoo 對 ^DJUSSC 的日線只回最新 1 根，v15.994 起只能顯示「沒有歷史資料」。(2) 做法：日線由兩個來源合成。① 報價試算表新增「指數歷史」分頁，放貼成純數值的五年日線（第 1 列代號、第 2 列 Date／Open／High／Low／Close 標題、第 3 列起資料；可並排放多個指數）。GOOGLEFINANCE 的歷史資料發布成 CSV 會變成「載入中…」，所以分頁裡不能放公式。② Yahoo 的小時線（約有 2 年）合成日線，只補試算表最後一天之後的日子；Yahoo 那 1 根日線是最新一天的正式開高低收，優先於小時線。試算表讀不到時只用小時線（約 2 年）；兩個都沒有才顯示「沒有歷史資料」。(3) 準確度：小時線合成的日線和 Google 的日線比對 499 天，開高低幾乎相同、收盤差距中位數 0.02%；有 4 天小時線不完整（差距 1–4%）、2 天沒有小時線，這些日子目前都在試算表涵蓋範圍內、不會用到。(4) 圖表狀態列標示來源（例：歷史取自試算表（到 12/17），之後 2 天取自 Yahoo）。(5) 不動同步：分頁網址由報價 CSV 連結換 gid 得到（TREND_INDEX_SHEET_GID），沒有新增設定、localStorage key 或 Gist 欄位；資料只放記憶體（10 分鐘快取）。持倉、損益不受影響。(6) 額度：不用 GitHub／Gist／富途的額度；趨勢頁開著時每 10 分鐘多讀一次試算表 CSV（約 90 KB）和一次 Yahoo 小時線。(7) 純函式 tcParseIndexSheet／tcParseYahooIntraday／tcMergeBars 等由 Gemini 4 Neon 撰寫、經審查與測試後採用；tests/trend-core.test.cjs 新增對應案例。
   v15.997 - 2026-12-18 趨勢圖變色規則改為規則 R，更接近雷公原版：(1) 資料：這次不解截圖，直接從 TradingView 圖表讀顏色（每根 K 線約 10–12 像素寬、顏色是精確值，相鄰兩次讀取重疊的 900 多根完全一致）。新增 8 檔從沒用過的標的（AMD、TSLA、MU、AVGO、TQQQ、PLTR、COIN、SOXL）。(2) 盲測：規則 V 在 6 檔新標的 2,386 根（日線＋週線）沒做任何調整就對 98.45%，和舊資料相同，確認 V 沒有過度擬合；剩下約 1.5% 是規則本身的缺口（之前已在 TradingView 逐根確認標註都正確）。(3) 規則 R（tcTrendStatesR，GPT-6.3-Astra 第五輪提出）：短線四票、趨勢票、60 期扣抵票和 V 相同，改兩處。一是記住最近一次「短線四票全部同向」的方向：之後短線平手、收盤仍在 20 期雙線的趨勢那一側時沿用趨勢色（V 會畫灰）。二是把 V 的「急轉」條件換成「新趨勢保護期」：EMA12 對 EMA26 的方向成立不超過 15 根、均線順向排列時，給既有趨勢加票（依 20／60 排列有幾組順向分強弱）；超過 15 根就不保護，短線四票全部反向時直接轉色（V 會擋住）。(4) 成績：全部 5,122 根標註 V 98.48% → R 99.10%（錯 78 根 → 46 根）；Astra 完全看不到的五檔（NVDA、SMH、SNDK、AVGO、PLTR）1,279 根 98.67% → 98.91%；灰色 K 線抓到 297／316、畫灰的 315 根裡 297 根是對的（V 是 291／316、291／324）。(5) 直接對決：兩個規則在 AVGO、PLTR、COIN、SOXL 過去十年、Astra 沒看過的資料裡有 29 根判斷不同，回 TradingView 讀原版顏色，R 對 25 根、V 對 4 根。(6) 還不確定：15 根這個門檻用 10–20 結果相近；轉折密集的區段 R 仍約有 3% 不符（上述對決取樣的 1,165 根：V 95.1%、R 96.9%）。規則 V、H 保留，TREND_RULE 改回 'V' 可切回。(7) 不動同步：規則是程式常數，狀態快取已綁規則代號，換規則後自動重算，沒有新增 localStorage key 或 Gist 欄位。(8) 測試：tests/trend-core.test.cjs 新增規則 R 的案例（含三段 R 與 V 判斷不同的實際價格）。
   v15.996 - 2026-12-18 趨勢圖改用除息調整後的價格計算，和雷公原版一致：(1) 原因：比對使用者的 TradingView 截圖發現原版圖是除息調整後的價格（TSLL 2023 年 12 月配息前後，K 線位置用未調整價只有 64% 對得上、用調整價 95%），而趨勢頁原本用 Yahoo 的未調整價。有配息的標的（槓桿 ETF、高股息股、台股）在除息日前後，均線與扣抵價會和原版差一點，少數 K 線顏色因此不同。(2) 做法：tcParseYahooChart 把每根日線的開高低收都乘上 adjclose／close；沒有 adjclose 的來源（指數、加密）比例是 1，等於不變；某一根缺比例時沿用之後最近一根的比例，不混用兩種價格；週線照舊由調整後的日線合成。(3) 影響：趨勢頁的 K 線、六條均線、扣抵黃點、ATRX、Price deduction、清單上的顏色與持續根數、轉色訊號都改用調整價；圖上較早日期的價格會比實際成交價低一點（和 TradingView 開啟 ADJ 時相同），最新一根不受影響。持倉、損益、觀察清單、報價都不受影響（只有趨勢頁用這個解析函式）。狀態快取 pt_trend_status_v1 內部版本 2→3，開啟趨勢頁時自動重算。(4) 驗證：全部 2,736 根有標註的 K 線，規則 V 吻合率由 98.4% 變 98.5%（多對 5 根、少對 2 根）。另外直接在使用者的 TradingView 版面逐根放大確認：規則 V 判錯的 44 根標註全部正確（是規則本身的缺口），先前懷疑是截圖太密讀錯的只有 3 根 QLD。不動同步（trend_list、hash、Gist 都沒變）。tests/trend-core.test.cjs 的 tcParseYahooChart 加除息調整檢查。
   v15.995 - 2026-12-18 趨勢圖 K 線變色規則改為投票制（規則 V），更接近雷公原版，特別是灰色 K 線：原本的規則 H（20 期雙線同向定色、不同向看 60 期）對照原版截圖吻合 92.1%，原版畫灰色的 K 線只抓到一半。新規則每根 K 線投六票（+1／−1），加總為正是綠、為負是黑、平手是灰：(1) 短線四票：收盤對 EMA20、收盤對 MA20、收盤對 20 根前的收盤（今天的扣抵價）、收盤對「接下來五根扣抵價的平均」（股價停在這裡，MA20 未來五根會往上還是往下）；(2) 中期兩票：收盤對 60 期「接下來五根扣抵價的平均」、趨勢票（EMA5 對 EMA20、MA20 對 MA60、EMA12 對 EMA26 三者取多數）；(3) 沿用：短線四票平手、而前一根 EMA20 與 MA20 都往趨勢方向轉時沿用趨勢色；(4) 急轉：均線完整排列時短線四票突然全部反向，只看中期兩票。未滿 20 根顯示資料不足，20–60 根只用短線四票。比對資料：使用者提供的 11 檔原版截圖（SOX／SPCX／USD／QLD／NVDL／AMDL／TSLL／MSTR／NVDA／SMH／SNDK，日線＋週線）共 2,114 根清楚的 K 線，吻合 98.9%；其中 NVDA／SMH／SNDK 三檔 479 根在找規則時完全沒用到，吻合 98.3%（規則 H 為 93.3%），灰色 K 線抓到 89%（規則 H 為 53%），21 根盤中未收盤的 K 線全部吻合。規則由 GPT-6.3-Astra 提出、Gemini 4 Neon 協助分析錯誤、本機評分把關。還不確定的地方：趨勢票的 EMA12／26 換成 10／30 結果相同、「急轉」條件依據最少；原始碼不公開，仍是重建。轉色訊號、清單上的顏色與持續根數都改用新規則（狀態快取綁規則代號，會自動重算）；規則 H 保留，TREND_RULE 改回 'H' 即可切回。不動同步（trend_list、hash、Gist 都沒變）。tests/trend-core.test.cjs 加 1 項。
@@ -137,6 +138,7 @@
   v15.063 - 資料新鮮度 UX + Chart.js SRI + STORAGE_KEYS 集中 + Claude rules：(1) 新增 _freshnessColor() helper；_updateSourceTimes() 與兩處匯率顯示函式依資料年齡套色（基本面 TTL 8hr <6hr 灰藍、6-12hr 橘、>12hr 紅；技術面與匯率 TTL 1hr 同邏輯），看一眼知道資料是否新鮮；(2) Chart.js CDN script tag 加 integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" + crossorigin="anonymous"，CDN 被入侵時瀏覽器拒絕執行；(3) 新增 STORAGE_KEYS 集中物件登記全部 ~30 個 localStorage key，採保守路線：純新增不動既有 PT_*_KEY 常數，避免破壞既有資料；(4) 新增 .claude/rules/storage-keys.md 與 .claude/rules/cache-strategy.md；更新 .claude/rules/gist-sync.md 補 v15.061/062 auth status 規則。Notion 同步本批不做，等 Codex review 後再補
   v15.064 - 錯誤可觀測性 UI + Region 標記 + Render Health Check：(1) 新增 _recordAppError(source, err, meta) helper；STORAGE_KEYS 加 errorLog ('pt_error_log_v1')，最多 50 筆滾動式錯誤日誌；_recordPushError 連動寫入；(2) 設定 Tab 加錯誤日誌 glass-card：「查看（N 筆）」+「清除」兩按鈕、pre 區塊用 textContent 倒序顯示（避免 innerHTML 注入）；(3) 三類 catch 點埋設：gist_push / gist_pull / csv_proxy_all_fail / fundamentals_json_load / render_health；(4) server.py 新增 GET /health 端點回 JSON {ok:true, service:'portfolio-tracker-backend'}；前端啟動 IIFE 內加 Render warm-up（背景 fetch /health，60s timeout，失敗只寫 log 不彈 toast）；(5) HTML 加 // #region / // #endregion 標記三個關鍵區段（Storage Keys & Freshness Helper / Gist Sync / Analysis Data）方便 VS Code 折疊；(6) Notion 同步本批不做，等 Codex review 後補
   v15.065 - 修補 v15.064 的 P2/P3（Codex review）：(1) P2 startup 相容性：Render warm-up 改用 try/catch + AbortController + setTimeout，避免 iOS Safari < 17.4 / 舊 Chrome 缺 AbortSignal.timeout 時 sync throw 中斷 startAutoRefresh / startAutoAnalysis 等啟動序列；(2) P3 錯誤日誌洗版：_recordAppError 加 60s 內同 source+message 去重，僅更新最後一筆的 ts 與 count，避免 fetchSymbolDataFromYahoo 31 個 symbol 同輪刷新時 fundamentals_json_load 寫 31 筆把 50 筆上限填滿；toggleErrorLog UI 顯示「× N」標示重複次數；(3) 順手把 scripts/pull_log.txt 加進 .gitignore 並 git rm --cached，避免每日排程 log 混進功能批次 commit history
+        v15.998 - 2026-12-18 趨勢頁可以畫 DJUSSC 這類 Yahoo 沒有日線歷史的指數：五年歷史放在報價試算表的「指數歷史」分頁（貼成純數值），之後每天的新 K 線由 Yahoo 的小時線合成補上。圖表狀態列會標示資料來源。試算表讀不到時改用小時線（約 2 年）。持倉、損益、同步不受影響，也不占用 GitHub／富途的額度。
         v15.997 - 2026-12-18 趨勢圖變色規則改為規則 R，更接近雷公原版：直接從 TradingView 圖表讀回 8 檔新標的的顏色來驗證。舊規則 V 在全新標的上一樣對 98.4%，剩下的差異有兩種：短線訊號平手時原版會沿用趨勢色（V 畫灰）；新趨勢剛成立時原版比較不容易被單日大漲大跌翻色，趨勢成立一段時間後則會直接翻色。規則 R 補上這兩點：全部 5,122 根標註 98.48% → 99.10%；兩個規則判斷不同的 29 根（沒參與找規則的標的），R 對 25 根、V 對 4 根。清單顏色與轉色訊號會跟著用新規則重算。持倉、損益、同步不受影響。
         v15.996 - 2026-12-18 趨勢圖改用除息調整後的價格計算，和雷公原版一致：原版圖是除息調整價，趨勢頁原本用未調整價，有配息的標的在除息日前後均線與扣抵價會差一點。現在 K 線、均線、扣抵黃點、ATRX、Price deduction、清單顏色與轉色訊號都用調整價（較早日期的價格會比實際成交價低一點，和 TradingView 開 ADJ 相同；最新一根不變）。持倉、損益、報價不受影響。吻合率 98.4% → 98.5%；另外直接在 TradingView 逐根確認過，規則判錯的 44 根都是規則的缺口，不是截圖讀錯。
         v15.995 - 2026-12-18 趨勢圖 K 線變色規則改為投票制，更接近雷公原版（特別是灰色）：短線四票（收盤對 EMA20、MA20、今天的扣抵價、接下來五根扣抵價的平均）加中期兩票，加總為正是綠、為負是黑、平手是灰。對照 11 檔原版截圖 2,114 根 K 線吻合 98.9%（舊規則 92.1%）；沒參與找規則的三檔吻合 98.3%（舊規則 93.3%），灰色抓到 89%（舊規則 53%）。轉色訊號與清單顏色會自動重算。
@@ -1085,7 +1087,7 @@
     <div style="max-width:1200px; margin:0 auto; position:relative; z-index:1;">
         
         <!-- Header -->
-        <div style="position:fixed; top:0.5rem; left:0.5rem; z-index:9999; font-size:0.7rem; color:rgba(230,235,231,0.45); font-family:monospace; pointer-events:none;">v15.997</div>
+        <div style="position:fixed; top:0.5rem; left:0.5rem; z-index:9999; font-size:0.7rem; color:rgba(230,235,231,0.45); font-family:monospace; pointer-events:none;">v15.998</div>
         <div id="pending-push-indicator" style="position:fixed; top:1.8rem; left:0.5rem; z-index:9999; font-size:0.72rem; color:#fbbf24; font-family:monospace; display:none; background:rgba(251,191,36,0.15); padding:2px 8px; border-radius:4px; border:1px solid rgba(251,191,36,0.3); cursor:pointer;" title="點此立即重試推送" onclick="_retryPushNow()">⚠ <span id="pending-push-count">0</span> 筆改動尚未同步</div>
         <div id="main-header" style="margin-bottom:1.25rem; text-align:center; padding-top:2.5rem;">
             <div id="main-header-wrap" style="display:inline-block; position:relative; padding:0.75rem 1rem; margin-bottom:0.5rem;">
@@ -2034,7 +2036,7 @@
         // v15.066：PWA 版本基準（每次 bump 版本要同步更新此常數）
         // 用於與網路上抓回的 HTML 版本字串比對；不同 → 提示重載
         // ────────────────────────────────────────────────────────
-        const APP_VERSION = 'v15.997';
+        const APP_VERSION = 'v15.998';
 
         // ────────────────────────────────────────────────────────
         // STORAGE_KEYS — 集中登記所有 localStorage key（v15.063 起）
@@ -6488,7 +6490,7 @@
         // 備選 'A'（只看 20 期雙線）、'B'、'C'、'D' 仍保留在 tcTrendStates，方便日後對照調整。
         const TREND_RULE = 'R';
         const TREND_BARS_TTL_MS = 10 * 60 * 1000;
-        const TREND_MIN_BARS = 5;                 // v15.994：少於這個根數視為「來源沒有歷史資料」（例：^DJUSSC 只回 1 根）
+        const TREND_MIN_BARS = 5;                 // v15.994：少於這個根數視為「來源沒有歷史資料」（例：^DJUSSC 只回 1 根）；v15.998 起先試 _trendIndexFallback
         const _trendFetchSym = new Map();         // v15.994：yahooSymbol -> 實際抓得到 K 線的 Yahoo 代號（記憶體，不存檔）
         const TREND_REFRESH_MS = 15 * 60 * 1000;
         let _trendSelected = null;      // yahooSymbol
@@ -6552,6 +6554,68 @@
         }
 
         // ── 資料層 ──
+        // v15.998：Yahoo 沒有日線歷史的指數（例：^DJUSSC 的日線只回最新 1 根）改用兩個來源合成日線：
+        //   ① 報價試算表的「指數歷史」分頁：第 1 列放代號（例 DJUSSC），第 2 列是 Date／Open／High／Low／Close 標題，第 3 列起是日線。
+        //      必須貼成純數值：GOOGLEFINANCE 的歷史資料發布成 CSV 會變成「載入中…」。一個分頁可以並排放多個指數。
+        //   ② Yahoo 的小時線（約有 2 年）合成日線，只補試算表最後一天之後的日子。Yahoo 那 1 根日線是最新一天的正式開高低收，優先於小時線。
+        //   試算表讀不到時只用 ②（約 2 年）；兩個都沒有就維持「沒有歷史資料」。全部只放記憶體：不存檔、不進 hash、不進 Gist。
+        //   分頁網址由報價 CSV 連結換 gid 得到（整份試算表已發布，新分頁自動可讀），所以沒有新增設定或 localStorage key。
+        const TREND_INDEX_SHEET_GID = '660565209';
+        let _trendIndexSheetCache = null;       // { url, at, data: { 代號: bars } }
+        let _trendIndexSheetInflight = null;
+        function _trendIndexSheet() {
+            let base = '';
+            try { base = (document.getElementById('sheet-url')?.value || '').trim(); } catch (_) {}
+            const url = tcIndexSheetUrl(base, TREND_INDEX_SHEET_GID);
+            if (!url) return Promise.resolve({});
+            const c = _trendIndexSheetCache;
+            if (c && c.url === url && Date.now() - c.at < TREND_BARS_TTL_MS) return Promise.resolve(c.data);
+            if (_trendIndexSheetInflight) return _trendIndexSheetInflight;
+            _trendIndexSheetInflight = (async () => {
+                try {
+                    const ctl = new AbortController();
+                    const timer = setTimeout(() => ctl.abort(), 12000);
+                    let text;
+                    try {
+                        const res = await fetch(url, { cache: 'no-store', signal: ctl.signal });
+                        if (!res.ok) throw new Error('HTTP ' + res.status);
+                        text = await res.text();
+                    } finally { clearTimeout(timer); }
+                    const data = tcParseIndexSheet(text);
+                    _trendIndexSheetCache = { url, at: Date.now(), data };
+                    return data;
+                } catch (_) {
+                    // 讀取失敗：沿用上一次成功的內容（下次仍會重抓）；從沒成功過就當成沒有這個分頁
+                    return (c && c.url === url) ? c.data : {};
+                } finally {
+                    _trendIndexSheetInflight = null;
+                }
+            })();
+            return _trendIndexSheetInflight;
+        }
+        async function _trendIndexFallback(sym, cand, parsed) {
+            let seed = [];
+            try {
+                const sheet = await _trendIndexSheet();
+                seed = sheet[tcIndexSheetKey(cand)] || sheet[tcIndexSheetKey(sym)] || [];
+            } catch (_) {}
+            const sheetLast = seed.length ? seed[seed.length - 1].time : '';
+            // 試算表的資料夠新（最後一天在 45 天內）只抓 3 個月小時線，否則抓 2 年
+            const lastMs = sheetLast ? Date.parse(sheetLast + 'T00:00:00Z') : NaN;
+            const range = (isFinite(lastMs) && Date.now() - lastMs < 45 * 86400000) ? '3mo' : '2y';
+            let hourly = { bars: [], tz: parsed.tz };
+            try {
+                const json = await yfFetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(cand)}?interval=1h&range=${range}`);
+                hourly = tcParseYahooIntraday(json, cand);
+            } catch (_) {}
+            const bars = tcMergeBars(seed, parsed.bars, hourly.bars);
+            if (bars.length < TREND_MIN_BARS) return null;
+            const added = sheetLast ? bars.filter(b => b.time > sheetLast).length : 0;
+            const note = sheetLast
+                ? `歷史取自試算表（到 ${sheetLast.slice(5).replace('-', '/')}）${added ? `，之後 ${added} 天取自 Yahoo` : ''}`
+                : 'Yahoo 沒有日線，改用小時線合成（約 2 年）';
+            return { bars, tz: parsed.tz || hourly.tz, note };
+        }
         function _trendGetBars(sym, opts) {
             const force = !!(opts && opts.force);
             const c = _trendBarsCache.get(sym);
@@ -6569,7 +6633,13 @@
                             const json = await yfFetch(`https://query1.finance.yahoo.com/v8/finance/chart/${encodeURIComponent(cand)}?interval=1d&range=5y`);
                             const parsed = tcParseYahooChart(json, cand);
                             if (!parsed.bars.length) throw new Error('無 K 線資料');
-                            if (parsed.bars.length < TREND_MIN_BARS) throw new Error(`Yahoo 只提供 ${cand} 最近 ${parsed.bars.length} 根日線，沒有歷史資料，無法畫趨勢圖`);
+                            if (parsed.bars.length < TREND_MIN_BARS) {
+                                // v15.998：Yahoo 沒有日線歷史的指數，改用「指數歷史」分頁＋Yahoo 小時線合成
+                                const fb = await _trendIndexFallback(sym, cand, parsed);
+                                if (!fb) throw new Error(`Yahoo 只提供 ${cand} 最近 ${parsed.bars.length} 根日線，沒有歷史資料，無法畫趨勢圖`);
+                                r = fb; used = cand;
+                                break;
+                            }
                             r = parsed; used = cand;
                             break;
                         } catch (e2) {
@@ -6579,7 +6649,7 @@
                     }
                     if (!r) throw lastErr || new Error('無 K 線資料');
                     _trendFetchSym.set(sym, used);
-                    const e = { bars: r.bars, tz: r.tz, fetchedAt: Date.now(), error: null };
+                    const e = { bars: r.bars, tz: r.tz, fetchedAt: Date.now(), error: null, note: r.note || '' };
                     _trendBarsCache.set(sym, e);
                     return e;
                 } catch (err) {
@@ -6760,7 +6830,10 @@
                 const st = it && _trendStatus[it.yahooSymbol];
                 if (!it) status.textContent = '';
                 else if (!st) status.textContent = _trendEmptyStatusText(it.yahooSymbol);
-                else status.textContent = _trendLineText(_trendTf === 'D' ? '日' : '週', st[_trendTf]) + (st.live ? ' ・盤中' : '') + (_trendErr.has(it.yahooSymbol) ? ' ・舊資料' : '');
+                else {
+                    const bc = _trendBarsCache.get(it.yahooSymbol);   // v15.998：資料不是直接來自 Yahoo 日線時標示來源
+                    status.textContent = _trendLineText(_trendTf === 'D' ? '日' : '週', st[_trendTf]) + (st.live ? ' ・盤中' : '') + (_trendErr.has(it.yahooSymbol) ? ' ・舊資料' : '') + (bc && bc.note ? ' ・' + bc.note : '');
+                }
             }
         }
         // ── 轉色訊號（v15.986）：只讀 _trendStatus[sym].sig（system data），只重建 #trend-signals 自己；不碰 renderAll／儲存／同步 ──
@@ -9246,7 +9319,7 @@
                 TWII: '^TWII', TAIEX: '^TWII', HSI: '^HSI', N225: '^N225', NKY: '^N225', KS11: '^KS11', KOSPI: '^KS11',
             };
             if (alias[s]) return [alias[s]];
-            if (/^DJUS[A-Z]{2}$/.test(s)) return ['^' + s];   // 道瓊美國產業指數（Yahoo 只有近幾天，畫不出趨勢圖）
+            if (/^DJUS[A-Z]{2}$/.test(s)) return ['^' + s];   // 道瓊美國產業指數（Yahoo 日線只有最新 1 根；v15.998 起由「指數歷史」分頁＋小時線補）
             return [s, '^' + s];
         }
         function tcFallbackTz(sym) {
@@ -9292,6 +9365,210 @@
             } catch (e) {
                 return { bars: [], tz };
             }
+        }
+        // ── v15.998：Yahoo 沒有日線歷史的指數用（試算表「指數歷史」分頁＋小時線合成日線）。以下八個函式由 Gemini 4 Neon 撰寫 ──
+        // 試算表日期字串 → 'YYYY-MM-DD'，不合法回 null（支援 Y/M/D、Y-M-D、Y.M.D 與美式 M/D/Y）
+        function tcSheetDate(s) {
+            if (typeof s !== 'string') return null;
+            const str = s.trim();
+            if (!str) return null;
+            let y, m, d;
+            let hit = /^(\d{4})([\/.-])(\d{1,2})\2(\d{1,2})(?:$|\s|T\d)/.exec(str);
+            if (hit) {
+                y = Number(hit[1]); m = Number(hit[3]); d = Number(hit[4]);
+            } else {
+                hit = /^(\d{1,2})([\/-])(\d{1,2})\2(\d{4})(?:$|\s|T\d)/.exec(str);
+                if (!hit) return null;
+                m = Number(hit[1]); d = Number(hit[3]); y = Number(hit[4]);
+            }
+            if (y < 1000 || m < 1 || m > 12 || d < 1 || d > 31) return null;
+            const dt = new Date(Date.UTC(y, m - 1, d));
+            if (dt.getUTCFullYear() !== y || dt.getUTCMonth() !== m - 1 || dt.getUTCDate() !== d) return null;
+            return String(y) + '-' + String(m).padStart(2, '0') + '-' + String(d).padStart(2, '0');
+        }
+        // 試算表數字字串 → 有限數值，解析失敗回 NaN（支援千分位逗號與空白）
+        function tcSheetNum(s) {
+            if (typeof s === 'number') return tcFin(s) ? s : NaN;
+            if (typeof s !== 'string') return NaN;
+            let t = s.trim();
+            if (t.length >= 2 && t[0] === '"' && t[t.length - 1] === '"') t = t.slice(1, -1).trim();
+            if (!t) return NaN;
+            if (!/^[+-]?(?:(?:\d{1,3}(?:,\d{3})+|\d+)(?:\.\d*)?|\.\d+)(?:[eE][+-]?\d+)?$/.test(t)) return NaN;
+            const n = Number(t.replace(/,/g, ''));
+            return tcFin(n) ? n : NaN;
+        }
+        // 拆解單行 CSV 欄位（支援雙引號包逗號與 "" 跳脫）
+        function tcCsvCells(line) {
+            if (typeof line !== 'string') return [];
+            const s = line.endsWith('\r') ? line.slice(0, -1) : line;
+            if (!s) return [];
+            const out = [];
+            let cur = '', inQ = false;
+            for (let i = 0; i < s.length; i++) {
+                const ch = s[i];
+                if (inQ) {
+                    if (ch === '"') {
+                        if (s[i + 1] === '"') { cur += '"'; i++; }
+                        else inQ = false;
+                    } else {
+                        cur += ch;
+                    }
+                } else if (ch === ',') {
+                    out.push(cur);
+                    cur = '';
+                } else if (ch === '"' && cur === '') {
+                    inQ = true;
+                } else {
+                    cur += ch;
+                }
+            }
+            out.push(cur);
+            return out;
+        }
+        // 指數標籤正規化：去空白、大寫、去掉最後一個 : 之前、再去掉最多一個開頭 ^
+        function tcIndexSheetKey(sym) {
+            if (typeof sym !== 'string') return '';
+            let s = sym.trim().toUpperCase();
+            const idx = s.lastIndexOf(':');
+            if (idx >= 0) s = s.slice(idx + 1).trim();
+            if (s[0] === '^') s = s.slice(1);
+            return s;
+        }
+        // 解析公開 Google 試算表 CSV：支援多區塊並排、任意欄序、BOM／CRLF 與未載入公式
+        function tcParseIndexSheet(text) {
+            if (typeof text !== 'string' || !text) return {};
+            const body = text.charCodeAt(0) === 0xFEFF ? text.slice(1) : text;
+            const lines = body.split(/\r\n|\n|\r/);
+            if (lines.length < 3) return {};
+            const row1 = tcCsvCells(lines[0]);
+            const row2 = tcCsvCells(lines[1]);
+            const blocks = [];
+            for (let c = 0; c < row1.length; c++) {
+                const rawLabel = row1[c].trim();
+                if (!rawLabel) continue;
+                const key = tcIndexSheetKey(rawLabel);
+                if (!key) continue;
+                if (c >= row2.length || row2[c].trim().toLowerCase() !== 'date') continue;
+                let colO = -1, colH = -1, colL = -1, colC = -1;
+                const maxJ = Math.min(c + 7, row2.length - 1);
+                for (let j = c + 1; j <= maxJ; j++) {
+                    if (j < row1.length && row1[j].trim()) break;
+                    const h = row2[j].trim().toLowerCase();
+                    if (h === 'open' && colO < 0) colO = j;
+                    else if (h === 'high' && colH < 0) colH = j;
+                    else if (h === 'low' && colL < 0) colL = j;
+                    else if (h === 'close' && colC < 0) colC = j;
+                }
+                if (colO < 0 || colH < 0 || colL < 0 || colC < 0) continue;
+                blocks.push({ key, d: c, o: colO, h: colH, l: colL, c: colC, byTime: new Map() });
+            }
+            if (!blocks.length) return {};
+            for (let r = 2; r < lines.length; r++) {
+                if (!lines[r] || !lines[r].trim()) continue;
+                const cells = tcCsvCells(lines[r]);
+                for (let i = 0; i < blocks.length; i++) {
+                    const b = blocks[i];
+                    const time = tcSheetDate(cells[b.d]);
+                    if (!time) continue;
+                    const o = tcSheetNum(cells[b.o]);
+                    const h = tcSheetNum(cells[b.h]);
+                    const l = tcSheetNum(cells[b.l]);
+                    const cl = tcSheetNum(cells[b.c]);
+                    if (!tcFin(o) || !tcFin(h) || !tcFin(l) || !tcFin(cl)) continue;
+                    if (!(o > 0 && h > 0 && l > 0 && cl > 0)) continue;
+                    b.byTime.set(time, { time, open: o, high: h, low: l, close: cl });
+                }
+            }
+            const out = {};
+            for (let i = 0; i < blocks.length; i++) {
+                const b = blocks[i];
+                if (!b.byTime.size) continue;
+                out[b.key] = Array.from(b.byTime.values()).sort((a, b2) => (a.time < b2.time ? -1 : a.time > b2.time ? 1 : 0));
+            }
+            return out;
+        }
+        // 把 Yahoo 盤中（如 1h）K 線依交易所當地日期聚合成日線，不做除息調整
+        function tcParseYahooIntraday(json, symbolHint) {
+            const hint = typeof symbolHint === 'string' ? symbolHint : '';
+            let tz = tcFallbackTz(hint);
+            try {
+                const r = json.chart.result[0];
+                const metaTz = r.meta && typeof r.meta.exchangeTimezoneName === 'string' ? r.meta.exchangeTimezoneName : '';
+                const metaSym = r.meta && typeof r.meta.symbol === 'string' ? r.meta.symbol : '';
+                tz = metaTz || tcFallbackTz(metaSym || hint);
+                const ts = r.timestamp, q = r.indicators.quote[0];
+                if (!Array.isArray(ts) || !q) return { bars: [], tz };
+                const fmt = new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
+                const byTime = new Map();
+                for (let i = 0; i < ts.length; i++) {
+                    const t = ts[i];
+                    const o = q.open && q.open[i], h = q.high && q.high[i], l = q.low && q.low[i], c = q.close && q.close[i];
+                    if (!tcFin(t) || !tcFin(o) || !tcFin(h) || !tcFin(l) || !tcFin(c)) continue;
+                    if (!(o > 0 && h > 0 && l > 0 && c > 0)) continue;
+                    const dt = new Date(t * 1000);
+                    if (!tcFin(dt.getTime())) continue;
+                    const p = {};
+                    fmt.formatToParts(dt).forEach(x => { p[x.type] = x.value; });
+                    const time = p.year + '-' + p.month + '-' + p.day;
+                    const cur = byTime.get(time);
+                    if (!cur) {
+                        byTime.set(time, { time, open: o, high: h, low: l, close: c, firstTs: t, lastTs: t });
+                    } else {
+                        if (t < cur.firstTs) { cur.firstTs = t; cur.open = o; }
+                        if (t >= cur.lastTs) { cur.lastTs = t; cur.close = c; }
+                        if (h > cur.high) cur.high = h;
+                        if (l < cur.low) cur.low = l;
+                    }
+                }
+                const bars = Array.from(byTime.values())
+                    .sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0))
+                    .map(b => ({ time: b.time, open: b.open, high: b.high, low: b.low, close: b.close }));
+                return { bars, tz };
+            } catch (e) {
+                return { bars: [], tz };
+            }
+        }
+        // 合併多組日線：保留全部 base，補源只在晚於 base 最後一天（或 base 為空）且前方來源無該日時補入
+        function tcMergeBars(base, ...fills) {
+            const out = [];
+            const seen = new Set();
+            let baseLast = null;
+            if (Array.isArray(base)) {
+                for (let i = 0; i < base.length; i++) {
+                    const b = base[i];
+                    if (!b || typeof b.time !== 'string' || !b.time) continue;
+                    out.push(Object.assign({}, b));
+                    seen.add(b.time);
+                    if (baseLast === null || b.time > baseLast) baseLast = b.time;
+                }
+            }
+            for (let f = 0; f < fills.length; f++) {
+                const list = fills[f];
+                if (!Array.isArray(list)) continue;
+                for (let i = 0; i < list.length; i++) {
+                    const b = list[i];
+                    if (!b || typeof b.time !== 'string' || !b.time) continue;
+                    if (baseLast !== null && b.time <= baseLast) continue;
+                    if (seen.has(b.time)) continue;
+                    seen.add(b.time);
+                    out.push(Object.assign({}, b));
+                }
+            }
+            return out.sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
+        }
+        // 同一份公開試算表換分頁 gid 產出 CSV 網址，格式不符回空字串
+        function tcIndexSheetUrl(sheetUrl, gid) {
+            if (typeof sheetUrl !== 'string') return '';
+            const m = /^https:\/\/docs\.google\.com\/spreadsheets\/d\/e\/([A-Za-z0-9_-]+)\/pub(?:html)?(?:[?#]\S*)?$/.exec(sheetUrl.trim());
+            if (!m) return '';
+            let g = '';
+            if (typeof gid === 'number') {
+                if (tcFin(gid) && gid >= 0 && Math.floor(gid) === gid) g = String(gid);
+            } else if (typeof gid === 'string') {
+                g = gid;
+            }
+            if (!/^\d+$/.test(g)) return '';
+            return 'https://docs.google.com/spreadsheets/d/e/' + m[1] + '/pub?gid=' + g + '&single=true&output=csv';
         }
         function tcSMA(values, n) {
             const out = new Array(values.length).fill(null);

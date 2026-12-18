@@ -393,3 +393,220 @@ test('tcFetchSymbols: index aliases and caret fallback (v15.994)', () => {
     assert.deepEqual(J(T.tcFetchSymbols('BTC-USD', 'CRYPTO')), ['BTC-USD']);
     assert.deepEqual(J(T.tcFetchSymbols('', 'US')), []);
 });
+
+// ── v15.998：指數歷史分頁＋小時線合成日線（Gemini 4 Neon 撰寫的測試）──
+test('tcSheetDate', () => {
+    // accepted formats
+    assert.equal(T.tcSheetDate('2021/10/5 下午 4:00:00'), '2021-10-05');
+    assert.equal(T.tcSheetDate('2021-10-05'), '2021-10-05');
+    assert.equal(T.tcSheetDate('2021.10.5'), '2021-10-05');
+    assert.equal(T.tcSheetDate('10/5/2021 16:00:00'), '2021-10-05');
+    assert.equal(T.tcSheetDate('10/5/2021'), '2021-10-05');
+    assert.equal(T.tcSheetDate('  2024-02-29T16:00:00Z  '), '2024-02-29');
+    // rejected formats & bad inputs
+    for (const v of [
+        '2021-00-10', '2021-13-10', '2021-10-00', '2021-10-32',
+        '0/5/2021', '13/5/2021 16:00:00', '10/0/2021', '10/32/2021',
+        '2021-02-29', '2021-04-31', '2021/10-05', '2021-10-055',
+        '', '   ', 'Date', '載入中…', null, undefined, 20211005, {},
+    ]) {
+        assert.equal(T.tcSheetDate(v), null, String(v));
+    }
+});
+
+test('tcSheetNum', () => {
+    assert.equal(T.tcSheetNum('7274.67'), 7274.67);
+    assert.equal(T.tcSheetNum('7,274.67'), 7274.67);
+    assert.equal(T.tcSheetNum('"7,274.67"'), 7274.67);
+    assert.equal(T.tcSheetNum(' 7274.67 '), 7274.67);
+    assert.equal(T.tcSheetNum('1,234,567.89'), 1234567.89);
+    assert.equal(T.tcSheetNum(7274.67), 7274.67);
+    assert.equal(T.tcSheetNum('-12.5'), -12.5);
+    assert.equal(T.tcSheetNum('0'), 0);
+    for (const v of ['', '   ', '#N/A', '載入中…', 'abc', '12,34', 'Infinity', null, undefined, {}, [], Infinity, NaN]) {
+        assert.ok(Number.isNaN(T.tcSheetNum(v)), String(v));
+    }
+});
+
+test('tcCsvCells', () => {
+    assert.deepEqual(J(T.tcCsvCells('a,b,c')), ['a', 'b', 'c']);
+    assert.deepEqual(J(T.tcCsvCells('DJUSSC,,,,,')), ['DJUSSC', '', '', '', '', '']);
+    assert.deepEqual(J(T.tcCsvCells('2021/10/5,"7,274.67",7410.32')), ['2021/10/5', '7,274.67', '7410.32']);
+    assert.deepEqual(J(T.tcCsvCells('"a""b","x,y",""""')), ['a"b', 'x,y', '"']);
+    assert.deepEqual(J(T.tcCsvCells('""')), ['']);
+    assert.deepEqual(J(T.tcCsvCells('a,b\r')), ['a', 'b']);
+    assert.deepEqual(J(T.tcCsvCells('')), []);
+    assert.deepEqual(J(T.tcCsvCells(null)), []);
+    assert.deepEqual(J(T.tcCsvCells(undefined)), []);
+});
+
+test('tcIndexSheetKey', () => {
+    assert.equal(T.tcIndexSheetKey('INDEXDJX:DJUSSC'), 'DJUSSC');
+    assert.equal(T.tcIndexSheetKey('  indexdjx:djussc  '), 'DJUSSC');
+    assert.equal(T.tcIndexSheetKey('^DJUSSC'), 'DJUSSC');
+    assert.equal(T.tcIndexSheetKey('^^DJUSSC'), '^DJUSSC');
+    assert.equal(T.tcIndexSheetKey('INDEXDJX:^DJUSSC'), 'DJUSSC');
+    assert.equal(T.tcIndexSheetKey('A:B:^gspc'), 'GSPC');
+    assert.equal(T.tcIndexSheetKey('DJUSSC'), 'DJUSSC');
+    assert.equal(T.tcIndexSheetKey('^'), '');
+    assert.equal(T.tcIndexSheetKey('INDEXDJX:'), '');
+    assert.equal(T.tcIndexSheetKey(''), '');
+    assert.equal(T.tcIndexSheetKey(null), '');
+    assert.equal(T.tcIndexSheetKey(undefined), '');
+});
+
+test('tcParseIndexSheet', () => {
+    // 5 blocks: DJUSSC (col 0), SOX (col 7, reordered headers), LOADING (col 13, 載入中… header),
+    // BADHDR (col 14, missing Close; must stop at col 19), EMPTYBLK (col 19, 載入中… data -> 0 valid rows)
+    const r1 = [
+        '\uFEFFINDEXDJX:DJUSSC', '', '', '', '', '', '',
+        '^SOX', '', '', '', '', '',
+        'LOADING',
+        'BADHDR', '', '', '', '',
+        'EMPTYBLK', '', '', '', '',
+    ].join(',');
+    const r2 = [
+        'Date', 'Open', 'High', 'Low', 'Close', 'Volume', '',
+        'date', 'CLOSE', 'LOW', 'HIGH', 'OPEN', '',
+        '載入中…',
+        'Date', 'Open', 'High', 'Low', 'Volume',
+        'Date', 'Close', 'Open', 'High', 'Low',
+    ].join(',');
+    const d1 = [
+        '2021/10/6 下午 4:00:00', '"7,275.76"', '7406.52', '7261.98', '7399.86', '100', '',
+        '10/5/2021 16:00:00', '3300', '3200', '3350', '3250', '',
+        '',
+        '2021-10-05', '1', '2', '1', '1',
+        '2021-10-05', '載入中…', '10', '12', '9',
+    ].join(',');
+    const d2 = [
+        '2021/10/5 下午 4:00:00', '7274.67', '7410.32', '7250.3', '7359.47', '150', '',
+        '2021-10-06', '3400', '0', '3450', '3350', // bad row: low <= 0
+    ].join(',');
+    const d3 = [
+        '2021-10-05', '7280', '7420', '7260', '7365', '200', '', // duplicate date: later row wins
+        'bad-date', '3400', '3300', '3450', '3350',
+    ].join(',');
+    const d4 = [
+        '2021-10-07', '#N/A', '7500', '7300', '7400', '100', '', // bad row: #N/A
+        '2021.10.7', '3500', '3380', '3520', '3400',
+    ].join(',');
+    const csv = [r1, r2, d1, '', d2, d3, d4, ''].join('\r\n');
+    assert.deepEqual(J(T.tcParseIndexSheet(csv)), {
+        DJUSSC: [
+            mk('2021-10-05', 7280, 7420, 7260, 7365),
+            mk('2021-10-06', 7275.76, 7406.52, 7261.98, 7399.86),
+        ],
+        SOX: [
+            mk('2021-10-05', 3250, 3350, 3200, 3300),
+            mk('2021-10-07', 3400, 3520, 3380, 3500),
+        ],
+    });
+    assert.deepEqual(J(T.tcParseIndexSheet('')), {});
+    assert.deepEqual(J(T.tcParseIndexSheet(null)), {});
+    assert.deepEqual(J(T.tcParseIndexSheet('DJUSSC\r\nDate,Open,High,Low,Close')), {});
+});
+
+test('tcParseYahooIntraday', () => {
+    // Explicit epoch seconds in America/New_York (EST = UTC-5):
+    // 1736951400 = 2025-01-15 14:30:00Z = 2025-01-15 09:30 EST -> local 2025-01-15
+    // 1736955000 = 2025-01-15 15:30:00Z = 2025-01-15 10:30 EST -> local 2025-01-15 (close: null, skipped)
+    // 1737001800 = 2025-01-16 04:30:00Z = 2025-01-15 23:30 EST -> local 2025-01-15 (UTC next day, NY still Jan 15)
+    // 1737005400 = 2025-01-16 05:30:00Z = 2025-01-16 00:30 EST -> local 2025-01-16 (crossed NY midnight)
+    // 1737009000 = 2025-01-16 06:30:00Z = 2025-01-16 01:30 EST -> local 2025-01-16 (low: 0, skipped)
+    // 1737059400 = 2025-01-16 20:30:00Z = 2025-01-16 15:30 EST -> local 2025-01-16
+    const json = {
+        chart: {
+            result: [{
+                meta: { symbol: '^DJUSSC', exchangeTimezoneName: 'America/New_York' },
+                timestamp: [1736951400, 1736955000, 1737001800, 1737005400, 1737009000, 1737059400],
+                indicators: {
+                    quote: [{
+                        open: [100, 102, 103, 110, 111, 111],
+                        high: [105, 999, 108, 112, 999, 115],
+                        low: [99, 1, 98, 109, 0, 106],
+                        close: [102, null, 107, 111, 112, 114],
+                    }],
+                    adjclose: [{ adjclose: [50, 50, 50, 50, 50, 50] }], // must be ignored
+                },
+            }],
+        },
+    };
+    const res = T.tcParseYahooIntraday(json, '^DJUSSC');
+    assert.equal(res.tz, 'America/New_York');
+    assert.deepEqual(J(res.bars), [
+        mk('2025-01-15', 100, 108, 98, 107),
+        mk('2025-01-16', 110, 115, 106, 114),
+    ]);
+    // out-of-order timestamps still use timestamp order for open/close
+    const ooo = T.tcParseYahooIntraday({
+        chart: {
+            result: [{
+                meta: { exchangeTimezoneName: 'America/New_York' },
+                timestamp: [1737059400, 1737005400],
+                indicators: { quote: [{ open: [111, 110], high: [115, 112], low: [106, 109], close: [114, 111] }] },
+            }],
+        },
+    }, '^DJUSSC');
+    assert.deepEqual(J(ooo.bars), [mk('2025-01-16', 110, 115, 106, 114)]);
+    // fallback tz & bad inputs
+    const bad = T.tcParseYahooIntraday(null, '2330.TW');
+    assert.equal(bad.tz, 'Asia/Taipei');
+    assert.deepEqual(J(bad.bars), []);
+});
+
+test('tcMergeBars', () => {
+    const base = [mk('2025-01-03', 3, 4, 2, 3), mk('2025-01-01', 1, 2, 1, 1)];
+    const f1 = [
+        mk('2025-01-02', 20, 21, 19, 20), // inside base range -> ignored
+        mk('2025-01-03', 30, 31, 29, 30), // equal to base last -> ignored
+        mk('2025-01-05', 50, 51, 49, 50), // after base last -> added (f1 wins over f2)
+    ];
+    const f2 = [
+        mk('2025-01-04', 41, 42, 40, 41), // after base last & missing in f1 -> added
+        mk('2025-01-05', 55, 56, 54, 55), // duplicate with f1 -> ignored
+        mk('2025-01-06', 61, 62, 60, 61), // after base last -> added
+    ];
+    const merged = T.tcMergeBars(base, null, f1, undefined, f2);
+    assert.deepEqual(J(merged), [
+        mk('2025-01-01', 1, 2, 1, 1),
+        mk('2025-01-03', 3, 4, 2, 3),
+        mk('2025-01-04', 41, 42, 40, 41),
+        mk('2025-01-05', 50, 51, 49, 50),
+        mk('2025-01-06', 61, 62, 60, 61),
+    ]);
+    // inputs not mutated
+    assert.equal(base[0].time, '2025-01-03');
+    merged[0].close = 999;
+    assert.equal(base[1].close, 1);
+    // empty/null base: fills merge with earlier-source priority
+    const noBase = T.tcMergeBars(null, [mk('2025-01-02', 10, 11, 9, 10)], [mk('2025-01-01', 5, 6, 4, 5), mk('2025-01-02', 20, 21, 19, 20)]);
+    assert.deepEqual(J(noBase), [mk('2025-01-01', 5, 6, 4, 5), mk('2025-01-02', 10, 11, 9, 10)]);
+    assert.deepEqual(J(T.tcMergeBars(undefined, null)), []);
+});
+
+test('tcIndexSheetUrl', () => {
+    const pubCsv = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vAbc_123/pub?gid=0&single=true&output=csv';
+    const pubHtml = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vAbc_123/pubhtml?gid=0&single=true';
+    const pubBare = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vAbc_123/pub';
+    assert.equal(T.tcIndexSheetUrl(pubCsv, '987654'), 'https://docs.google.com/spreadsheets/d/e/2PACX-1vAbc_123/pub?gid=987654&single=true&output=csv');
+    assert.equal(T.tcIndexSheetUrl(pubHtml, 0), 'https://docs.google.com/spreadsheets/d/e/2PACX-1vAbc_123/pub?gid=0&single=true&output=csv');
+    assert.equal(T.tcIndexSheetUrl(pubBare, '42'), 'https://docs.google.com/spreadsheets/d/e/2PACX-1vAbc_123/pub?gid=42&single=true&output=csv');
+    // rejected URLs
+    for (const u of [
+        'http://docs.google.com/spreadsheets/d/e/2PACX-1vAbc_123/pub?output=csv',
+        'https://evil.com/spreadsheets/d/e/2PACX-1vAbc_123/pub?output=csv',
+        'https://docs.google.com.evil.com/spreadsheets/d/e/2PACX-1vAbc_123/pub',
+        'https://docs.google.com/spreadsheets/d/1BxiMVs0XRA/edit#gid=0',
+        'https://docs.google.com/spreadsheets/d/e/bad.id/pub',
+        'https://docs.google.com/spreadsheets/d/e//pub',
+        'https://docs.google.com/spreadsheets/d/e/2PACX-1vAbc_123/edit',
+        '', null, undefined, 123,
+    ]) {
+        assert.equal(T.tcIndexSheetUrl(u, '0'), '', String(u));
+    }
+    // rejected gids
+    for (const g of ['', ' ', 'abc', '12a', '-1', '12&x=1', -1, 1.5, NaN, null, undefined]) {
+        assert.equal(T.tcIndexSheetUrl(pubCsv, g), '', String(g));
+    }
+});
