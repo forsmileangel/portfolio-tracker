@@ -611,7 +611,7 @@ test('tcIndexSheetUrl', () => {
     }
 });
 
-test('tcYahooLastDate: date of the last timestamp even when that bar is empty (v15.999)', () => {
+test('tcYahooLastDate: date of the last timestamp even when that bar is empty (v15.998)', () => {
     // 1737059400 = 2025-01-16 15:30 New York; 1737145800 = 2025-01-17 15:30 New York
     const json = { chart: { result: [{ meta: { symbol: 'SNDK', exchangeTimezoneName: 'America/New_York' }, timestamp: [1737059400, 1737145800],
         indicators: { quote: [{ open: [1, null], high: [2, null], low: [1, null], close: [1.5, null] }] } }] } };
