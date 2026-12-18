@@ -169,6 +169,27 @@ test('tcTrendStates rule H (20-pair first, 60-pair breaks ties)', () => {
     assert.equal(T.tcTrendStates(barsFrom(Array.from({ length: 70 }, () => 50)), 'H')[69], 'Y');
 });
 
+test('tcTrendStates rule V (votes; v15.995)', () => {
+    const up = barsFrom(Array.from({ length: 130 }, (_, i) => 10 + i));
+    const sUp = T.tcTrendStates(up, 'V');
+    assert.equal(sUp.slice(0, 19).every(v => v === null), true);   // under 20 bars: not enough history
+    assert.equal(sUp[19], 'G'); assert.equal(sUp[59], 'G'); assert.equal(sUp[129], 'G');
+    const down = barsFrom(Array.from({ length: 130 }, (_, i) => 300 - i));
+    assert.equal(T.tcTrendStates(down, 'V')[19], 'B'); assert.equal(T.tcTrendStates(down, 'V')[129], 'B');
+    // flat series: every vote is 0 -> gray
+    assert.equal(T.tcTrendStates(barsFrom(Array.from({ length: 70 }, () => 50)), 'V')[69], 'Y');
+    // fixed pseudo-random walk; expected colours come from the reference module the rule was scored with
+    let seed = 12345; const rnd = () => (seed = (seed * 1103515245 + 12345) % 2147483648) / 2147483648;
+    const cl = []; let p = 100;
+    for (let i = 0; i < 260; i++) { p = Math.round(p * (1 + (rnd() - 0.5) * 0.06 + 0.012 * Math.sin(i / 17)) * 100) / 100; cl.push(p); }
+    const st = T.tcTrendStates(barsFrom(cl), 'V');
+    assert.equal(J(st).map(x => x || '-').join(''), '-'.repeat(19) + 'G'.repeat(40) + 'YY' + 'B'.repeat(56) + 'G'.repeat(46) + 'BYY' + 'B'.repeat(56) + 'Y' + 'G'.repeat(37));
+    // causal: cutting the series never changes earlier colours
+    assert.deepEqual(J(T.tcTrendStates(barsFrom(cl.slice(0, 180)), 'V')), J(st.slice(0, 180)));
+    // a tcSummary / tcSignals caller can use the rule name directly
+    assert.equal(T.tcTrendStates([], 'V').length, 0);
+});
+
 test('tcLastChange', () => {
     const times = ['t0', 't1', 't2', 't3', 't4'];
     assert.deepEqual(J(T.tcLastChange([], [])), { insufficient: true });
