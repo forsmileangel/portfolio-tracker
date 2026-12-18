@@ -610,3 +610,17 @@ test('tcIndexSheetUrl', () => {
         assert.equal(T.tcIndexSheetUrl(pubCsv, g), '', String(g));
     }
 });
+
+test('tcYahooLastDate: date of the last timestamp even when that bar is empty (v15.999)', () => {
+    // 1737059400 = 2025-01-16 15:30 New York; 1737145800 = 2025-01-17 15:30 New York
+    const json = { chart: { result: [{ meta: { symbol: 'SNDK', exchangeTimezoneName: 'America/New_York' }, timestamp: [1737059400, 1737145800],
+        indicators: { quote: [{ open: [1, null], high: [2, null], low: [1, null], close: [1.5, null] }] } }] } };
+    assert.equal(T.tcYahooLastDate(json, 'SNDK'), '2025-01-17');
+    const bars = T.tcParseYahooChart(json, 'SNDK').bars;
+    assert.equal(bars[bars.length - 1].time, '2025-01-16');   // the empty bar is dropped, so the last date is later than the last bar
+    // exchange-local date: 2025-01-16 16:30 UTC is already 2025-01-17 in Taipei
+    assert.equal(T.tcYahooLastDate({ chart: { result: [{ meta: { exchangeTimezoneName: 'Asia/Taipei' }, timestamp: [1737045000] }] } }, 'X'), '2025-01-17');
+    assert.equal(T.tcYahooLastDate({ chart: { result: [{ meta: {}, timestamp: [] }] } }, 'X'), null);
+    assert.equal(T.tcYahooLastDate(null, 'X'), null);
+    assert.equal(T.tcYahooLastDate({ chart: { result: null } }, 'X'), null);
+});
