@@ -1,5 +1,6 @@
 <!--
   Portfolio Tracker v15
+  v15.997 - 2026-12-18 趨勢圖變色規則改為規則 R，更接近雷公原版：(1) 資料：這次不解截圖，直接從 TradingView 圖表讀顏色（每根 K 線約 10–12 像素寬、顏色是精確值，相鄰兩次讀取重疊的 900 多根完全一致）。新增 8 檔從沒用過的標的（AMD、TSLA、MU、AVGO、TQQQ、PLTR、COIN、SOXL）。(2) 盲測：規則 V 在 6 檔新標的 2,386 根（日線＋週線）沒做任何調整就對 98.45%，和舊資料相同，確認 V 沒有過度擬合；剩下約 1.5% 是規則本身的缺口（之前已在 TradingView 逐根確認標註都正確）。(3) 規則 R（tcTrendStatesR，GPT-6.3-Astra 第五輪提出）：短線四票、趨勢票、60 期扣抵票和 V 相同，改兩處。一是記住最近一次「短線四票全部同向」的方向：之後短線平手、收盤仍在 20 期雙線的趨勢那一側時沿用趨勢色（V 會畫灰）。二是把 V 的「急轉」條件換成「新趨勢保護期」：EMA12 對 EMA26 的方向成立不超過 15 根、均線順向排列時，給既有趨勢加票（依 20／60 排列有幾組順向分強弱）；超過 15 根就不保護，短線四票全部反向時直接轉色（V 會擋住）。(4) 成績：全部 5,122 根標註 V 98.48% → R 99.10%（錯 78 根 → 46 根）；Astra 完全看不到的五檔（NVDA、SMH、SNDK、AVGO、PLTR）1,279 根 98.67% → 98.91%；灰色 K 線抓到 297／316、畫灰的 315 根裡 297 根是對的（V 是 291／316、291／324）。(5) 直接對決：兩個規則在 AVGO、PLTR、COIN、SOXL 過去十年、Astra 沒看過的資料裡有 29 根判斷不同，回 TradingView 讀原版顏色，R 對 25 根、V 對 4 根。(6) 還不確定：15 根這個門檻用 10–20 結果相近；轉折密集的區段 R 仍約有 3% 不符（上述對決取樣的 1,165 根：V 95.1%、R 96.9%）。規則 V、H 保留，TREND_RULE 改回 'V' 可切回。(7) 不動同步：規則是程式常數，狀態快取已綁規則代號，換規則後自動重算，沒有新增 localStorage key 或 Gist 欄位。(8) 測試：tests/trend-core.test.cjs 新增規則 R 的案例（含三段 R 與 V 判斷不同的實際價格）。
   v15.996 - 2026-12-18 趨勢圖改用除息調整後的價格計算，和雷公原版一致：(1) 原因：比對使用者的 TradingView 截圖發現原版圖是除息調整後的價格（TSLL 2023 年 12 月配息前後，K 線位置用未調整價只有 64% 對得上、用調整價 95%），而趨勢頁原本用 Yahoo 的未調整價。有配息的標的（槓桿 ETF、高股息股、台股）在除息日前後，均線與扣抵價會和原版差一點，少數 K 線顏色因此不同。(2) 做法：tcParseYahooChart 把每根日線的開高低收都乘上 adjclose／close；沒有 adjclose 的來源（指數、加密）比例是 1，等於不變；某一根缺比例時沿用之後最近一根的比例，不混用兩種價格；週線照舊由調整後的日線合成。(3) 影響：趨勢頁的 K 線、六條均線、扣抵黃點、ATRX、Price deduction、清單上的顏色與持續根數、轉色訊號都改用調整價；圖上較早日期的價格會比實際成交價低一點（和 TradingView 開啟 ADJ 時相同），最新一根不受影響。持倉、損益、觀察清單、報價都不受影響（只有趨勢頁用這個解析函式）。狀態快取 pt_trend_status_v1 內部版本 2→3，開啟趨勢頁時自動重算。(4) 驗證：全部 2,736 根有標註的 K 線，規則 V 吻合率由 98.4% 變 98.5%（多對 5 根、少對 2 根）。另外直接在使用者的 TradingView 版面逐根放大確認：規則 V 判錯的 44 根標註全部正確（是規則本身的缺口），先前懷疑是截圖太密讀錯的只有 3 根 QLD。不動同步（trend_list、hash、Gist 都沒變）。tests/trend-core.test.cjs 的 tcParseYahooChart 加除息調整檢查。
   v15.995 - 2026-12-18 趨勢圖 K 線變色規則改為投票制（規則 V），更接近雷公原版，特別是灰色 K 線：原本的規則 H（20 期雙線同向定色、不同向看 60 期）對照原版截圖吻合 92.1%，原版畫灰色的 K 線只抓到一半。新規則每根 K 線投六票（+1／−1），加總為正是綠、為負是黑、平手是灰：(1) 短線四票：收盤對 EMA20、收盤對 MA20、收盤對 20 根前的收盤（今天的扣抵價）、收盤對「接下來五根扣抵價的平均」（股價停在這裡，MA20 未來五根會往上還是往下）；(2) 中期兩票：收盤對 60 期「接下來五根扣抵價的平均」、趨勢票（EMA5 對 EMA20、MA20 對 MA60、EMA12 對 EMA26 三者取多數）；(3) 沿用：短線四票平手、而前一根 EMA20 與 MA20 都往趨勢方向轉時沿用趨勢色；(4) 急轉：均線完整排列時短線四票突然全部反向，只看中期兩票。未滿 20 根顯示資料不足，20–60 根只用短線四票。比對資料：使用者提供的 11 檔原版截圖（SOX／SPCX／USD／QLD／NVDL／AMDL／TSLL／MSTR／NVDA／SMH／SNDK，日線＋週線）共 2,114 根清楚的 K 線，吻合 98.9%；其中 NVDA／SMH／SNDK 三檔 479 根在找規則時完全沒用到，吻合 98.3%（規則 H 為 93.3%），灰色 K 線抓到 89%（規則 H 為 53%），21 根盤中未收盤的 K 線全部吻合。規則由 GPT-6.3-Astra 提出、Gemini 4 Neon 協助分析錯誤、本機評分把關。還不確定的地方：趨勢票的 EMA12／26 換成 10／30 結果相同、「急轉」條件依據最少；原始碼不公開，仍是重建。轉色訊號、清單上的顏色與持續根數都改用新規則（狀態快取綁規則代號，會自動重算）；規則 H 保留，TREND_RULE 改回 'H' 即可切回。不動同步（trend_list、hash、Gist 都沒變）。tests/trend-core.test.cjs 加 1 項。
   v15.994 - 2026-12-18 趨勢頁支援指數代號：新增指數時不用自己加 ^。輸入 SPX、NDX、DJI、SOX、VIX、RUT、TWII、HSI、N225 等常見指數代號（市場為美股或自動）會自動換成 Yahoo 的格式抓 K 線（SPX → ^GSPC、SOX → ^SOX）；不在對照表的代號先照原樣抓，抓不到再試加 ^ 的版本。清單裡已經存的 SPX 等項目不用刪掉重加，也不改存檔內容（trend_list 與 userDataHash 不變），只是抓資料時換代號。Yahoo 只給最近幾天、沒有歷史的指數（例如道瓊美國產業指數 DJUSSC，只回 1 根日線）仍然畫不出來，改為明確顯示「Yahoo 只提供最近 N 根日線」。純函式 tcFetchSymbols（Trend Core），tests/trend-core.test.cjs 加 1 項。
@@ -136,6 +137,7 @@
   v15.063 - 資料新鮮度 UX + Chart.js SRI + STORAGE_KEYS 集中 + Claude rules：(1) 新增 _freshnessColor() helper；_updateSourceTimes() 與兩處匯率顯示函式依資料年齡套色（基本面 TTL 8hr <6hr 灰藍、6-12hr 橘、>12hr 紅；技術面與匯率 TTL 1hr 同邏輯），看一眼知道資料是否新鮮；(2) Chart.js CDN script tag 加 integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" + crossorigin="anonymous"，CDN 被入侵時瀏覽器拒絕執行；(3) 新增 STORAGE_KEYS 集中物件登記全部 ~30 個 localStorage key，採保守路線：純新增不動既有 PT_*_KEY 常數，避免破壞既有資料；(4) 新增 .claude/rules/storage-keys.md 與 .claude/rules/cache-strategy.md；更新 .claude/rules/gist-sync.md 補 v15.061/062 auth status 規則。Notion 同步本批不做，等 Codex review 後再補
   v15.064 - 錯誤可觀測性 UI + Region 標記 + Render Health Check：(1) 新增 _recordAppError(source, err, meta) helper；STORAGE_KEYS 加 errorLog ('pt_error_log_v1')，最多 50 筆滾動式錯誤日誌；_recordPushError 連動寫入；(2) 設定 Tab 加錯誤日誌 glass-card：「查看（N 筆）」+「清除」兩按鈕、pre 區塊用 textContent 倒序顯示（避免 innerHTML 注入）；(3) 三類 catch 點埋設：gist_push / gist_pull / csv_proxy_all_fail / fundamentals_json_load / render_health；(4) server.py 新增 GET /health 端點回 JSON {ok:true, service:'portfolio-tracker-backend'}；前端啟動 IIFE 內加 Render warm-up（背景 fetch /health，60s timeout，失敗只寫 log 不彈 toast）；(5) HTML 加 // #region / // #endregion 標記三個關鍵區段（Storage Keys & Freshness Helper / Gist Sync / Analysis Data）方便 VS Code 折疊；(6) Notion 同步本批不做，等 Codex review 後補
   v15.065 - 修補 v15.064 的 P2/P3（Codex review）：(1) P2 startup 相容性：Render warm-up 改用 try/catch + AbortController + setTimeout，避免 iOS Safari < 17.4 / 舊 Chrome 缺 AbortSignal.timeout 時 sync throw 中斷 startAutoRefresh / startAutoAnalysis 等啟動序列；(2) P3 錯誤日誌洗版：_recordAppError 加 60s 內同 source+message 去重，僅更新最後一筆的 ts 與 count，避免 fetchSymbolDataFromYahoo 31 個 symbol 同輪刷新時 fundamentals_json_load 寫 31 筆把 50 筆上限填滿；toggleErrorLog UI 顯示「× N」標示重複次數；(3) 順手把 scripts/pull_log.txt 加進 .gitignore 並 git rm --cached，避免每日排程 log 混進功能批次 commit history
+        v15.997 - 2026-12-18 趨勢圖變色規則改為規則 R，更接近雷公原版：直接從 TradingView 圖表讀回 8 檔新標的的顏色來驗證。舊規則 V 在全新標的上一樣對 98.4%，剩下的差異有兩種：短線訊號平手時原版會沿用趨勢色（V 畫灰）；新趨勢剛成立時原版比較不容易被單日大漲大跌翻色，趨勢成立一段時間後則會直接翻色。規則 R 補上這兩點：全部 5,122 根標註 98.48% → 99.10%；兩個規則判斷不同的 29 根（沒參與找規則的標的），R 對 25 根、V 對 4 根。清單顏色與轉色訊號會跟著用新規則重算。持倉、損益、同步不受影響。
         v15.996 - 2026-12-18 趨勢圖改用除息調整後的價格計算，和雷公原版一致：原版圖是除息調整價，趨勢頁原本用未調整價，有配息的標的在除息日前後均線與扣抵價會差一點。現在 K 線、均線、扣抵黃點、ATRX、Price deduction、清單顏色與轉色訊號都用調整價（較早日期的價格會比實際成交價低一點，和 TradingView 開 ADJ 相同；最新一根不變）。持倉、損益、報價不受影響。吻合率 98.4% → 98.5%；另外直接在 TradingView 逐根確認過，規則判錯的 44 根都是規則的缺口，不是截圖讀錯。
         v15.995 - 2026-12-18 趨勢圖 K 線變色規則改為投票制，更接近雷公原版（特別是灰色）：短線四票（收盤對 EMA20、MA20、今天的扣抵價、接下來五根扣抵價的平均）加中期兩票，加總為正是綠、為負是黑、平手是灰。對照 11 檔原版截圖 2,114 根 K 線吻合 98.9%（舊規則 92.1%）；沒參與找規則的三檔吻合 98.3%（舊規則 93.3%），灰色抓到 89%（舊規則 53%）。轉色訊號與清單顏色會自動重算。
         v15.994 - 2026-12-18 趨勢頁支援指數代號：新增指數時不用自己加 ^。輸入 SPX、NDX、DJI、SOX、VIX、RUT、TWII、HSI、N225 等常見指數代號（市場為美股或自動）會自動換成 Yahoo 的格式抓 K 線（SPX → ^GSPC、SOX → ^SOX）；不在對照表的代號先照原樣抓，抓不到再試加 ^ 的版本。清單裡已經存的 SPX 等項目不用刪掉重加，也不改存檔內容（trend_list 與 userDataHash 不變），只是抓資料時換代號。Yahoo 只給最近幾天、沒有歷史的指數（例如道瓊美國產業指數 DJUSSC，只回 1 根日線）仍然畫不出來，改為明確顯示「Yahoo 只提供最近 N 根日線」。純函式 tcFetchSymbols（Trend Core），tests/trend-core.test.cjs 加 1 項。
@@ -1083,7 +1085,7 @@
     <div style="max-width:1200px; margin:0 auto; position:relative; z-index:1;">
         
         <!-- Header -->
-        <div style="position:fixed; top:0.5rem; left:0.5rem; z-index:9999; font-size:0.7rem; color:rgba(230,235,231,0.45); font-family:monospace; pointer-events:none;">v15.996</div>
+        <div style="position:fixed; top:0.5rem; left:0.5rem; z-index:9999; font-size:0.7rem; color:rgba(230,235,231,0.45); font-family:monospace; pointer-events:none;">v15.997</div>
         <div id="pending-push-indicator" style="position:fixed; top:1.8rem; left:0.5rem; z-index:9999; font-size:0.72rem; color:#fbbf24; font-family:monospace; display:none; background:rgba(251,191,36,0.15); padding:2px 8px; border-radius:4px; border:1px solid rgba(251,191,36,0.3); cursor:pointer;" title="點此立即重試推送" onclick="_retryPushNow()">⚠ <span id="pending-push-count">0</span> 筆改動尚未同步</div>
         <div id="main-header" style="margin-bottom:1.25rem; text-align:center; padding-top:2.5rem;">
             <div id="main-header-wrap" style="display:inline-block; position:relative; padding:0.75rem 1rem; margin-bottom:0.5rem;">
@@ -2032,7 +2034,7 @@
         // v15.066：PWA 版本基準（每次 bump 版本要同步更新此常數）
         // 用於與網路上抓回的 HTML 版本字串比對；不同 → 提示重載
         // ────────────────────────────────────────────────────────
-        const APP_VERSION = 'v15.996';
+        const APP_VERSION = 'v15.997';
 
         // ────────────────────────────────────────────────────────
         // STORAGE_KEYS — 集中登記所有 localStorage key（v15.063 起）
@@ -6469,10 +6471,14 @@
         //   _trendGetBars(sym,{force}) -> Promise<{bars,tz,fetchedAt,error}>（日線；週線用 tcBuildModel(bars,'W',TREND_RULE)）
         //   _renderTrendChart()     圖表區段實作；選取 / 週期變更 / 選取標的 bars 更新時被呼叫
         //   _disposeTrendCharts()   圖表區段實作；清空 / 重建圖表容器前、刪除選取標的時被呼叫
-        // 'V'（v15.995 起）：投票制，細節見 tcTrendStatesV。雷公原始碼不公開；V 是拿使用者 TradingView 截圖逐根比對後的重建：
+        // 'R'（v15.997 起）：規則 V 加上「記住最近一次短線四票全同向的方向」與「新趨勢保護期」，細節見 tcTrendStatesR。
+        // 2026-12-18 直接從 TradingView 圖表讀顏色取得 8 檔新標的的標註。全部 5,122 根：V 98.48%、R 99.10%；
+        // 提出規則的 AI 完全看不到的五檔 1,279 根：V 98.67%、R 98.91%；兩個規則判斷不同、事後才去讀原版的 29 根：R 對 25、V 對 4。
+        // 還不確定的部分：保護期 15 根（10–20 結果相近）；轉折密集的區段仍約 3% 不符。換回舊規則把 TREND_RULE 改成 'V' 或 'H'。
+        // 'V'（v15.995–v15.996）：投票制，細節見 tcTrendStatesV。雷公原始碼不公開；V 是拿使用者 TradingView 截圖逐根比對後的重建：
         // 11 檔（SOX／SPCX／USD／QLD／NVDL／AMDL／TSLL／MSTR／NVDA／SMH／SNDK）日線＋週線共 2,114 根清楚的 K 線，吻合 98.9%（H 為 92.1%）；
         // 其中 NVDA／SMH／SNDK 三檔 479 根在找規則時完全沒用到，吻合 98.3%（H 為 93.3%），灰色 K 線抓到 89%（H 為 53%）。
-        // 還不確定的部分：趨勢票裡的 EMA12／EMA26 換成 10／30 結果相同；「急轉」條件的依據最少。換回舊規則把 TREND_RULE 改成 'H'。
+        // 還不確定的部分：趨勢票裡的 EMA12／EMA26 換成 10／30 結果相同；「急轉」條件的依據最少（規則 R 已換掉它）。
         // v15.996：K 線改用除息調整後的價格（tcParseYahooChart），和原版圖一致。2026-12-18 直接在使用者的 TradingView 版面逐根確認：
         // V 判錯的 44 根標註都正確（是規則的缺口，不是截圖讀錯）。全部 2,736 根：未調整價 98.4%、調整價 98.5%。
         // 'H'（v15.984–v15.994）：20 期 EMA／MA 同向直接定色，不同向時看 60 期雙線，再不同向才是灰。
@@ -6480,7 +6486,7 @@
         // 日線＋週線共 748 根清楚的 K 線，吻合 91%。20 期雙線同向時（約 85% 的 K 線）吻合 97–100%；誤差集中在雙線不同向時，
         // 原版有時畫灰、有時維持趨勢色，試過上千種均線／扣抵／記憶前一根的組合都沒有比 H 高的（只看方向的規則上限約 92–93%）。
         // 備選 'A'（只看 20 期雙線）、'B'、'C'、'D' 仍保留在 tcTrendStates，方便日後對照調整。
-        const TREND_RULE = 'V';
+        const TREND_RULE = 'R';
         const TREND_BARS_TTL_MS = 10 * 60 * 1000;
         const TREND_MIN_BARS = 5;                 // v15.994：少於這個根數視為「來源沒有歷史資料」（例：^DJUSSC 只回 1 根）
         const _trendFetchSym = new Map();         // v15.994：yahooSymbol -> 實際抓得到 K 線的 Yahoo 代號（記憶體，不存檔）
@@ -9377,10 +9383,54 @@
                 return color(fast + slow);
             });
         }
+        // 規則 R（v15.997）：規則 V 的延伸。短線四票、趨勢票、60 期扣抵票和 V 相同，改了兩處：
+        //   記住方向：記下最近一次「短線四票全部同向」的方向。之後短線四票平手時，收盤仍在 EMA20 與 MA20 的趨勢那一側、
+        //            而且那個方向和趨勢相同 → 沿用趨勢色（V 會畫灰）。
+        //   新趨勢保護期：V 的「急轉」（均線完整排列時短線全部反向就只看中期兩票）改成有期限、分強弱。
+        //            條件：EMA5／EMA20／MA20 順著趨勢排列、EMA12 對 EMA26 同向且這個方向成立不超過 15 根、
+        //            而「接下來五根扣抵價的平均」已經反向。這時給趨勢加票：MA20 對 MA60、EMA20 對 EMA60 兩組裡
+        //            有 n 組也順著趨勢，短線還沒全部反向加 min(2, 1+n) 票、已全部反向加 n 票（每票算 2 分）。
+        //            超過 15 根就不保護：短線四票全部反向時直接轉色（V 會擋住）。
+        //   未滿 20 根為 null；20–60 根只有短線四票。
+        function tcTrendStatesR(c) {
+            const sg = Math.sign;
+            const e5 = tcEMA(c, 5), e12 = tcEMA(c, 12), e20 = tcEMA(c, 20), e26 = tcEMA(c, 26), e60 = tcEMA(c, 60), s20 = tcSMA(c, 20), s60 = tcSMA(c, 60);
+            const color = v => v > 1 ? 'G' : v < -1 ? 'B' : 'Y';
+            let prevTurn = 0, lastFull = 0, prevMac = 0, age = 0;
+            return c.map((x, i) => {
+                const mac = i < 25 ? 0 : sg(e12[i] - e26[i]);
+                age = mac === prevMac ? age + 1 : 1;   // EMA12 對 EMA26 這個方向連續幾根（含這一根）
+                prevMac = mac;
+                if (i < 19) return null;
+                const eSide = sg(x - e20[i]);
+                const position = eSide + sg(x - s20[i]);
+                if (i === 19) return color(position);
+                const project = n => { let sum = 0; for (let k = i - n; k <= i - n + 4; k++) sum += c[k]; return sg(x - sum / 5); };
+                const ahead = project(20), slope = sg(x - c[i - 20]);
+                const fast = position + slope + ahead;
+                const prior = prevTurn;
+                prevTurn = eSide + slope;
+                if (Math.abs(fast) === 4) lastFull = sg(fast);
+                if (i < 60) return color(fast);
+                const a = sg(e5[i] - e20[i]), b = sg(s20[i] - s60[i]), gap = sg(e20[i] - s20[i]);
+                const trend = sg(a + b + mac);
+                if (fast === 0 && trend) {
+                    if (position === 2 * trend && lastFull === trend) return color(2 * trend);
+                    if (prior === 2 * trend && (gap === trend || (i > 60 && sg(c[i - 1] - c[i - 61]) === trend))) return color(2 * trend);
+                }
+                let score = fast + trend + project(60);
+                if (trend && fast * trend <= 0 && ahead === -trend && a === trend && gap === trend && mac === trend && age <= 15) {
+                    const n = (b === trend ? 1 : 0) + (sg(e20[i] - e60[i]) === trend ? 1 : 0);
+                    score += 2 * trend * (fast === -4 * trend ? n : Math.min(2, 1 + n));
+                }
+                return color(score);
+            });
+        }
         function tcTrendStates(bars, rule) {
             const r = rule || 'A';
             const c = bars.map(b => b.close);
             if (r === 'V') return tcTrendStatesV(c);
+            if (r === 'R') return tcTrendStatesR(c);
             const e = tcEMA(c, 20), s = tcSMA(c, 20);
             const use60 = r === 'B' || r === 'H';
             const e6 = use60 ? tcEMA(c, 60) : null, s6 = use60 ? tcSMA(c, 60) : null;
