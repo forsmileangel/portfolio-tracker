@@ -11,6 +11,7 @@ import urllib.request
 import urllib.parse
 import json
 import os
+import ssl
 import threading
 
 GITHUB_TOKEN = os.environ.get('GITHUB_TOKEN', '')
@@ -27,6 +28,17 @@ YAHOO_PROXY_HOSTS = {
     'finance.yahoo.com',
 }
 SHEET_HOSTS = {'docs.google.com'}
+
+# 所有對外 HTTPS 連線共用同一個 SSL context。
+# 不共用時 Python 每次連線都重新載入整份 CA 憑證（實測每個請求約 34 ms CPU，共用後約 4 ms）。
+# Render 免費方案只有 0.1 顆 CPU，等於每個請求要排 0.3 秒以上：同時十幾個請求就會超過前端的 5 秒逾時。
+_SSL_CTX = ssl.create_default_context()
+BUILD = 'shared-ssl-ctx'   # /health 會回報，用來確認 Render 已經部署到這一版
+
+
+def _open_upstream(req, redirect_handler, timeout=15):
+    opener = urllib.request.build_opener(urllib.request.HTTPSHandler(context=_SSL_CTX), redirect_handler)
+    return opener.open(req, timeout=timeout)
 
 _yf_cache = {}
 _yf_lock  = threading.Lock()
@@ -120,7 +132,7 @@ def _github_put(path, data, message):
     sha = None
     try:
         req = urllib.request.Request(api_url, headers=headers)
-        with urllib.request.urlopen(req, timeout=15) as r:
+        with urllib.request.urlopen(req, timeout=15, context=_SSL_CTX) as r:
             sha = json.loads(r.read()).get('sha')
     except Exception:
         pass
@@ -129,7 +141,7 @@ def _github_put(path, data, message):
     if sha:
         body_obj['sha'] = sha
     req = urllib.request.Request(api_url, data=json.dumps(body_obj).encode(), headers=headers, method='PUT')
-    with urllib.request.urlopen(req, timeout=15) as r:
+    with urllib.request.urlopen(req, timeout=15, context=_SSL_CTX) as r:
         r.read()
 
 def github_update_symbols(symbols):
@@ -180,7 +192,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         parsed = urllib.parse.urlparse(self.path)
         # v15.064：健康檢查端點，前端啟動後背景呼叫以 warm up Render（冷啟動 30-60s）
         if parsed.path == '/health':
-            self._send_json({'ok': True, 'service': 'portfolio-tracker-backend'})
+            self._send_json({'ok': True, 'service': 'portfolio-tracker-backend', 'build': BUILD})
         elif parsed.path == '/proxy':
             self._proxy(parsed)
         elif parsed.path == '/fetch-sheet':
@@ -239,7 +251,6 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_error(400, 'Missing url parameter'); return
         try:
             safe_target = _validate_upstream_url(target, YAHOO_PROXY_HOSTS)
-            opener = urllib.request.build_opener(_AllowlistedRedirectHandler(YAHOO_PROXY_HOSTS))
             req = urllib.request.Request(safe_target, headers={
                 'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64)'
                               ' AppleWebKit/537.36 (KHTML, like Gecko)'
@@ -247,7 +258,7 @@ class Handler(http.server.SimpleHTTPRequestHandler):
                 'Accept': 'application/json, */*',
                 'Accept-Language': 'en-US,en;q=0.9',
             })
-            with opener.open(req, timeout=15) as resp:
+            with _open_upstream(req, _AllowlistedRedirectHandler(YAHOO_PROXY_HOSTS)) as resp:
                 body = resp.read(MAX_UPSTREAM_BYTES + 1)
             if len(body) > MAX_UPSTREAM_BYTES:
                 raise ValueError('upstream response is too large')
@@ -269,12 +280,11 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             self.send_error(400, 'Missing url parameter'); return
         try:
             safe_target = _validate_upstream_url(target, SHEET_HOSTS, '/spreadsheets/')
-            opener = urllib.request.build_opener(_AllowlistedRedirectHandler(SHEET_HOSTS, '/spreadsheets/'))
             req = urllib.request.Request(safe_target, headers={
                 'User-Agent': 'portfolio-tracker-backend',
                 'Accept': 'text/csv,text/plain;q=0.9,*/*;q=0.1',
             })
-            with opener.open(req, timeout=15) as resp:
+            with _open_upstream(req, _AllowlistedRedirectHandler(SHEET_HOSTS, '/spreadsheets/')) as resp:
                 body = resp.read(MAX_UPSTREAM_BYTES + 1)
             if len(body) > MAX_UPSTREAM_BYTES:
                 raise ValueError('sheet response is too large')
