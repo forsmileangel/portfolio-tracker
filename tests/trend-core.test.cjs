@@ -80,6 +80,21 @@ test('tcParseYahooChart', () => {
     const dup = T.tcParseYahooChart(chart([t0, t0 + 3600],
         { open: [1, 5], high: [2, 6], low: [1, 4], close: [1, 5] }, { exchangeTimezoneName: 'UTC' }), 'X');
     assert.equal(dup.bars.length, 1); assert.equal(dup.bars[0].close, 5);
+    // v15.996 dividend adjustment: OHLC scaled by adjclose/close; missing ratio borrows the next later bar's; no adjclose -> unchanged
+    const adjChart = (ts, q, adj) => ({ chart: { result: [{ meta: { exchangeTimezoneName: 'UTC' }, timestamp: ts, indicators: { quote: [q], adjclose: [{ adjclose: adj }] } }] } });
+    const q4 = { open: [10, 10, 10, 10], high: [12, 12, 12, 12], low: [8, 8, 8, 8], close: [10, 10, 10, 10] };
+    const t4 = [t0, t0 + 86400, t0 + 2 * 86400, t0 + 3 * 86400];
+    const ad = T.tcParseYahooChart(adjChart(t4, q4, [8, null, 9, 10]), 'X').bars;
+    assert.deepEqual(J(ad.map(b => b.close)), [8, 9, 9, 10]);          // 2nd bar has no ratio -> uses the 3rd bar's 0.9
+    assert.deepEqual(J(ad.map(b => +b.high.toFixed(6))), [9.6, 10.8, 10.8, 12]);
+    assert.deepEqual(J(ad.map(b => +b.low.toFixed(6))), [6.4, 7.2, 7.2, 8]);
+    assert.deepEqual(J(ad.map(b => +b.open.toFixed(6))), [8, 9, 9, 10]);
+    const last = T.tcParseYahooChart(adjChart(t4, q4, [9, 9, 10, null]), 'X').bars;                  // newest bar without adjclose stays as is
+    assert.deepEqual(J(last.map(b => b.close)), [9, 9, 10, 10]);
+    const odd = T.tcParseYahooChart(adjChart(t4, q4, [0, -5, 20, 10]), 'X').bars;                    // nonsense ratios (<= 0 or > 1) are ignored
+    assert.deepEqual(J(odd.map(b => b.close)), [10, 10, 10, 10]);
+    const noAdj = T.tcParseYahooChart(chart(t4, q4, { exchangeTimezoneName: 'UTC' }), 'X').bars;
+    assert.deepEqual(J(noAdj.map(b => [b.open, b.high, b.low, b.close])), [[10, 12, 8, 10], [10, 12, 8, 10], [10, 12, 8, 10], [10, 12, 8, 10]]);
     // tz fallback
     const fb = (sym, hint) => T.tcParseYahooChart(chart([t0], { open: [1], high: [1], low: [1], close: [1] }, sym ? { symbol: sym } : {}), hint).tz;
     assert.equal(fb('2330.TW'), 'Asia/Taipei');

@@ -1,5 +1,6 @@
 <!--
   Portfolio Tracker v15
+  v15.996 - 2026-12-18 趨勢圖改用除息調整後的價格計算，和雷公原版一致：(1) 原因：比對使用者的 TradingView 截圖發現原版圖是除息調整後的價格（TSLL 2023 年 12 月配息前後，K 線位置用未調整價只有 64% 對得上、用調整價 95%），而趨勢頁原本用 Yahoo 的未調整價。有配息的標的（槓桿 ETF、高股息股、台股）在除息日前後，均線與扣抵價會和原版差一點，少數 K 線顏色因此不同。(2) 做法：tcParseYahooChart 把每根日線的開高低收都乘上 adjclose／close；沒有 adjclose 的來源（指數、加密）比例是 1，等於不變；某一根缺比例時沿用之後最近一根的比例，不混用兩種價格；週線照舊由調整後的日線合成。(3) 影響：趨勢頁的 K 線、六條均線、扣抵黃點、ATRX、Price deduction、清單上的顏色與持續根數、轉色訊號都改用調整價；圖上較早日期的價格會比實際成交價低一點（和 TradingView 開啟 ADJ 時相同），最新一根不受影響。持倉、損益、觀察清單、報價都不受影響（只有趨勢頁用這個解析函式）。狀態快取 pt_trend_status_v1 內部版本 2→3，開啟趨勢頁時自動重算。(4) 驗證：全部 2,736 根有標註的 K 線，規則 V 吻合率由 98.4% 變 98.5%（多對 5 根、少對 2 根）。另外直接在使用者的 TradingView 版面逐根放大確認：規則 V 判錯的 44 根標註全部正確（是規則本身的缺口），先前懷疑是截圖太密讀錯的只有 3 根 QLD。不動同步（trend_list、hash、Gist 都沒變）。tests/trend-core.test.cjs 的 tcParseYahooChart 加除息調整檢查。
   v15.995 - 2026-12-18 趨勢圖 K 線變色規則改為投票制（規則 V），更接近雷公原版，特別是灰色 K 線：原本的規則 H（20 期雙線同向定色、不同向看 60 期）對照原版截圖吻合 92.1%，原版畫灰色的 K 線只抓到一半。新規則每根 K 線投六票（+1／−1），加總為正是綠、為負是黑、平手是灰：(1) 短線四票：收盤對 EMA20、收盤對 MA20、收盤對 20 根前的收盤（今天的扣抵價）、收盤對「接下來五根扣抵價的平均」（股價停在這裡，MA20 未來五根會往上還是往下）；(2) 中期兩票：收盤對 60 期「接下來五根扣抵價的平均」、趨勢票（EMA5 對 EMA20、MA20 對 MA60、EMA12 對 EMA26 三者取多數）；(3) 沿用：短線四票平手、而前一根 EMA20 與 MA20 都往趨勢方向轉時沿用趨勢色；(4) 急轉：均線完整排列時短線四票突然全部反向，只看中期兩票。未滿 20 根顯示資料不足，20–60 根只用短線四票。比對資料：使用者提供的 11 檔原版截圖（SOX／SPCX／USD／QLD／NVDL／AMDL／TSLL／MSTR／NVDA／SMH／SNDK，日線＋週線）共 2,114 根清楚的 K 線，吻合 98.9%；其中 NVDA／SMH／SNDK 三檔 479 根在找規則時完全沒用到，吻合 98.3%（規則 H 為 93.3%），灰色 K 線抓到 89%（規則 H 為 53%），21 根盤中未收盤的 K 線全部吻合。規則由 GPT-6.3-Astra 提出、Gemini 4 Neon 協助分析錯誤、本機評分把關。還不確定的地方：趨勢票的 EMA12／26 換成 10／30 結果相同、「急轉」條件依據最少；原始碼不公開，仍是重建。轉色訊號、清單上的顏色與持續根數都改用新規則（狀態快取綁規則代號，會自動重算）；規則 H 保留，TREND_RULE 改回 'H' 即可切回。不動同步（trend_list、hash、Gist 都沒變）。tests/trend-core.test.cjs 加 1 項。
   v15.994 - 2026-12-18 趨勢頁支援指數代號：新增指數時不用自己加 ^。輸入 SPX、NDX、DJI、SOX、VIX、RUT、TWII、HSI、N225 等常見指數代號（市場為美股或自動）會自動換成 Yahoo 的格式抓 K 線（SPX → ^GSPC、SOX → ^SOX）；不在對照表的代號先照原樣抓，抓不到再試加 ^ 的版本。清單裡已經存的 SPX 等項目不用刪掉重加，也不改存檔內容（trend_list 與 userDataHash 不變），只是抓資料時換代號。Yahoo 只給最近幾天、沒有歷史的指數（例如道瓊美國產業指數 DJUSSC，只回 1 根日線）仍然畫不出來，改為明確顯示「Yahoo 只提供最近 N 根日線」。純函式 tcFetchSymbols（Trend Core），tests/trend-core.test.cjs 加 1 項。
   v15.993 - 2026-12-16 美股延長時段報價：美股自 2026-12-06 起每天交易 23 小時（夜盤→盤前→正規盤→盤後）。富途橋接程式多送夜盤／盤前／盤後價格，PT 在這些時段把美股現價換成延長時段價，今日損益以前一交易日官方收盤價為基準跟著浮動，並在今日損益卡與富途狀態列標示時段與報價時間。延遲的試算表報價不會把延長時段價蓋回收盤價；下一次正規盤開盤後自動交回。沒有延長時段報價時行為與之前相同。前次收盤損益、收盤資料、K 線不變；台股、港股不變。新增本機快取 pt_us_ext_quotes_v1（不同步、不入資料指紋）。
@@ -135,6 +136,7 @@
   v15.063 - 資料新鮮度 UX + Chart.js SRI + STORAGE_KEYS 集中 + Claude rules：(1) 新增 _freshnessColor() helper；_updateSourceTimes() 與兩處匯率顯示函式依資料年齡套色（基本面 TTL 8hr <6hr 灰藍、6-12hr 橘、>12hr 紅；技術面與匯率 TTL 1hr 同邏輯），看一眼知道資料是否新鮮；(2) Chart.js CDN script tag 加 integrity="sha384-9nhczxUqK87bcKHh20fSQcTGD4qq5GhayNYSYWqwBkINBhOfQLg/P5HG5lF1urn4" + crossorigin="anonymous"，CDN 被入侵時瀏覽器拒絕執行；(3) 新增 STORAGE_KEYS 集中物件登記全部 ~30 個 localStorage key，採保守路線：純新增不動既有 PT_*_KEY 常數，避免破壞既有資料；(4) 新增 .claude/rules/storage-keys.md 與 .claude/rules/cache-strategy.md；更新 .claude/rules/gist-sync.md 補 v15.061/062 auth status 規則。Notion 同步本批不做，等 Codex review 後再補
   v15.064 - 錯誤可觀測性 UI + Region 標記 + Render Health Check：(1) 新增 _recordAppError(source, err, meta) helper；STORAGE_KEYS 加 errorLog ('pt_error_log_v1')，最多 50 筆滾動式錯誤日誌；_recordPushError 連動寫入；(2) 設定 Tab 加錯誤日誌 glass-card：「查看（N 筆）」+「清除」兩按鈕、pre 區塊用 textContent 倒序顯示（避免 innerHTML 注入）；(3) 三類 catch 點埋設：gist_push / gist_pull / csv_proxy_all_fail / fundamentals_json_load / render_health；(4) server.py 新增 GET /health 端點回 JSON {ok:true, service:'portfolio-tracker-backend'}；前端啟動 IIFE 內加 Render warm-up（背景 fetch /health，60s timeout，失敗只寫 log 不彈 toast）；(5) HTML 加 // #region / // #endregion 標記三個關鍵區段（Storage Keys & Freshness Helper / Gist Sync / Analysis Data）方便 VS Code 折疊；(6) Notion 同步本批不做，等 Codex review 後補
   v15.065 - 修補 v15.064 的 P2/P3（Codex review）：(1) P2 startup 相容性：Render warm-up 改用 try/catch + AbortController + setTimeout，避免 iOS Safari < 17.4 / 舊 Chrome 缺 AbortSignal.timeout 時 sync throw 中斷 startAutoRefresh / startAutoAnalysis 等啟動序列；(2) P3 錯誤日誌洗版：_recordAppError 加 60s 內同 source+message 去重，僅更新最後一筆的 ts 與 count，避免 fetchSymbolDataFromYahoo 31 個 symbol 同輪刷新時 fundamentals_json_load 寫 31 筆把 50 筆上限填滿；toggleErrorLog UI 顯示「× N」標示重複次數；(3) 順手把 scripts/pull_log.txt 加進 .gitignore 並 git rm --cached，避免每日排程 log 混進功能批次 commit history
+        v15.996 - 2026-12-18 趨勢圖改用除息調整後的價格計算，和雷公原版一致：原版圖是除息調整價，趨勢頁原本用未調整價，有配息的標的在除息日前後均線與扣抵價會差一點。現在 K 線、均線、扣抵黃點、ATRX、Price deduction、清單顏色與轉色訊號都用調整價（較早日期的價格會比實際成交價低一點，和 TradingView 開 ADJ 相同；最新一根不變）。持倉、損益、報價不受影響。吻合率 98.4% → 98.5%；另外直接在 TradingView 逐根確認過，規則判錯的 44 根都是規則的缺口，不是截圖讀錯。
         v15.995 - 2026-12-18 趨勢圖 K 線變色規則改為投票制，更接近雷公原版（特別是灰色）：短線四票（收盤對 EMA20、MA20、今天的扣抵價、接下來五根扣抵價的平均）加中期兩票，加總為正是綠、為負是黑、平手是灰。對照 11 檔原版截圖 2,114 根 K 線吻合 98.9%（舊規則 92.1%）；沒參與找規則的三檔吻合 98.3%（舊規則 93.3%），灰色抓到 89%（舊規則 53%）。轉色訊號與清單顏色會自動重算。
         v15.994 - 2026-12-18 趨勢頁支援指數代號：新增指數時不用自己加 ^。輸入 SPX、NDX、DJI、SOX、VIX、RUT、TWII、HSI、N225 等常見指數代號（市場為美股或自動）會自動換成 Yahoo 的格式抓 K 線（SPX → ^GSPC、SOX → ^SOX）；不在對照表的代號先照原樣抓，抓不到再試加 ^ 的版本。清單裡已經存的 SPX 等項目不用刪掉重加，也不改存檔內容（trend_list 與 userDataHash 不變），只是抓資料時換代號。Yahoo 只給最近幾天、沒有歷史的指數（例如道瓊美國產業指數 DJUSSC，只回 1 根日線）仍然畫不出來，改為明確顯示「Yahoo 只提供最近 N 根日線」。純函式 tcFetchSymbols（Trend Core），tests/trend-core.test.cjs 加 1 項。
         v15.993 - 2026-12-16 美股延長時段報價：美股自 2026-12-06 起每天交易 23 小時（夜盤→盤前→正規盤→盤後）。富途橋接程式多送夜盤／盤前／盤後價格，PT 在這些時段把美股現價換成延長時段價，今日損益以前一交易日官方收盤價為基準跟著浮動，並在今日損益卡與富途狀態列標示時段與報價時間。延遲的試算表報價不會把延長時段價蓋回收盤價；下一次正規盤開盤後自動交回。沒有延長時段報價時行為與之前相同。前次收盤損益、收盤資料、K 線不變；台股、港股不變。新增本機快取 pt_us_ext_quotes_v1（不同步、不入資料指紋）。
@@ -1081,7 +1083,7 @@
     <div style="max-width:1200px; margin:0 auto; position:relative; z-index:1;">
         
         <!-- Header -->
-        <div style="position:fixed; top:0.5rem; left:0.5rem; z-index:9999; font-size:0.7rem; color:rgba(230,235,231,0.45); font-family:monospace; pointer-events:none;">v15.995</div>
+        <div style="position:fixed; top:0.5rem; left:0.5rem; z-index:9999; font-size:0.7rem; color:rgba(230,235,231,0.45); font-family:monospace; pointer-events:none;">v15.996</div>
         <div id="pending-push-indicator" style="position:fixed; top:1.8rem; left:0.5rem; z-index:9999; font-size:0.72rem; color:#fbbf24; font-family:monospace; display:none; background:rgba(251,191,36,0.15); padding:2px 8px; border-radius:4px; border:1px solid rgba(251,191,36,0.3); cursor:pointer;" title="點此立即重試推送" onclick="_retryPushNow()">⚠ <span id="pending-push-count">0</span> 筆改動尚未同步</div>
         <div id="main-header" style="margin-bottom:1.25rem; text-align:center; padding-top:2.5rem;">
             <div id="main-header-wrap" style="display:inline-block; position:relative; padding:0.75rem 1rem; margin-bottom:0.5rem;">
@@ -2030,7 +2032,7 @@
         // v15.066：PWA 版本基準（每次 bump 版本要同步更新此常數）
         // 用於與網路上抓回的 HTML 版本字串比對；不同 → 提示重載
         // ────────────────────────────────────────────────────────
-        const APP_VERSION = 'v15.995';
+        const APP_VERSION = 'v15.996';
 
         // ────────────────────────────────────────────────────────
         // STORAGE_KEYS — 集中登記所有 localStorage key（v15.063 起）
@@ -6471,6 +6473,8 @@
         // 11 檔（SOX／SPCX／USD／QLD／NVDL／AMDL／TSLL／MSTR／NVDA／SMH／SNDK）日線＋週線共 2,114 根清楚的 K 線，吻合 98.9%（H 為 92.1%）；
         // 其中 NVDA／SMH／SNDK 三檔 479 根在找規則時完全沒用到，吻合 98.3%（H 為 93.3%），灰色 K 線抓到 89%（H 為 53%）。
         // 還不確定的部分：趨勢票裡的 EMA12／EMA26 換成 10／30 結果相同；「急轉」條件的依據最少。換回舊規則把 TREND_RULE 改成 'H'。
+        // v15.996：K 線改用除息調整後的價格（tcParseYahooChart），和原版圖一致。2026-12-18 直接在使用者的 TradingView 版面逐根確認：
+        // V 判錯的 44 根標註都正確（是規則的缺口，不是截圖讀錯）。全部 2,736 根：未調整價 98.4%、調整價 98.5%。
         // 'H'（v15.984–v15.994）：20 期 EMA／MA 同向直接定色，不同向時看 60 期雙線，再不同向才是灰。
         // 雷公原始碼不公開；H 是拿使用者 TradingView 截圖逐根比對後最吻合的重建：6 檔（USD／NVDL／QLD／TSLL／MSTR／SPCX）
         // 日線＋週線共 748 根清楚的 K 線，吻合 91%。20 期雙線同向時（約 85% 的 K 線）吻合 97–100%；誤差集中在雙線不同向時，
@@ -6517,7 +6521,7 @@
             } catch (_) {}
             try {
                 const c = JSON.parse(localStorage.getItem(STORAGE_KEYS.trendStatusCache) || 'null');
-                if (c && c.v === 2 && c.rule === TREND_RULE && c.items && typeof c.items === 'object') {   // v2（v15.986）：每筆多了 sig，v1 舊快取直接略過重抓
+                if (c && c.v === 3 && c.rule === TREND_RULE && c.items && typeof c.items === 'object') {   // v3（v15.996）：改用除息調整價計算，顏色可能不同；v2（v15.986，多了 sig）以前的舊快取直接略過重抓
                     const keep = new Set(trendList.map(x => x.yahooSymbol));
                     Object.keys(c.items).forEach(k => { if (keep.has(k) && c.items[k] && c.items[k].D && c.items[k].W) _trendStatus[k] = c.items[k]; });
                 }
@@ -6531,7 +6535,7 @@
                 const keep = new Set(trendList.map(x => x.yahooSymbol));
                 const items = {};
                 Object.keys(_trendStatus).forEach(k => { if (keep.has(k)) items[k] = _trendStatus[k]; });
-                localStorage.setItem(STORAGE_KEYS.trendStatusCache, JSON.stringify({ v: 2, rule: TREND_RULE, items }));
+                localStorage.setItem(STORAGE_KEYS.trendStatusCache, JSON.stringify({ v: 3, rule: TREND_RULE, items }));
             } catch (_) {}
         }
         function _trendFixSelection() {
@@ -9253,6 +9257,10 @@
                 tz = (r.meta && r.meta.exchangeTimezoneName) || tcFallbackTz((r.meta && r.meta.symbol) || symbolHint);
                 const ts = r.timestamp, q = r.indicators.quote[0];
                 if (!Array.isArray(ts) || !q) return { bars: [], tz };
+                // v15.996：除息調整。原版（TradingView 的 Trend on candles）是算在除息調整後的價格上，
+                // 所以四個價都乘上 adjclose／close。沒有 adjclose（指數、加密、舊來源）時比例是 1，等於不調整。
+                const adj = r.indicators.adjclose && r.indicators.adjclose[0] && r.indicators.adjclose[0].adjclose;
+                const ratio = new Map();
                 const fmt = new Intl.DateTimeFormat('en-US', { timeZone: tz, year: 'numeric', month: '2-digit', day: '2-digit' });
                 const byTime = new Map();
                 for (let i = 0; i < ts.length; i++) {
@@ -9263,8 +9271,17 @@
                     fmt.formatToParts(new Date(ts[i] * 1000)).forEach(x => { p[x.type] = x.value; });
                     const time = p.year + '-' + p.month + '-' + p.day;
                     byTime.set(time, { time, open: o, high: h, low: l, close: c });
+                    const k = Array.isArray(adj) ? adj[i] / c : NaN;
+                    ratio.set(time, (k > 0 && k <= 1.0001) ? Math.min(k, 1) : null);   // 比例只會 ≤ 1；不合理的值當成缺資料
                 }
                 const bars = Array.from(byTime.values()).sort((a, b) => (a.time < b.time ? -1 : a.time > b.time ? 1 : 0));
+                // 某一根缺比例時沿用它之後最近一根的比例（最新一根通常還沒有 adjclose，比例 1）；整段不可混用兩種價格
+                let next = 1;
+                for (let i = bars.length - 1; i >= 0; i--) {
+                    const b = bars[i], k0 = ratio.get(b.time), k = k0 == null ? next : k0;
+                    next = k;
+                    if (k !== 1) { b.open *= k; b.high *= k; b.low *= k; b.close *= k; }
+                }
                 return { bars, tz };
             } catch (e) {
                 return { bars: [], tz };
