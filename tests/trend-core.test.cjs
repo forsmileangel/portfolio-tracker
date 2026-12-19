@@ -698,3 +698,24 @@ test('tcBuildModel hideFirst slices outputs but colours come from full data', ()
     const m3 = T.tcBuildModel(daily, 'D', 'M', { hideFirst: 301 });
     assert.equal(m3.hidden, 0); assert.equal(m3.bars.length, n);
 });
+
+test('tcPickZhName: Chinese name of the exact symbol only', () => {
+    const json = { quotes: [
+        { symbol: '2317.T', shortname: 'SYSTENA CORPORATION', longname: 'Systena Corporation' },
+        { symbol: '2317.TW', shortname: 'HON HAI PRECISION INDUSTRY', longname: '鴻海' },
+        { symbol: '2317.HK', shortname: "VEDAN INT'L", longname: '味丹國際' },
+    ] };
+    assert.equal(T.tcPickZhName(json, '2317.TW'), '鴻海');
+    assert.equal(T.tcPickZhName(json, '2317.tw'), '鴻海');            // case-insensitive
+    assert.equal(T.tcPickZhName(json, '2317.T'), '');                 // no Chinese name: do not fall back to English
+    assert.equal(T.tcPickZhName(json, '2330.TW'), '');                // symbol not in the response
+    // longname English, shortname Chinese -> shortname
+    assert.equal(T.tcPickZhName({ quotes: [{ symbol: '00878.TW', longname: 'Cathay ETF', shortname: '國泰永續高股息' }] }, '00878.TW'), '國泰永續高股息');
+    // trimmed and capped at 30 characters
+    assert.equal(T.tcPickZhName({ quotes: [{ symbol: '6488.TWO', longname: '  環球晶  ' }] }, '6488.TWO'), '環球晶');
+    assert.equal(T.tcPickZhName({ quotes: [{ symbol: 'X.TW', longname: '字'.repeat(50) }] }, 'X.TW').length, 30);
+    // malformed input never throws
+    for (const bad of [null, undefined, {}, { quotes: null }, { quotes: 'x' }, { quotes: [null, 1, { symbol: null }] }, []]) assert.equal(T.tcPickZhName(bad, '2330.TW'), '');
+    assert.equal(T.tcPickZhName(json, ''), '');
+    assert.equal(T.tcPickZhName(json, null), '');
+});
