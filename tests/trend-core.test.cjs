@@ -656,3 +656,68 @@ test('tcYahooLastDate: date of the last timestamp even when that bar is empty (v
     assert.equal(T.tcYahooLastDate(null, 'X'), null);
     assert.equal(T.tcYahooLastDate({ chart: { result: null } }, 'X'), null);
 });
+// ---- v15.998 同版修正：自算除息調整、firstTrade、hideFirst ----
+const dts = i => Math.floor(Date.UTC(2024, 0, 2 + i, 15) / 1000); // 15:00 UTC = 10:00 New York
+const yj = (closes, divs, extra) => ({ chart: { result: [Object.assign({
+    meta: Object.assign({ exchangeTimezoneName: 'America/New_York' }, extra && extra.meta),
+    timestamp: closes.map((_, i) => dts(i)),
+    events: divs ? { dividends: Object.fromEntries(divs.map((d, i) => ['k' + i, d])) } : undefined,
+    indicators: { quote: [{ open: closes, high: closes, low: closes, close: closes }], adjclose: [{ adjclose: closes.map(c => c * 0.5) }] }
+}, {})] } });
+
+test('tcParseYahooChart: self-computed dividend factors, adjclose ignored when dividends exist', () => {
+    const closes = [100, 100, 100, 100, 100, 100];
+    // ex-date at index 2 (amount 5 -> 0.95), ex-date at index 4 (amount 10 -> 0.9)
+    const r = T.tcParseYahooChart(yj(closes, [{ date: dts(4), amount: 10 }, { date: dts(2), amount: 5 }]), 'X');
+    const c = r.bars.map(b => b.close);
+    near(c[0], 100 * 0.95 * 0.9); near(c[1], 100 * 0.95 * 0.9);
+    near(c[2], 100 * 0.9); near(c[3], 100 * 0.9);
+    near(c[4], 100); near(c[5], 100);
+    near(r.bars[0].open, 100 * 0.95 * 0.9); near(r.bars[0].high, 100 * 0.95 * 0.9);
+});
+
+test('tcParseYahooChart: out-of-range or late dividends ignored; null close uses previous finite close', () => {
+    const closes = [100, 100, 100, 100];
+    const r = T.tcParseYahooChart(yj(closes, [{ date: dts(2), amount: 60 }, { date: dts(3), amount: 0 }, { date: dts(10), amount: 5 }, { date: dts(0), amount: 5 }]), 'X');
+    assert.deepEqual(J(r.bars.map(b => b.close)), [100, 100, 100, 100]);
+    const j = yj([100, 50, null, 80], [{ date: dts(3), amount: 8 }]);
+    j.chart.result[0].indicators.quote[0].close[1] = 50;
+    const r2 = T.tcParseYahooChart(j, 'X'); // index 2 close null; previous finite close is 50 -> 1 - 8/50 = 0.84
+    near(r2.bars[0].close, 100 * 0.84); near(r2.bars[1].close, 50 * 0.84);
+    assert.equal(r2.bars.length, 3);
+    near(r2.bars[2].close, 80);
+});
+
+test('tcParseYahooChart: without events adjclose still applies; firstTrade in exchange tz', () => {
+    const closes = [100, 100, 100];
+    const r = T.tcParseYahooChart(yj(closes, null), 'X');
+    near(r.bars[0].close, 50);
+    assert.equal(r.firstTrade, undefined);
+    const ft = Math.floor(Date.UTC(2020, 5, 15, 2) / 1000); // 02:00 UTC = 22:00 previous day New York
+    const r2 = T.tcParseYahooChart(yj(closes, null, { meta: { firstTradeDate: ft } }), 'X');
+    assert.equal(r2.firstTrade, '2020-06-14');
+});
+
+test('tcBuildModel hideFirst slices outputs but colours come from full data', () => {
+    const closes = Array.from({ length: 400 }, (_, i) => 100 + 20 * Math.sin(i / 15) + i * 0.1);
+    const daily = series(closes);
+    const full = T.tcBuildModel(daily, 'D', 'M');
+    const m = T.tcBuildModel(daily, 'D', 'M', { hideFirst: 150 });
+    const n = 400, h = 150;
+    ['bars', 'times', 'states', 'ema20', 'sma20', 'ema60', 'sma60', 'ema120', 'sma120', 'bd', 'atrx', 'dk20', 'dk60', 'dk120', 'risk'].forEach(k => {
+        assert.equal(m[k].length, n - h, k);
+        assert.deepEqual(J(m[k]), J(full[k].slice(h)), k);
+    });
+    assert.equal(m.times[0], day(h));
+    assert.equal(m.hidden, h); assert.equal(m.total, n);
+    assert.equal(full.hidden, 0); assert.equal(full.total, n);
+    assert.deepEqual(J(m.dots), J(full.dots.map(d => Object.assign({}, d, { index: d.index - h })).filter(d => d.index >= 0)));
+    assert.deepEqual(J(m.change), J(full.change)); assert.equal(m.lastTime, full.lastTime);
+    // a dot falling inside the hidden part is dropped
+    const m2 = T.tcBuildModel(daily, 'D', 'M', { hideFirst: 290 });
+    assert.ok(m2.dots.every(d => d.index >= 0 && d.index < 110));
+    assert.ok(m2.dots.length < full.dots.length);
+    // not applied when fewer than 100 bars would remain
+    const m3 = T.tcBuildModel(daily, 'D', 'M', { hideFirst: 301 });
+    assert.equal(m3.hidden, 0); assert.equal(m3.bars.length, n);
+});
