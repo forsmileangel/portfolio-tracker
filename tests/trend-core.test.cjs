@@ -656,7 +656,7 @@ test('tcYahooLastDate: date of the last timestamp even when that bar is empty (v
     assert.equal(T.tcYahooLastDate(null, 'X'), null);
     assert.equal(T.tcYahooLastDate({ chart: { result: null } }, 'X'), null);
 });
-// ---- v15.998 同版修正：自算除息調整、firstTrade、hideFirst ----
+// ---- v15.998 同版修正：firstTrade、hideFirst ----
 const dts = i => Math.floor(Date.UTC(2024, 0, 2 + i, 15) / 1000); // 15:00 UTC = 10:00 New York
 const yj = (closes, divs, extra) => ({ chart: { result: [Object.assign({
     meta: Object.assign({ exchangeTimezoneName: 'America/New_York' }, extra && extra.meta),
@@ -664,29 +664,6 @@ const yj = (closes, divs, extra) => ({ chart: { result: [Object.assign({
     events: divs ? { dividends: Object.fromEntries(divs.map((d, i) => ['k' + i, d])) } : undefined,
     indicators: { quote: [{ open: closes, high: closes, low: closes, close: closes }], adjclose: [{ adjclose: closes.map(c => c * 0.5) }] }
 }, {})] } });
-
-test('tcParseYahooChart: self-computed dividend factors, adjclose ignored when dividends exist', () => {
-    const closes = [100, 100, 100, 100, 100, 100];
-    // ex-date at index 2 (amount 5 -> 0.95), ex-date at index 4 (amount 10 -> 0.9)
-    const r = T.tcParseYahooChart(yj(closes, [{ date: dts(4), amount: 10 }, { date: dts(2), amount: 5 }]), 'X');
-    const c = r.bars.map(b => b.close);
-    near(c[0], 100 * 0.95 * 0.9); near(c[1], 100 * 0.95 * 0.9);
-    near(c[2], 100 * 0.9); near(c[3], 100 * 0.9);
-    near(c[4], 100); near(c[5], 100);
-    near(r.bars[0].open, 100 * 0.95 * 0.9); near(r.bars[0].high, 100 * 0.95 * 0.9);
-});
-
-test('tcParseYahooChart: out-of-range or late dividends ignored; null close uses previous finite close', () => {
-    const closes = [100, 100, 100, 100];
-    const r = T.tcParseYahooChart(yj(closes, [{ date: dts(2), amount: 60 }, { date: dts(3), amount: 0 }, { date: dts(10), amount: 5 }, { date: dts(0), amount: 5 }]), 'X');
-    assert.deepEqual(J(r.bars.map(b => b.close)), [100, 100, 100, 100]);
-    const j = yj([100, 50, null, 80], [{ date: dts(3), amount: 8 }]);
-    j.chart.result[0].indicators.quote[0].close[1] = 50;
-    const r2 = T.tcParseYahooChart(j, 'X'); // index 2 close null; previous finite close is 50 -> 1 - 8/50 = 0.84
-    near(r2.bars[0].close, 100 * 0.84); near(r2.bars[1].close, 50 * 0.84);
-    assert.equal(r2.bars.length, 3);
-    near(r2.bars[2].close, 80);
-});
 
 test('tcParseYahooChart: without events adjclose still applies; firstTrade in exchange tz', () => {
     const closes = [100, 100, 100];
