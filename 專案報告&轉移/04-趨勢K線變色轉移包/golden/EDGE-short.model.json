@@ -1,0 +1,134 @@
+{
+ "fixture": "EDGE-short",
+ "symbolHint": "EDGE-SHORT",
+ "tz": "America/New_York",
+ "firstTrade": "2026-09-03",
+ "listed": true,
+ "merge": null,
+ "D": {
+  "total": 75,
+  "hidden": 0,
+  "firstShown": "2026-09-03",
+  "lastTime": "2026-12-18",
+  "colorCount": {
+   "G": 42,
+   "Y": 4,
+   "B": 10,
+   "none": 19
+  },
+  "dots": [
+   {
+    "n": 20,
+    "index": 54,
+    "time": "2026-11-19",
+    "low": 346.4700012207031
+   },
+   {
+    "n": 60,
+    "index": 14,
+    "time": "2026-09-24",
+    "low": 334.0461823397974
+   }
+  ],
+  "change": {
+   "insufficient": false,
+   "cur": "B",
+   "prev": "G",
+   "barsAgo": 6,
+   "since": "2026-12-10"
+  }
+ },
+ "W": {
+  "total": 16,
+  "hidden": 0,
+  "firstShown": "2026-09-03",
+  "lastTime": "2026-12-18",
+  "colorCount": {
+   "G": 0,
+   "Y": 0,
+   "B": 0,
+   "none": 16
+  },
+  "dots": [],
+  "change": {
+   "insufficient": true
+  }
+ },
+ "summary": {
+  "D": {
+   "insufficient": false,
+   "cur": "B",
+   "prev": "G",
+   "barsAgo": 6,
+   "since": "2026-12-10",
+   "bars": 75
+  },
+  "W": {
+   "insufficient": true,
+   "bars": 16
+  },
+  "lastTime": "2026-12-18"
+ },
+ "signals": {
+  "dropLastDaily=false,weekDone=false": {
+   "D": {
+    "insufficient": false,
+    "cur": "B",
+    "prev": "G",
+    "prev2": "Y",
+    "since": "2026-12-10",
+    "barsAgo": 6,
+    "prevSince": "2026-12-08",
+    "prevBars": 2
+   },
+   "W": {
+    "insufficient": true
+   }
+  },
+  "dropLastDaily=false,weekDone=true": {
+   "D": {
+    "insufficient": false,
+    "cur": "B",
+    "prev": "G",
+    "prev2": "Y",
+    "since": "2026-12-10",
+    "barsAgo": 6,
+    "prevSince": "2026-12-08",
+    "prevBars": 2
+   },
+   "W": {
+    "insufficient": true
+   }
+  },
+  "dropLastDaily=true,weekDone=false": {
+   "D": {
+    "insufficient": false,
+    "cur": "B",
+    "prev": "G",
+    "prev2": "Y",
+    "since": "2026-12-10",
+    "barsAgo": 5,
+    "prevSince": "2026-12-08",
+    "prevBars": 2
+   },
+   "W": {
+    "insufficient": true
+   }
+  },
+  "dropLastDaily=true,weekDone=true": {
+   "D": {
+    "insufficient": false,
+    "cur": "B",
+    "prev": "G",
+    "prev2": "Y",
+    "since": "2026-12-10",
+    "barsAgo": 5,
+    "prevSince": "2026-12-08",
+    "prevBars": 2
+   },
+   "W": {
+    "insufficient": true
+   }
+  }
+ }
+}

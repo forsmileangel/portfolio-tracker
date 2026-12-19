@@ -1,0 +1,195 @@
+{
+ "fixture": "2330.TW",
+ "symbolHint": "2330.TW",
+ "tz": "Asia/Taipei",
+ "firstTrade": "2000-01-04",
+ "listed": false,
+ "merge": null,
+ "D": {
+  "total": 2430,
+  "hidden": 240,
+  "firstShown": "2017-12-13",
+  "lastTime": "2026-12-18",
+  "colorCount": {
+   "G": 1499,
+   "Y": 133,
+   "B": 779,
+   "none": 19
+  },
+  "dots": [
+   {
+    "n": 20,
+    "index": 2169,
+    "time": "2026-11-20",
+    "low": 1963.4952966308595
+   },
+   {
+    "n": 60,
+    "index": 2129,
+    "time": "2026-09-21",
+    "low": 2436.9268459197015
+   },
+   {
+    "n": 120,
+    "index": 2069,
+    "time": "2026-06-26",
+    "low": 2310.5218740609976
+   }
+  ],
+  "change": {
+   "insufficient": false,
+   "cur": "B",
+   "prev": "Y",
+   "barsAgo": 9,
+   "since": "2026-12-07"
+  }
+ },
+ "W": {
+  "total": 516,
+  "hidden": 240,
+  "firstShown": "2021-08-09",
+  "lastTime": "2026-12-18",
+  "colorCount": {
+   "G": 375,
+   "Y": 25,
+   "B": 97,
+   "none": 19
+  },
+  "dots": [
+   {
+    "n": 20,
+    "index": 255,
+    "time": "2026-07-27",
+    "low": 2166.424835759943
+   },
+   {
+    "n": 60,
+    "index": 215,
+    "time": "2025-10-13",
+    "low": 1368.6264812348168
+   },
+   {
+    "n": 120,
+    "index": 155,
+    "time": "2024-08-12",
+    "low": 897.4905625363614
+   }
+  ],
+  "change": {
+   "insufficient": false,
+   "cur": "B",
+   "prev": "G",
+   "barsAgo": 4,
+   "since": "2026-11-16"
+  }
+ },
+ "summary": {
+  "D": {
+   "insufficient": false,
+   "cur": "B",
+   "prev": "Y",
+   "barsAgo": 9,
+   "since": "2026-12-07",
+   "bars": 2430
+  },
+  "W": {
+   "insufficient": false,
+   "cur": "B",
+   "prev": "G",
+   "barsAgo": 4,
+   "since": "2026-11-16",
+   "bars": 516
+  },
+  "lastTime": "2026-12-18"
+ },
+ "signals": {
+  "dropLastDaily=false,weekDone=false": {
+   "D": {
+    "insufficient": false,
+    "cur": "B",
+    "prev": "Y",
+    "prev2": "G",
+    "since": "2026-12-07",
+    "barsAgo": 9,
+    "prevSince": "2026-12-04",
+    "prevBars": 1
+   },
+   "W": {
+    "insufficient": false,
+    "cur": "B",
+    "prev": "G",
+    "prev2": "B",
+    "since": "2026-11-16",
+    "barsAgo": 3,
+    "prevSince": "2026-11-09",
+    "prevBars": 1
+   }
+  },
+  "dropLastDaily=false,weekDone=true": {
+   "D": {
+    "insufficient": false,
+    "cur": "B",
+    "prev": "Y",
+    "prev2": "G",
+    "since": "2026-12-07",
+    "barsAgo": 9,
+    "prevSince": "2026-12-04",
+    "prevBars": 1
+   },
+   "W": {
+    "insufficient": false,
+    "cur": "B",
+    "prev": "G",
+    "prev2": "B",
+    "since": "2026-11-16",
+    "barsAgo": 4,
+    "prevSince": "2026-11-09",
+    "prevBars": 1
+   }
+  },
+  "dropLastDaily=true,weekDone=false": {
+   "D": {
+    "insufficient": false,
+    "cur": "B",
+    "prev": "Y",
+    "prev2": "G",
+    "since": "2026-12-07",
+    "barsAgo": 8,
+    "prevSince": "2026-12-04",
+    "prevBars": 1
+   },
+   "W": {
+    "insufficient": false,
+    "cur": "B",
+    "prev": "G",
+    "prev2": "B",
+    "since": "2026-11-16",
+    "barsAgo": 3,
+    "prevSince": "2026-11-09",
+    "prevBars": 1
+   }
+  },
+  "dropLastDaily=true,weekDone=true": {
+   "D": {
+    "insufficient": false,
+    "cur": "B",
+    "prev": "Y",
+    "prev2": "G",
+    "since": "2026-12-07",
+    "barsAgo": 8,
+    "prevSince": "2026-12-04",
+    "prevBars": 1
+   },
+   "W": {
+    "insufficient": false,
+    "cur": "B",
+    "prev": "G",
+    "prev2": "B",
+    "since": "2026-11-16",
+    "barsAgo": 4,
+    "prevSince": "2026-11-09",
+    "prevBars": 1
+   }
+  }
+ }
+}
