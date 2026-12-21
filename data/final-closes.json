@@ -1,6 +1,6 @@
 {
   "version": 1,
-  "generatedAt": "2026-12-21T06:40:45Z",
+  "generatedAt": "2026-12-21T09:40:57Z",
   "symbols": {
     "AAOI": {
       "market": "US",
@@ -9070,12 +9070,6 @@
     "7709.HK": {
       "market": "HK",
       "byDate": {
-        "2026-11-09": {
-          "close": 13.33,
-          "final": true,
-          "source": "hkex-daily-quotation",
-          "fetchedAt": "2026-11-09T19:52:14Z"
-        },
         "2026-11-10": {
           "close": 15.85,
           "final": true,
@@ -9249,6 +9243,12 @@
           "final": true,
           "source": "hkex-daily-quotation",
           "fetchedAt": "2026-12-18T15:48:23Z"
+        },
+        "2026-12-21": {
+          "close": 15.32,
+          "final": false,
+          "source": "fundamentals-bootstrap",
+          "fetchedAt": "2026-12-21T03:40:59.241890+00:00"
         }
       }
     },
@@ -10735,12 +10735,6 @@
     "7747.HK": {
       "market": "HK",
       "byDate": {
-        "2026-11-09": {
-          "close": 33.64,
-          "final": true,
-          "source": "hkex-daily-quotation",
-          "fetchedAt": "2026-11-09T19:52:14Z"
-        },
         "2026-11-10": {
           "close": 38.14,
           "final": true,
@@ -10914,6 +10908,12 @@
           "final": true,
           "source": "hkex-daily-quotation",
           "fetchedAt": "2026-12-18T15:48:23Z"
+        },
+        "2026-12-21": {
+          "close": 30.38,
+          "final": false,
+          "source": "fundamentals-bootstrap",
+          "fetchedAt": "2026-12-21T03:40:59.241890+00:00"
         }
       }
     },
@@ -11679,7 +11679,7 @@
     "HK": {
       "status": "ok",
       "source": "hkex-daily-quotation",
-      "dates": 4,
+      "dates": 3,
       "errors": 0
     }
   }
