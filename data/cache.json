@@ -14,7 +14,7 @@
       "eps_next_q2": null,
       "eps_cur_y": null,
       "eps_next_y": null,
-      "fetched_at": 1798025967223
+      "fetched_at": 1798054817240
     }
   },
   "macro": {
@@ -562,7 +562,106 @@
     "SNDK": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": -0.04
+              },
+              "epsEstimate": {
+                "raw": -0.05
+              },
+              "surprisePercent": {
+                "raw": 0.2238
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.04
+              },
+              "epsEstimate": {
+                "raw": null
+              },
+              "surprisePercent": {
+                "raw": 7.7139
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.15
+              },
+              "epsEstimate": {
+                "raw": 0.11
+              },
+              "surprisePercent": {
+                "raw": 0.3689
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.78
+              },
+              "epsEstimate": {
+                "raw": 0.44
+              },
+              "surprisePercent": {
+                "raw": 0.7498
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.93
+              },
+              "epsEstimate": {
+                "raw": 1.83
+              },
+              "surprisePercent": {
+                "raw": 0.5967
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 4.91
+              },
+              "epsEstimate": {
+                "raw": 4.31
+              },
+              "surprisePercent": {
+                "raw": 0.1372
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 6.19
+              },
+              "epsEstimate": {
+                "raw": 5.8
+              },
+              "surprisePercent": {
+                "raw": 0.0669
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -570,14 +669,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 24
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 220.4479
+          },
+          "targetLowPrice": {
+            "raw": 85
+          },
+          "targetHighPrice": {
+            "raw": 375
+          },
+          "grossMargins": {
+            "raw": 0.7995
+          },
+          "operatingMargins": {
+            "raw": 0.7268
+          },
+          "revenueGrowth": {
+            "raw": 3.779
+          },
+          "targetMedianPrice": {
+            "raw": 228.125
+          }
+        },
+        "_fund": {
+          "pe": 5.7525,
+          "fpe": 2.4351,
+          "peg": null,
+          "ps": 3.3791,
+          "pb": 5.4634,
+          "eps_ttm": 14.95,
+          "eps_cur_q": 7.1233,
+          "eps_next_q": 7.0644,
+          "eps_cur_y": 28.2693,
+          "eps_next_y": 35.3175,
+          "rev_yoy": 3.779,
+          "rev_fwd": 0.22610001,
+          "gross_margin": 0.7995,
+          "operating_margin": 0.7268,
+          "hist_avg_pe": 192.03,
+          "target_mean": 220.4479,
+          "target_low": 85,
+          "target_high": 375,
+          "target_median": 228.125,
+          "n_analysts": 24,
+          "prev_close": 86.34
         }
       },
       "fetched_at": 1798054809900
@@ -601,6 +738,29 @@
           "grossMargins": null,
           "operatingMargins": null,
           "revenueGrowth": null
+        },
+        "_fund": {
+          "pe": 24.4115,
+          "fpe": null,
+          "peg": null,
+          "ps": null,
+          "pb": 0.3331,
+          "eps_ttm": null,
+          "eps_cur_q": null,
+          "eps_next_q": null,
+          "eps_cur_y": null,
+          "eps_next_y": null,
+          "rev_yoy": null,
+          "rev_fwd": null,
+          "gross_margin": null,
+          "operating_margin": null,
+          "hist_avg_pe": null,
+          "target_mean": null,
+          "target_low": null,
+          "target_high": null,
+          "target_median": null,
+          "n_analysts": null,
+          "prev_close": 140.61
         }
       },
       "fetched_at": 1798054809900
@@ -624,6 +784,29 @@
           "grossMargins": null,
           "operatingMargins": null,
           "revenueGrowth": null
+        },
+        "_fund": {
+          "pe": 6.0566,
+          "fpe": null,
+          "peg": null,
+          "ps": null,
+          "pb": null,
+          "eps_ttm": null,
+          "eps_cur_q": null,
+          "eps_next_q": null,
+          "eps_cur_y": null,
+          "eps_next_y": null,
+          "rev_yoy": null,
+          "rev_fwd": null,
+          "gross_margin": null,
+          "operating_margin": null,
+          "hist_avg_pe": null,
+          "target_mean": null,
+          "target_low": null,
+          "target_high": null,
+          "target_median": null,
+          "n_analysts": null,
+          "prev_close": 4.66
         }
       },
       "fetched_at": 1798054809900
@@ -647,6 +830,29 @@
           "grossMargins": null,
           "operatingMargins": null,
           "revenueGrowth": null
+        },
+        "_fund": {
+          "pe": 6.1111,
+          "fpe": null,
+          "peg": null,
+          "ps": null,
+          "pb": null,
+          "eps_ttm": null,
+          "eps_cur_q": null,
+          "eps_next_q": null,
+          "eps_cur_y": null,
+          "eps_next_y": null,
+          "rev_yoy": null,
+          "rev_fwd": null,
+          "gross_margin": null,
+          "operating_margin": null,
+          "hist_avg_pe": null,
+          "target_mean": null,
+          "target_low": null,
+          "target_high": null,
+          "target_median": null,
+          "n_analysts": null,
+          "prev_close": 4.945
         }
       },
       "fetched_at": 1798054809900
@@ -654,7 +860,162 @@
     "MSTR": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": -0.31
+              },
+              "epsEstimate": {
+                "raw": -0.08
+              },
+              "surprisePercent": {
+                "raw": -3.0658
+              },
+              "quarter": {
+                "fmt": "2024 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -0.76
+              },
+              "epsEstimate": {
+                "raw": -0.02
+              },
+              "surprisePercent": {
+                "raw": -34.4419
+              },
+              "quarter": {
+                "fmt": "2024 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -1.56
+              },
+              "epsEstimate": {
+                "raw": -0.02
+              },
+              "surprisePercent": {
+                "raw": -93.5455
+              },
+              "quarter": {
+                "fmt": "2024 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -3.2
+              },
+              "epsEstimate": {
+                "raw": 0.06
+              },
+              "surprisePercent": {
+                "raw": -54.3333
+              },
+              "quarter": {
+                "fmt": "2025 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -16.53
+              },
+              "epsEstimate": {
+                "raw": -0.02
+              },
+              "surprisePercent": {
+                "raw": -707.5298
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 32.52
+              },
+              "epsEstimate": {
+                "raw": 21.48
+              },
+              "surprisePercent": {
+                "raw": 0.514
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 8.42
+              },
+              "epsEstimate": {
+                "raw": 9.67
+              },
+              "surprisePercent": {
+                "raw": -0.1295
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -42.93
+              },
+              "epsEstimate": {
+                "raw": -20.99
+              },
+              "surprisePercent": {
+                "raw": -1.0453
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -38.25
+              },
+              "epsEstimate": {
+                "raw": -15.33
+              },
+              "surprisePercent": {
+                "raw": -1.4958
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -24.45
+              },
+              "epsEstimate": {
+                "raw": 3.07
+              },
+              "surprisePercent": {
+                "raw": -8.953
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 44.75
+              },
+              "epsEstimate": {
+                "raw": 22.89
+              },
+              "surprisePercent": {
+                "raw": 0.9551
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -662,14 +1023,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 15
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 204.6667
+          },
+          "targetLowPrice": {
+            "raw": 75
+          },
+          "targetHighPrice": {
+            "raw": 435
+          },
+          "grossMargins": {
+            "raw": 0.6784
+          },
+          "operatingMargins": {
+            "raw": -11.0013
+          },
+          "revenueGrowth": {
+            "raw": -0.025
+          },
+          "targetMedianPrice": {
+            "raw": 180
+          }
+        },
+        "_fund": {
+          "pe": null,
+          "fpe": 3.5293,
+          "peg": null,
+          "ps": 53.5386,
+          "pb": 0.4631,
+          "eps_ttm": -55.52,
+          "eps_cur_q": -13.79025,
+          "eps_next_q": 6.42497,
+          "eps_cur_y": -17.35,
+          "eps_next_y": 17.24,
+          "rev_yoy": -0.025,
+          "rev_fwd": 0.0306,
+          "gross_margin": 0.6784,
+          "operating_margin": -11.0013,
+          "hist_avg_pe": 19.34,
+          "target_mean": 204.6667,
+          "target_low": 75,
+          "target_high": 435,
+          "target_median": 180,
+          "n_analysts": 15,
+          "prev_close": 61.51
         }
       },
       "fetched_at": 1798054809900
@@ -677,7 +1076,162 @@
     "LITE": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": 0.29
+              },
+              "epsEstimate": {
+                "raw": 0.26
+              },
+              "surprisePercent": {
+                "raw": 0.1141
+              },
+              "quarter": {
+                "fmt": "2024 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.06
+              },
+              "epsEstimate": {
+                "raw": 0.02
+              },
+              "surprisePercent": {
+                "raw": 1.4116
+              },
+              "quarter": {
+                "fmt": "2024 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.18
+              },
+              "epsEstimate": {
+                "raw": 0.12
+              },
+              "surprisePercent": {
+                "raw": 0.4805
+              },
+              "quarter": {
+                "fmt": "2024 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.42
+              },
+              "epsEstimate": {
+                "raw": 0.36
+              },
+              "surprisePercent": {
+                "raw": 0.1697
+              },
+              "quarter": {
+                "fmt": "2025 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.57
+              },
+              "epsEstimate": {
+                "raw": 0.5
+              },
+              "surprisePercent": {
+                "raw": 0.1366
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.88
+              },
+              "epsEstimate": {
+                "raw": 0.81
+              },
+              "surprisePercent": {
+                "raw": 0.0886
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.1
+              },
+              "epsEstimate": {
+                "raw": 1.03
+              },
+              "surprisePercent": {
+                "raw": 0.0704
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.67
+              },
+              "epsEstimate": {
+                "raw": 1.41
+              },
+              "surprisePercent": {
+                "raw": 0.1856
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.37
+              },
+              "epsEstimate": {
+                "raw": 2.27
+              },
+              "surprisePercent": {
+                "raw": 0.0462
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 3.23
+              },
+              "epsEstimate": {
+                "raw": 2.97
+              },
+              "surprisePercent": {
+                "raw": 0.0879
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 4.57
+              },
+              "epsEstimate": {
+                "raw": 4.22
+              },
+              "surprisePercent": {
+                "raw": 0.0819
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -685,14 +1239,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 25
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 1027.074
+          },
+          "targetLowPrice": {
+            "raw": 638
+          },
+          "targetHighPrice": {
+            "raw": 1400
+          },
+          "grossMargins": {
+            "raw": 0.4797
+          },
+          "operatingMargins": {
+            "raw": 0.2335
+          },
+          "revenueGrowth": {
+            "raw": 1.365
+          },
+          "targetMedianPrice": {
+            "raw": 1132
+          }
+        },
+        "_fund": {
+          "pe": null,
+          "fpe": 15.7407,
+          "peg": null,
+          "ps": 15.3171,
+          "pb": 12.5258,
+          "eps_ttm": -88.57,
+          "eps_cur_q": 6.03752,
+          "eps_next_q": 6.83188,
+          "eps_cur_y": 25.068,
+          "eps_next_y": 40.1617,
+          "rev_yoy": 1.365,
+          "rev_fwd": 0.58919996,
+          "gross_margin": 0.4797,
+          "operating_margin": 0.2335,
+          "hist_avg_pe": 5480.27,
+          "target_mean": 1027.074,
+          "target_low": 638,
+          "target_high": 1400,
+          "target_median": 1132,
+          "n_analysts": 25,
+          "prev_close": 632.87
         }
       },
       "fetched_at": 1798054809900
@@ -700,7 +1292,162 @@
     "TSM": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": 1.38
+              },
+              "epsEstimate": {
+                "raw": 1.32
+              },
+              "surprisePercent": {
+                "raw": 0.0452
+              },
+              "quarter": {
+                "fmt": "2024 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.48
+              },
+              "epsEstimate": {
+                "raw": 1.42
+              },
+              "surprisePercent": {
+                "raw": 0.0397
+              },
+              "quarter": {
+                "fmt": "2024 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.94
+              },
+              "epsEstimate": {
+                "raw": 1.79
+              },
+              "surprisePercent": {
+                "raw": 0.0844
+              },
+              "quarter": {
+                "fmt": "2024 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.24
+              },
+              "epsEstimate": {
+                "raw": 2.22
+              },
+              "surprisePercent": {
+                "raw": 0.0068
+              },
+              "quarter": {
+                "fmt": "2025 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.12
+              },
+              "epsEstimate": {
+                "raw": 2.05
+              },
+              "surprisePercent": {
+                "raw": 0.0321
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.47
+              },
+              "epsEstimate": {
+                "raw": 2.31
+              },
+              "surprisePercent": {
+                "raw": 0.0679
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.92
+              },
+              "epsEstimate": {
+                "raw": 2.63
+              },
+              "surprisePercent": {
+                "raw": 0.1123
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 3.14
+              },
+              "epsEstimate": {
+                "raw": 2.98
+              },
+              "surprisePercent": {
+                "raw": 0.0553
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 3.49
+              },
+              "epsEstimate": {
+                "raw": 3.33
+              },
+              "surprisePercent": {
+                "raw": 0.0468
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 4.31
+              },
+              "epsEstimate": {
+                "raw": 3.89
+              },
+              "surprisePercent": {
+                "raw": 0.1089
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 4.6
+              },
+              "epsEstimate": {
+                "raw": 4.52
+              },
+              "surprisePercent": {
+                "raw": 0.0167
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -708,14 +1455,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 20
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 592.093
+          },
+          "targetLowPrice": {
+            "raw": 440
+          },
+          "targetHighPrice": {
+            "raw": 1000
+          },
+          "grossMargins": {
+            "raw": 0.6585
+          },
+          "operatingMargins": {
+            "raw": 0.5796
+          },
+          "revenueGrowth": {
+            "raw": 0.509
+          },
+          "targetMedianPrice": {
+            "raw": 560
+          }
+        },
+        "_fund": {
+          "pe": 23.1876,
+          "fpe": 14.8087,
+          "peg": null,
+          "ps": 0.3638,
+          "pb": 66.6304,
+          "eps_ttm": 14.96,
+          "eps_cur_q": 5.1641,
+          "eps_next_q": 5.21602,
+          "eps_cur_y": 17.5043,
+          "eps_next_y": 23.4245,
+          "rev_yoy": 0.509,
+          "rev_fwd": 0.3812,
+          "gross_margin": 0.6585,
+          "operating_margin": 0.5796,
+          "hist_avg_pe": 1.91,
+          "target_mean": 592.093,
+          "target_low": 440,
+          "target_high": 1000,
+          "target_median": 560,
+          "n_analysts": 20,
+          "prev_close": 347.09
         }
       },
       "fetched_at": 1798054809900
@@ -723,7 +1508,162 @@
     "AAPL": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": 1.53
+              },
+              "epsEstimate": {
+                "raw": 1.51
+              },
+              "surprisePercent": {
+                "raw": 0.0146
+              },
+              "quarter": {
+                "fmt": "2024 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.4
+              },
+              "epsEstimate": {
+                "raw": 1.34
+              },
+              "surprisePercent": {
+                "raw": 0.0436
+              },
+              "quarter": {
+                "fmt": "2024 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.97
+              },
+              "epsEstimate": {
+                "raw": 0.95
+              },
+              "surprisePercent": {
+                "raw": 0.0248
+              },
+              "quarter": {
+                "fmt": "2024 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.4
+              },
+              "epsEstimate": {
+                "raw": 2.35
+              },
+              "surprisePercent": {
+                "raw": 0.0226
+              },
+              "quarter": {
+                "fmt": "2025 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.65
+              },
+              "epsEstimate": {
+                "raw": 1.62
+              },
+              "surprisePercent": {
+                "raw": 0.0169
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.57
+              },
+              "epsEstimate": {
+                "raw": 1.43
+              },
+              "surprisePercent": {
+                "raw": 0.0948
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.85
+              },
+              "epsEstimate": {
+                "raw": 1.77
+              },
+              "surprisePercent": {
+                "raw": 0.0452
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.84
+              },
+              "epsEstimate": {
+                "raw": 2.67
+              },
+              "surprisePercent": {
+                "raw": 0.0625
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.01
+              },
+              "epsEstimate": {
+                "raw": 1.94
+              },
+              "surprisePercent": {
+                "raw": 0.0346
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.02
+              },
+              "epsEstimate": {
+                "raw": 1.89
+              },
+              "surprisePercent": {
+                "raw": 0.0674
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.1
+              },
+              "epsEstimate": {
+                "raw": 1.98
+              },
+              "surprisePercent": {
+                "raw": 0.058
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -731,14 +1671,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 38
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 350.3321
+          },
+          "targetLowPrice": {
+            "raw": 250
+          },
+          "targetHighPrice": {
+            "raw": 425
+          },
+          "grossMargins": {
+            "raw": 0.4879
+          },
+          "operatingMargins": {
+            "raw": 0.3301
+          },
+          "revenueGrowth": {
+            "raw": 0.117
+          },
+          "targetMedianPrice": {
+            "raw": 360
+          }
+        },
+        "_fund": {
+          "pe": 38.1767,
+          "fpe": 32.3888,
+          "peg": null,
+          "ps": 10.3929,
+          "pb": 44.3984,
+          "eps_ttm": 8.97,
+          "eps_cur_q": 2.91853,
+          "eps_next_q": 2.14766,
+          "eps_cur_y": 9.4141,
+          "eps_next_y": 10.5729,
+          "rev_yoy": 0.117,
+          "rev_fwd": 0.080699995,
+          "gross_margin": 0.4879,
+          "operating_margin": 0.3301,
+          "hist_avg_pe": 65.69,
+          "target_mean": 350.3321,
+          "target_low": 250,
+          "target_high": 425,
+          "target_median": 360,
+          "n_analysts": 38,
+          "prev_close": 341.54
         }
       },
       "fetched_at": 1798054809900
@@ -746,7 +1724,162 @@
     "INTC": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": 0.18
+              },
+              "epsEstimate": {
+                "raw": 0.14
+              },
+              "surprisePercent": {
+                "raw": 0.3174
+              },
+              "quarter": {
+                "fmt": "2024 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.02
+              },
+              "epsEstimate": {
+                "raw": 0.1
+              },
+              "surprisePercent": {
+                "raw": -0.8018
+              },
+              "quarter": {
+                "fmt": "2024 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -0.46
+              },
+              "epsEstimate": {
+                "raw": -0.03
+              },
+              "surprisePercent": {
+                "raw": -15.3352
+              },
+              "quarter": {
+                "fmt": "2024 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.13
+              },
+              "epsEstimate": {
+                "raw": 0.12
+              },
+              "surprisePercent": {
+                "raw": 0.0871
+              },
+              "quarter": {
+                "fmt": "2025 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.13
+              },
+              "epsEstimate": {
+                "raw": null
+              },
+              "surprisePercent": {
+                "raw": 27.6976
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -0.1
+              },
+              "epsEstimate": {
+                "raw": 0.01
+              },
+              "surprisePercent": {
+                "raw": -11.6952
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.23
+              },
+              "epsEstimate": {
+                "raw": 0.01
+              },
+              "surprisePercent": {
+                "raw": 31.6241
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.15
+              },
+              "epsEstimate": {
+                "raw": 0.08
+              },
+              "surprisePercent": {
+                "raw": 0.8151
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.29
+              },
+              "epsEstimate": {
+                "raw": 0.01
+              },
+              "surprisePercent": {
+                "raw": 21.0868
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.42
+              },
+              "epsEstimate": {
+                "raw": 0.22
+              },
+              "surprisePercent": {
+                "raw": 0.9459
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.52
+              },
+              "epsEstimate": {
+                "raw": 0.4
+              },
+              "surprisePercent": {
+                "raw": 0.3029
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -754,14 +1887,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 42
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 86.8095
+          },
+          "targetLowPrice": {
+            "raw": 50
+          },
+          "targetHighPrice": {
+            "raw": 160
+          },
+          "grossMargins": {
+            "raw": 0.4015
+          },
+          "operatingMargins": {
+            "raw": 0.1032
+          },
+          "revenueGrowth": {
+            "raw": 0.209
+          },
+          "targetMedianPrice": {
+            "raw": 84
+          }
+        },
+        "_fund": {
+          "pe": null,
+          "fpe": 31.5299,
+          "peg": null,
+          "ps": 5.0198,
+          "pb": 2.6138,
+          "eps_ttm": -2.36,
+          "eps_cur_q": 0.24892,
+          "eps_next_q": 0.27067,
+          "eps_cur_y": 1.4857,
+          "eps_next_y": 1.794,
+          "rev_yoy": 0.209,
+          "rev_fwd": 0.12020001,
+          "gross_margin": 0.4015,
+          "operating_margin": 0.1032,
+          "hist_avg_pe": 117.61,
+          "target_mean": 86.8095,
+          "target_low": 50,
+          "target_high": 160,
+          "target_median": 84,
+          "n_analysts": 42,
+          "prev_close": 56.87
         }
       },
       "fetched_at": 1798054809900
@@ -769,7 +1940,162 @@
     "ARM": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": 0.36
+              },
+              "epsEstimate": {
+                "raw": 0.31
+              },
+              "surprisePercent": {
+                "raw": 0.1773
+              },
+              "quarter": {
+                "fmt": "2024 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.4
+              },
+              "epsEstimate": {
+                "raw": 0.35
+              },
+              "surprisePercent": {
+                "raw": 0.1543
+              },
+              "quarter": {
+                "fmt": "2024 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.3
+              },
+              "epsEstimate": {
+                "raw": 0.26
+              },
+              "surprisePercent": {
+                "raw": 0.1712
+              },
+              "quarter": {
+                "fmt": "2024 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.39
+              },
+              "epsEstimate": {
+                "raw": 0.34
+              },
+              "surprisePercent": {
+                "raw": 0.14
+              },
+              "quarter": {
+                "fmt": "2025 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.55
+              },
+              "epsEstimate": {
+                "raw": 0.52
+              },
+              "surprisePercent": {
+                "raw": 0.0504
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.35
+              },
+              "epsEstimate": {
+                "raw": 0.35
+              },
+              "surprisePercent": {
+                "raw": -0.0031
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.39
+              },
+              "epsEstimate": {
+                "raw": 0.33
+              },
+              "surprisePercent": {
+                "raw": 0.177
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.43
+              },
+              "epsEstimate": {
+                "raw": 0.41
+              },
+              "surprisePercent": {
+                "raw": 0.0509
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.6
+              },
+              "epsEstimate": {
+                "raw": 0.58
+              },
+              "surprisePercent": {
+                "raw": 0.0357
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.45
+              },
+              "epsEstimate": {
+                "raw": 0.4
+              },
+              "surprisePercent": {
+                "raw": 0.1144
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.52
+              },
+              "epsEstimate": {
+                "raw": 0.48
+              },
+              "surprisePercent": {
+                "raw": 0.0933
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -777,14 +2103,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 40
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 264.905
+          },
+          "targetLowPrice": {
+            "raw": 125
+          },
+          "targetHighPrice": {
+            "raw": 500
+          },
+          "grossMargins": {
+            "raw": 0.9744
+          },
+          "operatingMargins": {
+            "raw": 0.1702
+          },
+          "revenueGrowth": {
+            "raw": 0.271
+          },
+          "targetMedianPrice": {
+            "raw": 260
+          }
+        },
+        "_fund": {
+          "pe": 212.9368,
+          "fpe": 59.87,
+          "peg": null,
+          "ps": 36.278,
+          "pb": 21.8127,
+          "eps_ttm": 0.87,
+          "eps_cur_q": 0.56353,
+          "eps_next_q": 0.7345,
+          "eps_cur_y": 2.2634,
+          "eps_next_y": 3.0943,
+          "rev_yoy": 0.271,
+          "rev_fwd": 0.3726,
+          "gross_margin": 0.9744,
+          "operating_margin": 0.1702,
+          "hist_avg_pe": 422.96,
+          "target_mean": 264.905,
+          "target_low": 125,
+          "target_high": 500,
+          "target_median": 260,
+          "n_analysts": 40,
+          "prev_close": 187.13
         }
       },
       "fetched_at": 1798054809900
@@ -792,7 +2156,50 @@
     "HAWK": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": -0.45
+              },
+              "epsEstimate": {
+                "raw": -0.04
+              },
+              "surprisePercent": {
+                "raw": -9.1386
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.06
+              },
+              "epsEstimate": {
+                "raw": -0.11
+              },
+              "surprisePercent": {
+                "raw": 1.5033
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.01
+              },
+              "epsEstimate": {
+                "raw": 0.02
+              },
+              "surprisePercent": {
+                "raw": -0.5741
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -800,14 +2207,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 11
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 27.6364
+          },
+          "targetLowPrice": {
+            "raw": 21
+          },
+          "targetHighPrice": {
+            "raw": 41
+          },
+          "grossMargins": {
+            "raw": 0.7206
+          },
+          "operatingMargins": {
+            "raw": -0.1524
+          },
+          "revenueGrowth": {
+            "raw": 0.843
+          },
+          "targetMedianPrice": {
+            "raw": 26
+          }
+        },
+        "_fund": {
+          "pe": null,
+          "fpe": 139.2,
+          "peg": null,
+          "ps": 11.0902,
+          "pb": 2.6763,
+          "eps_ttm": -0.35,
+          "eps_cur_q": 0.03667,
+          "eps_next_q": 0.0375,
+          "eps_cur_y": -0.0929,
+          "eps_next_y": 0.1562,
+          "rev_yoy": 0.843,
+          "rev_fwd": 0.24270001,
+          "gross_margin": 0.7206,
+          "operating_margin": -0.1524,
+          "hist_avg_pe": null,
+          "target_mean": 27.6364,
+          "target_low": 21,
+          "target_high": 41,
+          "target_median": 26,
+          "n_analysts": 11,
+          "prev_close": 22.21
         }
       },
       "fetched_at": 1798054809900
@@ -815,7 +2260,162 @@
     "MRVL": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": 0.24
+              },
+              "epsEstimate": {
+                "raw": 0.24
+              },
+              "surprisePercent": {
+                "raw": 0.007
+              },
+              "quarter": {
+                "fmt": "2024 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.3
+              },
+              "epsEstimate": {
+                "raw": 0.29
+              },
+              "surprisePercent": {
+                "raw": 0.0228
+              },
+              "quarter": {
+                "fmt": "2024 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.43
+              },
+              "epsEstimate": {
+                "raw": 0.41
+              },
+              "surprisePercent": {
+                "raw": 0.0553
+              },
+              "quarter": {
+                "fmt": "2024 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.6
+              },
+              "epsEstimate": {
+                "raw": 0.59
+              },
+              "surprisePercent": {
+                "raw": 0.0157
+              },
+              "quarter": {
+                "fmt": "2025 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.62
+              },
+              "epsEstimate": {
+                "raw": 0.61
+              },
+              "surprisePercent": {
+                "raw": 0.0111
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.67
+              },
+              "epsEstimate": {
+                "raw": 0.67
+              },
+              "surprisePercent": {
+                "raw": -0.0051
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.76
+              },
+              "epsEstimate": {
+                "raw": 0.74
+              },
+              "surprisePercent": {
+                "raw": 0.0301
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.8
+              },
+              "epsEstimate": {
+                "raw": 0.79
+              },
+              "surprisePercent": {
+                "raw": 0.0105
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.8
+              },
+              "epsEstimate": {
+                "raw": 0.79
+              },
+              "surprisePercent": {
+                "raw": 0.0064
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.94
+              },
+              "epsEstimate": {
+                "raw": 0.93
+              },
+              "surprisePercent": {
+                "raw": 0.0099
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.11
+              },
+              "epsEstimate": {
+                "raw": 1.1
+              },
+              "surprisePercent": {
+                "raw": 0.0082
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -823,14 +2423,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 38
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 254.8569
+          },
+          "targetLowPrice": {
+            "raw": 145
+          },
+          "targetHighPrice": {
+            "raw": 370
+          },
+          "grossMargins": {
+            "raw": 0.5253
+          },
+          "operatingMargins": {
+            "raw": 0.18
+          },
+          "revenueGrowth": {
+            "raw": 0.521
+          },
+          "targetMedianPrice": {
+            "raw": 250
+          }
+        },
+        "_fund": {
+          "pe": 100.7125,
+          "fpe": 18.6217,
+          "peg": null,
+          "ps": 13.7605,
+          "pb": 7.421,
+          "eps_ttm": 1.6,
+          "eps_cur_q": 1.47227,
+          "eps_next_q": 1.70104,
+          "eps_cur_y": 4.3438,
+          "eps_next_y": 8.6533,
+          "rev_yoy": 0.521,
+          "rev_fwd": 0.8011,
+          "gross_margin": 0.5253,
+          "operating_margin": 0.18,
+          "hist_avg_pe": 136.9,
+          "target_mean": 254.8569,
+          "target_low": 145,
+          "target_high": 370,
+          "target_median": 250,
+          "n_analysts": 38,
+          "prev_close": 161.53
         }
       },
       "fetched_at": 1798054809900
@@ -838,7 +2476,162 @@
     "AAOI": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": -0.31
+              },
+              "epsEstimate": {
+                "raw": -0.29
+              },
+              "surprisePercent": {
+                "raw": -0.0598
+              },
+              "quarter": {
+                "fmt": "2024 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -0.28
+              },
+              "epsEstimate": {
+                "raw": -0.29
+              },
+              "surprisePercent": {
+                "raw": 0.0427
+              },
+              "quarter": {
+                "fmt": "2024 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -0.21
+              },
+              "epsEstimate": {
+                "raw": -0.17
+              },
+              "surprisePercent": {
+                "raw": -0.2537
+              },
+              "quarter": {
+                "fmt": "2024 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -0.02
+              },
+              "epsEstimate": {
+                "raw": -0.02
+              },
+              "surprisePercent": {
+                "raw": -0.1429
+              },
+              "quarter": {
+                "fmt": "2025 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -0.02
+              },
+              "epsEstimate": {
+                "raw": -0.04
+              },
+              "surprisePercent": {
+                "raw": 0.4667
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -0.16
+              },
+              "epsEstimate": {
+                "raw": -0.07
+              },
+              "surprisePercent": {
+                "raw": -1.1622
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -0.09
+              },
+              "epsEstimate": {
+                "raw": -0.09
+              },
+              "surprisePercent": {
+                "raw": -0.0227
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -0.01
+              },
+              "epsEstimate": {
+                "raw": -0.11
+              },
+              "surprisePercent": {
+                "raw": 0.9107
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -0.07
+              },
+              "epsEstimate": {
+                "raw": -0.05
+              },
+              "surprisePercent": {
+                "raw": -0.4484
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.06
+              },
+              "epsEstimate": {
+                "raw": 0.02
+              },
+              "surprisePercent": {
+                "raw": 3
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.17
+              },
+              "epsEstimate": {
+                "raw": 0.14
+              },
+              "surprisePercent": {
+                "raw": 0.1861
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -846,14 +2639,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 6
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 97
+          },
+          "targetLowPrice": {
+            "raw": 37
+          },
+          "targetHighPrice": {
+            "raw": 165
+          },
+          "grossMargins": {
+            "raw": 0.288
+          },
+          "operatingMargins": {
+            "raw": -0.0678
+          },
+          "revenueGrowth": {
+            "raw": 1.275
+          },
+          "targetMedianPrice": {
+            "raw": 107.5
+          }
+        },
+        "_fund": {
+          "pe": null,
+          "fpe": 8.9685,
+          "peg": null,
+          "ps": 3.8096,
+          "pb": 1.2576,
+          "eps_ttm": -0.38,
+          "eps_cur_q": 0.50857,
+          "eps_next_q": 0.57,
+          "eps_cur_y": 0.7014,
+          "eps_next_y": 3.4967,
+          "rev_yoy": 1.275,
+          "rev_fwd": 1.3784,
+          "gross_margin": 0.288,
+          "operating_margin": -0.0678,
+          "hist_avg_pe": null,
+          "target_mean": 97,
+          "target_low": 37,
+          "target_high": 165,
+          "target_median": 107.5,
+          "n_analysts": 6,
+          "prev_close": 31.65
         }
       },
       "fetched_at": 1798054809900
@@ -861,7 +2692,148 @@
     "AVGO": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": 1.1
+              },
+              "epsEstimate": {
+                "raw": 1.08
+              },
+              "surprisePercent": {
+                "raw": 0.0108
+              },
+              "quarter": {
+                "fmt": "2024 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.24
+              },
+              "epsEstimate": {
+                "raw": 1.21
+              },
+              "surprisePercent": {
+                "raw": 0.0279
+              },
+              "quarter": {
+                "fmt": "2024 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.42
+              },
+              "epsEstimate": {
+                "raw": 1.39
+              },
+              "surprisePercent": {
+                "raw": 0.0204
+              },
+              "quarter": {
+                "fmt": "2024 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.6
+              },
+              "epsEstimate": {
+                "raw": 1.51
+              },
+              "surprisePercent": {
+                "raw": 0.0611
+              },
+              "quarter": {
+                "fmt": "2025 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.58
+              },
+              "epsEstimate": {
+                "raw": 1.57
+              },
+              "surprisePercent": {
+                "raw": 0.0059
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.69
+              },
+              "epsEstimate": {
+                "raw": 1.66
+              },
+              "surprisePercent": {
+                "raw": 0.016
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.95
+              },
+              "epsEstimate": {
+                "raw": 1.87
+              },
+              "surprisePercent": {
+                "raw": 0.0438
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.05
+              },
+              "epsEstimate": {
+                "raw": 2.02
+              },
+              "surprisePercent": {
+                "raw": 0.0132
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.44
+              },
+              "epsEstimate": {
+                "raw": 2.4
+              },
+              "surprisePercent": {
+                "raw": 0.0174
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 3.91
+              },
+              "epsEstimate": {
+                "raw": 3.83
+              },
+              "surprisePercent": {
+                "raw": 0.0214
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -869,14 +2841,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 47
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 502.0651
+          },
+          "targetLowPrice": {
+            "raw": 350
+          },
+          "targetHighPrice": {
+            "raw": 690
+          },
+          "grossMargins": {
+            "raw": 0.7415
+          },
+          "operatingMargins": {
+            "raw": 0.5174
+          },
+          "revenueGrowth": {
+            "raw": 0.967
+          },
+          "targetMedianPrice": {
+            "raw": 490
+          }
+        },
+        "_fund": {
+          "pe": 42.515,
+          "fpe": 12.8476,
+          "peg": null,
+          "ps": 17.7748,
+          "pb": 16.8339,
+          "eps_ttm": 9.31,
+          "eps_cur_q": 3.82818,
+          "eps_next_q": 4.62332,
+          "eps_cur_y": 19.7517,
+          "eps_next_y": 30.8086,
+          "rev_yoy": 0.967,
+          "rev_fwd": 0.5648,
+          "gross_margin": 0.7415,
+          "operating_margin": 0.5174,
+          "hist_avg_pe": 141.97,
+          "target_mean": 502.0651,
+          "target_low": 350,
+          "target_high": 690,
+          "target_median": 490,
+          "n_analysts": 47,
+          "prev_close": 388.94
         }
       },
       "fetched_at": 1798054809900
@@ -884,7 +2894,162 @@
     "NOK": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": 0.1
+              },
+              "epsEstimate": {
+                "raw": 0.06
+              },
+              "surprisePercent": {
+                "raw": 0.5643
+              },
+              "quarter": {
+                "fmt": "2024 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.07
+              },
+              "epsEstimate": {
+                "raw": 0.05
+              },
+              "surprisePercent": {
+                "raw": 0.3887
+              },
+              "quarter": {
+                "fmt": "2024 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.07
+              },
+              "epsEstimate": {
+                "raw": 0.07
+              },
+              "surprisePercent": {
+                "raw": -0.1182
+              },
+              "quarter": {
+                "fmt": "2024 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.19
+              },
+              "epsEstimate": {
+                "raw": 0.14
+              },
+              "surprisePercent": {
+                "raw": 0.3886
+              },
+              "quarter": {
+                "fmt": "2025 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.03
+              },
+              "epsEstimate": {
+                "raw": 0.05
+              },
+              "surprisePercent": {
+                "raw": -0.3461
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.05
+              },
+              "epsEstimate": {
+                "raw": 0.06
+              },
+              "surprisePercent": {
+                "raw": -0.2746
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.07
+              },
+              "epsEstimate": {
+                "raw": 0.06
+              },
+              "surprisePercent": {
+                "raw": 0.2603
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.19
+              },
+              "epsEstimate": {
+                "raw": 0.17
+              },
+              "surprisePercent": {
+                "raw": 0.1533
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.06
+              },
+              "epsEstimate": {
+                "raw": 0.05
+              },
+              "surprisePercent": {
+                "raw": 0.0702
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.08
+              },
+              "epsEstimate": {
+                "raw": 0.07
+              },
+              "surprisePercent": {
+                "raw": 0.1712
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.1
+              },
+              "epsEstimate": {
+                "raw": 0.07
+              },
+              "surprisePercent": {
+                "raw": 0.3692
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -892,14 +3057,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 12
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 13.9083
+          },
+          "targetLowPrice": {
+            "raw": 8.4
+          },
+          "targetHighPrice": {
+            "raw": 20.5
+          },
+          "grossMargins": {
+            "raw": 0.4543
+          },
+          "operatingMargins": {
+            "raw": 0.0989
+          },
+          "revenueGrowth": {
+            "raw": 0.097
+          },
+          "targetMedianPrice": {
+            "raw": 13.65
+          }
+        },
+        "_fund": {
+          "pe": 48.4412,
+          "fpe": 17.1338,
+          "peg": null,
+          "ps": 2.2353,
+          "pb": 1.9532,
+          "eps_ttm": 0.17,
+          "eps_cur_q": 0.1699,
+          "eps_next_q": 0.0841,
+          "eps_cur_y": 0.4153,
+          "eps_next_y": 0.4806,
+          "rev_yoy": 0.097,
+          "rev_fwd": 0.082100004,
+          "gross_margin": 0.4543,
+          "operating_margin": 0.0989,
+          "hist_avg_pe": 179.93,
+          "target_mean": 13.9083,
+          "target_low": 8.4,
+          "target_high": 20.5,
+          "target_median": 13.65,
+          "n_analysts": 12,
+          "prev_close": 8.16
         }
       },
       "fetched_at": 1798054809900
@@ -923,6 +3126,29 @@
           "grossMargins": null,
           "operatingMargins": null,
           "revenueGrowth": null
+        },
+        "_fund": {
+          "pe": null,
+          "fpe": null,
+          "peg": null,
+          "ps": null,
+          "pb": null,
+          "eps_ttm": null,
+          "eps_cur_q": null,
+          "eps_next_q": null,
+          "eps_cur_y": null,
+          "eps_next_y": null,
+          "rev_yoy": null,
+          "rev_fwd": null,
+          "gross_margin": null,
+          "operating_margin": null,
+          "hist_avg_pe": null,
+          "target_mean": null,
+          "target_low": null,
+          "target_high": null,
+          "target_median": null,
+          "n_analysts": null,
+          "prev_close": 20.79
         }
       },
       "fetched_at": 1798054809900
@@ -946,6 +3172,29 @@
           "grossMargins": null,
           "operatingMargins": null,
           "revenueGrowth": null
+        },
+        "_fund": {
+          "pe": null,
+          "fpe": null,
+          "peg": null,
+          "ps": null,
+          "pb": null,
+          "eps_ttm": null,
+          "eps_cur_q": null,
+          "eps_next_q": null,
+          "eps_cur_y": null,
+          "eps_next_y": null,
+          "rev_yoy": null,
+          "rev_fwd": null,
+          "gross_margin": null,
+          "operating_margin": null,
+          "hist_avg_pe": null,
+          "target_mean": null,
+          "target_low": null,
+          "target_high": null,
+          "target_median": null,
+          "n_analysts": null,
+          "prev_close": 14.53
         }
       },
       "fetched_at": 1798054809900
@@ -969,6 +3218,29 @@
           "grossMargins": null,
           "operatingMargins": null,
           "revenueGrowth": null
+        },
+        "_fund": {
+          "pe": null,
+          "fpe": null,
+          "peg": null,
+          "ps": null,
+          "pb": null,
+          "eps_ttm": null,
+          "eps_cur_q": null,
+          "eps_next_q": null,
+          "eps_cur_y": null,
+          "eps_next_y": null,
+          "rev_yoy": null,
+          "rev_fwd": null,
+          "gross_margin": null,
+          "operating_margin": null,
+          "hist_avg_pe": null,
+          "target_mean": null,
+          "target_low": null,
+          "target_high": null,
+          "target_median": null,
+          "n_analysts": null,
+          "prev_close": null
         }
       },
       "fetched_at": 1798054809900
@@ -976,7 +3248,162 @@
     "SUI": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": -0.22
+              },
+              "epsEstimate": {
+                "raw": -0.2
+              },
+              "surprisePercent": {
+                "raw": -0.0951
+              },
+              "quarter": {
+                "fmt": "2024 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.59
+              },
+              "epsEstimate": {
+                "raw": 0.65
+              },
+              "surprisePercent": {
+                "raw": -0.0907
+              },
+              "quarter": {
+                "fmt": "2024 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.94
+              },
+              "epsEstimate": {
+                "raw": 1.26
+              },
+              "surprisePercent": {
+                "raw": -0.2556
+              },
+              "quarter": {
+                "fmt": "2024 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -0.15
+              },
+              "epsEstimate": {
+                "raw": 0.05
+              },
+              "surprisePercent": {
+                "raw": -4.2971
+              },
+              "quarter": {
+                "fmt": "2025 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.02
+              },
+              "epsEstimate": {
+                "raw": 0.08
+              },
+              "surprisePercent": {
+                "raw": -0.7428
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.82
+              },
+              "epsEstimate": {
+                "raw": 0.67
+              },
+              "surprisePercent": {
+                "raw": 0.2168
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.74
+              },
+              "epsEstimate": {
+                "raw": 1.15
+              },
+              "surprisePercent": {
+                "raw": 0.5172
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.12
+              },
+              "epsEstimate": {
+                "raw": 0.42
+              },
+              "surprisePercent": {
+                "raw": 1.6835
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.17
+              },
+              "epsEstimate": {
+                "raw": 0.23
+              },
+              "surprisePercent": {
+                "raw": -0.2585
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.69
+              },
+              "epsEstimate": {
+                "raw": 0.48
+              },
+              "surprisePercent": {
+                "raw": 0.4407
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.16
+              },
+              "epsEstimate": {
+                "raw": 1.14
+              },
+              "surprisePercent": {
+                "raw": 0.0177
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -984,14 +3411,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 19
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 134.7895
+          },
+          "targetLowPrice": {
+            "raw": 116
+          },
+          "targetHighPrice": {
+            "raw": 155
+          },
+          "grossMargins": {
+            "raw": 0.5361
+          },
+          "operatingMargins": {
+            "raw": 0.2124
+          },
+          "revenueGrowth": {
+            "raw": 0.008
+          },
+          "targetMedianPrice": {
+            "raw": 135
+          }
+        },
+        "_fund": {
+          "pe": 49.284,
+          "fpe": 44.6691,
+          "peg": null,
+          "ps": 6.5443,
+          "pb": 2.8294,
+          "eps_ttm": 2.5,
+          "eps_cur_q": 0.37913,
+          "eps_next_q": 0.38,
+          "eps_cur_y": 2.1991,
+          "eps_next_y": 2.7583,
+          "rev_yoy": 0.008,
+          "rev_fwd": -0.0034999999,
+          "gross_margin": 0.5361,
+          "operating_margin": 0.2124,
+          "hist_avg_pe": 696.43,
+          "target_mean": 134.7895,
+          "target_low": 116,
+          "target_high": 155,
+          "target_median": 135,
+          "n_analysts": 19,
+          "prev_close": 122.42
         }
       },
       "fetched_at": 1798054809900
@@ -999,7 +3464,148 @@
     "SOL": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": 0.05
+              },
+              "epsEstimate": {
+                "raw": 0.08
+              },
+              "surprisePercent": {
+                "raw": -0.2925
+              },
+              "quarter": {
+                "fmt": "2023 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.14
+              },
+              "epsEstimate": {
+                "raw": 0.1
+              },
+              "surprisePercent": {
+                "raw": 0.3549
+              },
+              "quarter": {
+                "fmt": "2023 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -0.17
+              },
+              "epsEstimate": {
+                "raw": 0.07
+              },
+              "surprisePercent": {
+                "raw": -3.4286
+              },
+              "quarter": {
+                "fmt": "2023 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -0.15
+              },
+              "epsEstimate": {
+                "raw": null
+              },
+              "surprisePercent": {
+                "raw": -59
+              },
+              "quarter": {
+                "fmt": "2024 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -0.02
+              },
+              "epsEstimate": {
+                "raw": null
+              },
+              "surprisePercent": {
+                "raw": null
+              },
+              "quarter": {
+                "fmt": "2024 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.01
+              },
+              "epsEstimate": {
+                "raw": 0.07
+              },
+              "surprisePercent": {
+                "raw": -0.8571
+              },
+              "quarter": {
+                "fmt": "2024 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.09
+              },
+              "epsEstimate": {
+                "raw": 0.09
+              },
+              "surprisePercent": {
+                "raw": 0.0384
+              },
+              "quarter": {
+                "fmt": "2024 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -0.23
+              },
+              "epsEstimate": {
+                "raw": 0.08
+              },
+              "surprisePercent": {
+                "raw": -3.875
+              },
+              "quarter": {
+                "fmt": "2025 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.03
+              },
+              "epsEstimate": {
+                "raw": -0.03
+              },
+              "surprisePercent": {
+                "raw": 2
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.56
+              },
+              "epsEstimate": {
+                "raw": null
+              },
+              "surprisePercent": {
+                "raw": 113.12
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -1015,6 +3621,29 @@
           "grossMargins": null,
           "operatingMargins": null,
           "revenueGrowth": null
+        },
+        "_fund": {
+          "pe": null,
+          "fpe": null,
+          "peg": null,
+          "ps": null,
+          "pb": null,
+          "eps_ttm": null,
+          "eps_cur_q": null,
+          "eps_next_q": null,
+          "eps_cur_y": null,
+          "eps_next_y": null,
+          "rev_yoy": null,
+          "rev_fwd": null,
+          "gross_margin": null,
+          "operating_margin": null,
+          "hist_avg_pe": null,
+          "target_mean": null,
+          "target_low": null,
+          "target_high": null,
+          "target_median": null,
+          "n_analysts": null,
+          "prev_close": null
         }
       },
       "fetched_at": 1798054809900
@@ -1022,7 +3651,162 @@
     "COHR": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": 0.53
+              },
+              "epsEstimate": {
+                "raw": 0.42
+              },
+              "surprisePercent": {
+                "raw": 0.2562
+              },
+              "quarter": {
+                "fmt": "2024 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.61
+              },
+              "epsEstimate": {
+                "raw": 0.6
+              },
+              "surprisePercent": {
+                "raw": 0.0218
+              },
+              "quarter": {
+                "fmt": "2024 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.74
+              },
+              "epsEstimate": {
+                "raw": 0.61
+              },
+              "surprisePercent": {
+                "raw": 0.2052
+              },
+              "quarter": {
+                "fmt": "2024 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.95
+              },
+              "epsEstimate": {
+                "raw": 0.67
+              },
+              "surprisePercent": {
+                "raw": 0.4104
+              },
+              "quarter": {
+                "fmt": "2025 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.91
+              },
+              "epsEstimate": {
+                "raw": 0.86
+              },
+              "surprisePercent": {
+                "raw": 0.0624
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1
+              },
+              "epsEstimate": {
+                "raw": 0.92
+              },
+              "surprisePercent": {
+                "raw": 0.087
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.16
+              },
+              "epsEstimate": {
+                "raw": 1.04
+              },
+              "surprisePercent": {
+                "raw": 0.1127
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.29
+              },
+              "epsEstimate": {
+                "raw": 1.21
+              },
+              "surprisePercent": {
+                "raw": 0.0682
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.41
+              },
+              "epsEstimate": {
+                "raw": 1.39
+              },
+              "surprisePercent": {
+                "raw": 0.0112
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.74
+              },
+              "epsEstimate": {
+                "raw": 1.62
+              },
+              "surprisePercent": {
+                "raw": 0.076
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.09
+              },
+              "epsEstimate": {
+                "raw": 1.97
+              },
+              "surprisePercent": {
+                "raw": 0.0599
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -1030,14 +3814,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 26
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 368.9601
+          },
+          "targetLowPrice": {
+            "raw": 228
+          },
+          "targetHighPrice": {
+            "raw": 524.9623
+          },
+          "grossMargins": {
+            "raw": 0.3816
+          },
+          "operatingMargins": {
+            "raw": 0.1411
+          },
+          "revenueGrowth": {
+            "raw": 0.499
+          },
+          "targetMedianPrice": {
+            "raw": 350
+          }
+        },
+        "_fund": {
+          "pe": 60.3602,
+          "fpe": 16.1336,
+          "peg": null,
+          "ps": 6.3448,
+          "pb": 4.4274,
+          "eps_ttm": 4.22,
+          "eps_cur_q": 2.40333,
+          "eps_next_q": 2.74732,
+          "eps_cur_y": 10.3561,
+          "eps_next_y": 15.7881,
+          "rev_yoy": 0.499,
+          "rev_fwd": 0.3946,
+          "gross_margin": 0.3816,
+          "operating_margin": 0.1411,
+          "hist_avg_pe": 124.91,
+          "target_mean": 368.9601,
+          "target_low": 228,
+          "target_high": 524.9623,
+          "target_median": 350,
+          "n_analysts": 26,
+          "prev_close": 248.63
         }
       },
       "fetched_at": 1798054809900
@@ -1061,6 +3883,29 @@
           "grossMargins": null,
           "operatingMargins": null,
           "revenueGrowth": null
+        },
+        "_fund": {
+          "pe": null,
+          "fpe": null,
+          "peg": null,
+          "ps": null,
+          "pb": null,
+          "eps_ttm": null,
+          "eps_cur_q": null,
+          "eps_next_q": null,
+          "eps_cur_y": null,
+          "eps_next_y": null,
+          "rev_yoy": null,
+          "rev_fwd": null,
+          "gross_margin": null,
+          "operating_margin": null,
+          "hist_avg_pe": null,
+          "target_mean": null,
+          "target_low": null,
+          "target_high": null,
+          "target_median": null,
+          "n_analysts": null,
+          "prev_close": 5.16
         }
       },
       "fetched_at": 1798054809900
@@ -1084,6 +3929,29 @@
           "grossMargins": null,
           "operatingMargins": null,
           "revenueGrowth": null
+        },
+        "_fund": {
+          "pe": 36.5351,
+          "fpe": null,
+          "peg": null,
+          "ps": null,
+          "pb": null,
+          "eps_ttm": null,
+          "eps_cur_q": null,
+          "eps_next_q": null,
+          "eps_cur_y": null,
+          "eps_next_y": null,
+          "rev_yoy": null,
+          "rev_fwd": null,
+          "gross_margin": null,
+          "operating_margin": null,
+          "hist_avg_pe": null,
+          "target_mean": null,
+          "target_low": null,
+          "target_high": null,
+          "target_median": null,
+          "n_analysts": null,
+          "prev_close": 40.5
         }
       },
       "fetched_at": 1798054809900
@@ -1107,6 +3975,29 @@
           "grossMargins": null,
           "operatingMargins": null,
           "revenueGrowth": null
+        },
+        "_fund": {
+          "pe": 56.2846,
+          "fpe": null,
+          "peg": null,
+          "ps": null,
+          "pb": null,
+          "eps_ttm": null,
+          "eps_cur_q": null,
+          "eps_next_q": null,
+          "eps_cur_y": null,
+          "eps_next_y": null,
+          "rev_yoy": null,
+          "rev_fwd": null,
+          "gross_margin": null,
+          "operating_margin": null,
+          "hist_avg_pe": null,
+          "target_mean": null,
+          "target_low": null,
+          "target_high": null,
+          "target_median": null,
+          "n_analysts": null,
+          "prev_close": 40.815
         }
       },
       "fetched_at": 1798054809900
@@ -1114,7 +4005,162 @@
     "META": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": 4.71
+              },
+              "epsEstimate": {
+                "raw": 4.36
+              },
+              "surprisePercent": {
+                "raw": 0.0811
+              },
+              "quarter": {
+                "fmt": "2024 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 5.16
+              },
+              "epsEstimate": {
+                "raw": 4.76
+              },
+              "surprisePercent": {
+                "raw": 0.0845
+              },
+              "quarter": {
+                "fmt": "2024 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 6.03
+              },
+              "epsEstimate": {
+                "raw": 5.3
+              },
+              "surprisePercent": {
+                "raw": 0.1386
+              },
+              "quarter": {
+                "fmt": "2024 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 8.02
+              },
+              "epsEstimate": {
+                "raw": 6.74
+              },
+              "surprisePercent": {
+                "raw": 0.19
+              },
+              "quarter": {
+                "fmt": "2025 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 6.43
+              },
+              "epsEstimate": {
+                "raw": 5.21
+              },
+              "surprisePercent": {
+                "raw": 0.2353
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 7.14
+              },
+              "epsEstimate": {
+                "raw": 5.86
+              },
+              "surprisePercent": {
+                "raw": 0.2182
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 7.25
+              },
+              "epsEstimate": {
+                "raw": 6.67
+              },
+              "surprisePercent": {
+                "raw": 0.0866
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 8.88
+              },
+              "epsEstimate": {
+                "raw": 8.22
+              },
+              "surprisePercent": {
+                "raw": 0.08
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 7.31
+              },
+              "epsEstimate": {
+                "raw": 6.82
+              },
+              "surprisePercent": {
+                "raw": 0.072
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 6.18
+              },
+              "epsEstimate": {
+                "raw": 7.22
+              },
+              "surprisePercent": {
+                "raw": -0.1442
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 3.83
+              },
+              "epsEstimate": {
+                "raw": 5.42
+              },
+              "surprisePercent": {
+                "raw": -0.2933
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -1122,14 +4168,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 59
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 840.8834
+          },
+          "targetLowPrice": {
+            "raw": 685
+          },
+          "targetHighPrice": {
+            "raw": 1050
+          },
+          "grossMargins": {
+            "raw": 0.8103
+          },
+          "operatingMargins": {
+            "raw": 0.3778
+          },
+          "revenueGrowth": {
+            "raw": 0.261
+          },
+          "targetMedianPrice": {
+            "raw": 850
+          }
+        },
+        "_fund": {
+          "pe": 24.8908,
+          "fpe": 20.5172,
+          "peg": null,
+          "ps": 7.7188,
+          "pb": 6.8459,
+          "eps_ttm": 29.31,
+          "eps_cur_q": 8.32055,
+          "eps_next_q": 7.58539,
+          "eps_cur_y": 29.3577,
+          "eps_next_y": 35.558,
+          "rev_yoy": 0.261,
+          "rev_fwd": 0.2199,
+          "gross_margin": 0.8103,
+          "operating_margin": 0.3778,
+          "hist_avg_pe": 129.84,
+          "target_mean": 840.8834,
+          "target_low": 685,
+          "target_high": 1050,
+          "target_median": 850,
+          "n_analysts": 59,
+          "prev_close": 732.04
         }
       },
       "fetched_at": 1798054809900
@@ -1153,6 +4237,29 @@
           "grossMargins": null,
           "operatingMargins": null,
           "revenueGrowth": null
+        },
+        "_fund": {
+          "pe": 44.7872,
+          "fpe": null,
+          "peg": null,
+          "ps": null,
+          "pb": null,
+          "eps_ttm": null,
+          "eps_cur_q": null,
+          "eps_next_q": null,
+          "eps_cur_y": null,
+          "eps_next_y": null,
+          "rev_yoy": null,
+          "rev_fwd": null,
+          "gross_margin": null,
+          "operating_margin": null,
+          "hist_avg_pe": null,
+          "target_mean": null,
+          "target_low": null,
+          "target_high": null,
+          "target_median": null,
+          "n_analysts": null,
+          "prev_close": 3.85
         }
       },
       "fetched_at": 1798054809900
@@ -1176,6 +4283,29 @@
           "grossMargins": null,
           "operatingMargins": null,
           "revenueGrowth": null
+        },
+        "_fund": {
+          "pe": null,
+          "fpe": null,
+          "peg": null,
+          "ps": null,
+          "pb": null,
+          "eps_ttm": null,
+          "eps_cur_q": null,
+          "eps_next_q": null,
+          "eps_cur_y": null,
+          "eps_next_y": null,
+          "rev_yoy": null,
+          "rev_fwd": null,
+          "gross_margin": null,
+          "operating_margin": null,
+          "hist_avg_pe": null,
+          "target_mean": null,
+          "target_low": null,
+          "target_high": null,
+          "target_median": null,
+          "n_analysts": null,
+          "prev_close": 9.21
         }
       },
       "fetched_at": 1798054809900
@@ -1183,7 +4313,162 @@
     "GOOGL": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": 1.89
+              },
+              "epsEstimate": {
+                "raw": 1.51
+              },
+              "surprisePercent": {
+                "raw": 0.2558
+              },
+              "quarter": {
+                "fmt": "2024 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.89
+              },
+              "epsEstimate": {
+                "raw": 1.84
+              },
+              "surprisePercent": {
+                "raw": 0.0254
+              },
+              "quarter": {
+                "fmt": "2024 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.12
+              },
+              "epsEstimate": {
+                "raw": 1.85
+              },
+              "surprisePercent": {
+                "raw": 0.1483
+              },
+              "quarter": {
+                "fmt": "2024 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.15
+              },
+              "epsEstimate": {
+                "raw": 2.13
+              },
+              "surprisePercent": {
+                "raw": 0.0118
+              },
+              "quarter": {
+                "fmt": "2025 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.81
+              },
+              "epsEstimate": {
+                "raw": 2.01
+              },
+              "surprisePercent": {
+                "raw": 0.3984
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.31
+              },
+              "epsEstimate": {
+                "raw": 2.19
+              },
+              "surprisePercent": {
+                "raw": 0.0567
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.87
+              },
+              "epsEstimate": {
+                "raw": 2.26
+              },
+              "surprisePercent": {
+                "raw": 0.2688
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.82
+              },
+              "epsEstimate": {
+                "raw": 2.64
+              },
+              "surprisePercent": {
+                "raw": 0.0701
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 5.11
+              },
+              "epsEstimate": {
+                "raw": 2.67
+              },
+              "surprisePercent": {
+                "raw": 0.9159
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 9.11
+              },
+              "epsEstimate": {
+                "raw": 2.9
+              },
+              "surprisePercent": {
+                "raw": 2.1423
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.12
+              },
+              "epsEstimate": {
+                "raw": 3.01
+              },
+              "surprisePercent": {
+                "raw": -0.2954
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -1191,14 +4476,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 56
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 391.7647
+          },
+          "targetLowPrice": {
+            "raw": 300
+          },
+          "targetHighPrice": {
+            "raw": 500
+          },
+          "grossMargins": {
+            "raw": 0.6086
+          },
+          "operatingMargins": {
+            "raw": 0.3332
+          },
+          "revenueGrowth": {
+            "raw": 0.247
+          },
+          "targetMedianPrice": {
+            "raw": 388.5
+          }
+        },
+        "_fund": {
+          "pe": 14.9348,
+          "fpe": 18.7481,
+          "peg": null,
+          "ps": 7.5338,
+          "pb": 5.3814,
+          "eps_ttm": 19.33,
+          "eps_cur_q": 3.18678,
+          "eps_next_q": 3.32375,
+          "eps_cur_y": 12.8696,
+          "eps_next_y": 15.3984,
+          "rev_yoy": 0.247,
+          "rev_fwd": 0.2789,
+          "gross_margin": 0.6086,
+          "operating_margin": 0.3332,
+          "hist_avg_pe": 22.79,
+          "target_mean": 391.7647,
+          "target_low": 300,
+          "target_high": 500,
+          "target_median": 388.5,
+          "n_analysts": 56,
+          "prev_close": 289.92
         }
       },
       "fetched_at": 1798054809900
@@ -1206,7 +4529,162 @@
     "005930.KS": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": 975
+              },
+              "epsEstimate": {
+                "raw": 743.09
+              },
+              "surprisePercent": {
+                "raw": 0.3121
+              },
+              "quarter": {
+                "fmt": "2024 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1419
+              },
+              "epsEstimate": {
+                "raw": 1152.07
+              },
+              "surprisePercent": {
+                "raw": 0.2317
+              },
+              "quarter": {
+                "fmt": "2024 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1440
+              },
+              "epsEstimate": {
+                "raw": 1355.66
+              },
+              "surprisePercent": {
+                "raw": 0.0622
+              },
+              "quarter": {
+                "fmt": "2024 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1116
+              },
+              "epsEstimate": {
+                "raw": 1004.54
+              },
+              "surprisePercent": {
+                "raw": 0.111
+              },
+              "quarter": {
+                "fmt": "2025 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1192
+              },
+              "epsEstimate": {
+                "raw": 720.41
+              },
+              "surprisePercent": {
+                "raw": 0.6546
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 737
+              },
+              "epsEstimate": {
+                "raw": 764.87
+              },
+              "surprisePercent": {
+                "raw": -0.0364
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1802
+              },
+              "epsEstimate": {
+                "raw": 1436.08
+              },
+              "surprisePercent": {
+                "raw": 0.2548
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2909
+              },
+              "epsEstimate": {
+                "raw": 2361.26
+              },
+              "surprisePercent": {
+                "raw": 0.232
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 7123
+              },
+              "epsEstimate": {
+                "raw": 5089.38
+              },
+              "surprisePercent": {
+                "raw": 0.3996
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 10849
+              },
+              "epsEstimate": {
+                "raw": 11032.47
+              },
+              "surprisePercent": {
+                "raw": -0.0166
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 11462
+              },
+              "epsEstimate": {
+                "raw": 13710.03
+              },
+              "surprisePercent": {
+                "raw": -0.164
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -1214,14 +4692,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 36
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 422388.88
+          },
+          "targetLowPrice": {
+            "raw": 213000
+          },
+          "targetHighPrice": {
+            "raw": 690000
+          },
+          "grossMargins": {
+            "raw": 0.6405
+          },
+          "operatingMargins": {
+            "raw": 0.4613
+          },
+          "revenueGrowth": {
+            "raw": 1.269
+          },
+          "targetMedianPrice": {
+            "raw": 415000
+          }
+        },
+        "_fund": {
+          "pe": null,
+          "fpe": 2.4034,
+          "peg": null,
+          "ps": 1.9805,
+          "pb": null,
+          "eps_ttm": null,
+          "eps_cur_q": 16346.678,
+          "eps_next_q": 16848.465,
+          "eps_cur_y": 47368.37,
+          "eps_next_y": null,
+          "rev_yoy": 1.269,
+          "rev_fwd": 0.3839,
+          "gross_margin": 0.6405,
+          "operating_margin": 0.4613,
+          "hist_avg_pe": 37.69,
+          "target_mean": 422388.88,
+          "target_low": 213000,
+          "target_high": 690000,
+          "target_median": 415000,
+          "n_analysts": 36,
+          "prev_close": 178900
         }
       },
       "fetched_at": 1798054809900
@@ -1229,7 +4745,92 @@
     "CRCL": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": 1.12
+              },
+              "epsEstimate": {
+                "raw": -0.16
+              },
+              "surprisePercent": {
+                "raw": 8.1392
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.82
+              },
+              "epsEstimate": {
+                "raw": 0.22
+              },
+              "surprisePercent": {
+                "raw": 2.7002
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.56
+              },
+              "epsEstimate": {
+                "raw": 0.25
+              },
+              "surprisePercent": {
+                "raw": 1.2892
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.21
+              },
+              "epsEstimate": {
+                "raw": 0.18
+              },
+              "surprisePercent": {
+                "raw": 0.1858
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.18
+              },
+              "epsEstimate": {
+                "raw": 0.16
+              },
+              "surprisePercent": {
+                "raw": 0.1361
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.84
+              },
+              "epsEstimate": {
+                "raw": 0.39
+              },
+              "surprisePercent": {
+                "raw": 1.1504
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -1237,14 +4838,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 26
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 86.7992
+          },
+          "targetLowPrice": {
+            "raw": 34
+          },
+          "targetHighPrice": {
+            "raw": 243
+          },
+          "grossMargins": {
+            "raw": 0.2658
+          },
+          "operatingMargins": {
+            "raw": 0.1131
+          },
+          "revenueGrowth": {
+            "raw": 0.169
+          },
+          "targetMedianPrice": {
+            "raw": 68
+          }
+        },
+        "_fund": {
+          "pe": 27.9518,
+          "fpe": 37.6175,
+          "peg": null,
+          "ps": 3.928,
+          "pb": 3.0763,
+          "eps_ttm": 1.66,
+          "eps_cur_q": 0.07386,
+          "eps_next_q": 0.24802,
+          "eps_cur_y": 1.362,
+          "eps_next_y": 1.2335,
+          "rev_yoy": 0.169,
+          "rev_fwd": 0.21200001,
+          "gross_margin": 0.2658,
+          "operating_margin": 0.1131,
+          "hist_avg_pe": 55.03,
+          "target_mean": 86.7992,
+          "target_low": 34,
+          "target_high": 243,
+          "target_median": 68,
+          "n_analysts": 26,
+          "prev_close": 46.59
         }
       },
       "fetched_at": 1798054809900
@@ -1268,6 +4907,29 @@
           "grossMargins": null,
           "operatingMargins": null,
           "revenueGrowth": null
+        },
+        "_fund": {
+          "pe": null,
+          "fpe": null,
+          "peg": null,
+          "ps": null,
+          "pb": null,
+          "eps_ttm": null,
+          "eps_cur_q": null,
+          "eps_next_q": null,
+          "eps_cur_y": null,
+          "eps_next_y": null,
+          "rev_yoy": null,
+          "rev_fwd": null,
+          "gross_margin": null,
+          "operating_margin": null,
+          "hist_avg_pe": null,
+          "target_mean": null,
+          "target_low": null,
+          "target_high": null,
+          "target_median": null,
+          "n_analysts": null,
+          "prev_close": 5.74
         }
       },
       "fetched_at": 1798054809900
@@ -1291,6 +4953,29 @@
           "grossMargins": null,
           "operatingMargins": null,
           "revenueGrowth": null
+        },
+        "_fund": {
+          "pe": null,
+          "fpe": null,
+          "peg": null,
+          "ps": null,
+          "pb": null,
+          "eps_ttm": null,
+          "eps_cur_q": null,
+          "eps_next_q": null,
+          "eps_cur_y": null,
+          "eps_next_y": null,
+          "rev_yoy": null,
+          "rev_fwd": null,
+          "gross_margin": null,
+          "operating_margin": null,
+          "hist_avg_pe": null,
+          "target_mean": null,
+          "target_low": null,
+          "target_high": null,
+          "target_median": null,
+          "n_analysts": null,
+          "prev_close": 3.79
         }
       },
       "fetched_at": 1798054809900
@@ -1298,7 +4983,78 @@
     "BMNR": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": 16.01
+              },
+              "epsEstimate": {
+                "raw": -0.1
+              },
+              "surprisePercent": {
+                "raw": 161.1
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -0.19
+              },
+              "epsEstimate": {
+                "raw": 0.15
+              },
+              "surprisePercent": {
+                "raw": -2.2907
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -0.08
+              },
+              "epsEstimate": {
+                "raw": 0.17
+              },
+              "surprisePercent": {
+                "raw": -1.4706
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": -0.13
+              },
+              "epsEstimate": {
+                "raw": 0.18
+              },
+              "surprisePercent": {
+                "raw": -1.7125
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 7.4
+              },
+              "epsEstimate": {
+                "raw": 0.02
+              },
+              "surprisePercent": {
+                "raw": 492.3333
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -1306,14 +5062,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 2
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 45.3
+          },
+          "targetLowPrice": {
+            "raw": 27
+          },
+          "targetHighPrice": {
+            "raw": 63.6
+          },
+          "grossMargins": {
+            "raw": 0.8534
+          },
+          "operatingMargins": {
+            "raw": -2.1632
+          },
+          "revenueGrowth": {
+            "raw": 48.013
+          },
+          "targetMedianPrice": {
+            "raw": 45.3
+          }
+        },
+        "_fund": {
+          "pe": null,
+          "fpe": 13.5398,
+          "peg": null,
+          "ps": 63.8808,
+          "pb": 0.5161,
+          "eps_ttm": -12.9,
+          "eps_cur_q": -3.92,
+          "eps_next_q": 0.47,
+          "eps_cur_y": null,
+          "eps_next_y": 0.94,
+          "rev_yoy": 48.013,
+          "rev_fwd": 1.9757,
+          "gross_margin": 0.8534,
+          "operating_margin": -2.1632,
+          "hist_avg_pe": 58.99,
+          "target_mean": 45.3,
+          "target_low": 27,
+          "target_high": 63.6,
+          "target_median": 45.3,
+          "n_analysts": 2,
+          "prev_close": 12.73
         }
       },
       "fetched_at": 1798054809900
@@ -1321,7 +5115,162 @@
     "MU": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": 0.62
+              },
+              "epsEstimate": {
+                "raw": 0.53
+              },
+              "surprisePercent": {
+                "raw": 0.1727
+              },
+              "quarter": {
+                "fmt": "2024 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.18
+              },
+              "epsEstimate": {
+                "raw": 1.11
+              },
+              "surprisePercent": {
+                "raw": 0.0588
+              },
+              "quarter": {
+                "fmt": "2024 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.79
+              },
+              "epsEstimate": {
+                "raw": 1.77
+              },
+              "surprisePercent": {
+                "raw": 0.0136
+              },
+              "quarter": {
+                "fmt": "2024 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.56
+              },
+              "epsEstimate": {
+                "raw": 1.42
+              },
+              "surprisePercent": {
+                "raw": 0.0949
+              },
+              "quarter": {
+                "fmt": "2025 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.91
+              },
+              "epsEstimate": {
+                "raw": 1.59
+              },
+              "surprisePercent": {
+                "raw": 0.1975
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 3.03
+              },
+              "epsEstimate": {
+                "raw": 2.86
+              },
+              "surprisePercent": {
+                "raw": 0.0594
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 4.78
+              },
+              "epsEstimate": {
+                "raw": 3.96
+              },
+              "surprisePercent": {
+                "raw": 0.2058
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 12.2
+              },
+              "epsEstimate": {
+                "raw": 9.16
+              },
+              "surprisePercent": {
+                "raw": 0.3321
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 25.11
+              },
+              "epsEstimate": {
+                "raw": 20.69
+              },
+              "surprisePercent": {
+                "raw": 0.2139
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 33.42
+              },
+              "epsEstimate": {
+                "raw": 31.82
+              },
+              "surprisePercent": {
+                "raw": 0.0503
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 39.93
+              },
+              "epsEstimate": {
+                "raw": 38.44
+              },
+              "surprisePercent": {
+                "raw": 0.0387
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -1329,22 +5278,368 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 46
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
-        }
+          "targetMeanPrice": {
+            "raw": 1287.3696
+          },
+          "targetLowPrice": {
+            "raw": 361
+          },
+          "targetHighPrice": {
+            "raw": 3000
+          },
+          "grossMargins": {
+            "raw": 0.8464
+          },
+          "operatingMargins": {
+            "raw": 0.797
+          },
+          "revenueGrowth": {
+            "raw": 3.663
+          },
+          "targetMedianPrice": {
+            "raw": 1175
+          }
+        },
+        "_fund": {
+          "pe": 7.1665,
+          "fpe": 3.7358,
+          "peg": null,
+          "ps": 4.7447,
+          "pb": 4.7361,
+          "eps_ttm": 107.25,
+          "eps_cur_q": 43.59166,
+          "eps_next_q": 47.03161,
+          "eps_cur_y": 180.2157,
+          "eps_next_y": 205.7411,
+          "rev_yoy": 3.663,
+          "rev_fwd": 0.1338,
+          "gross_margin": 0.8464,
+          "operating_margin": 0.797,
+          "hist_avg_pe": 38.26,
+          "target_mean": 1287.3696,
+          "target_low": 361,
+          "target_high": 3000,
+          "target_median": 1175,
+          "n_analysts": 46,
+          "prev_close": 773.915
+        },
+        "analystNews": [
+          {
+            "uuid": "58744bf4-8369-3c29-abc4-ab45dab4d2f9",
+            "title": "Nvidia, Broadcom, and Micron Are Each Down Big From Their Highs. Here's the One I'd Buy for 2027.",
+            "publisher": "Motley Fool",
+            "link": "https://finance.yahoo.com/markets/stocks/articles/nvidia-broadcom-micron-down-big-190302169.html",
+            "providerPublishTime": 1798052582,
+            "type": "STORY",
+            "thumbnail": {
+              "resolutions": [
+                {
+                  "url": "https://media.zenfs.com/en/motleyfool.com/65b1ab38cae9e9570ff1ae7506c3be2b.jpg",
+                  "width": 1400,
+                  "height": 842,
+                  "tag": "original"
+                },
+                {
+                  "url": "https://s.yimg.com/lo/mysterio/api/B8F8816A4BF0E6DE27631D854285ADB49AED591CB43B201D5AED3A24134DE040/subgraphmysterio/resizefill_w140_h140/https:%2F%2Fmedia.zenfs.com%2Fen%2Fmotleyfool.com%2F65b1ab38cae9e9570ff1ae7506c3be2b.jpg",
+                  "width": 140,
+                  "height": 140,
+                  "tag": "140x140"
+                }
+              ]
+            },
+            "relatedTickers": [
+              "NVDA",
+              "AVGO",
+              "MU"
+            ],
+            "titleZh": "輝達、博通與美光都較其高點大幅下跌。以下是我看好 2027 年會買進的個股。"
+          },
+          {
+            "uuid": "407dafd6-2b6b-392f-84c9-89af5bf9b8ca",
+            "title": "Micron, SanDisk, and SK hynix Are Rebounding in Pre-Market After Export-Bill Sell-Off — Here’s Why",
+            "publisher": "TipRanks",
+            "link": "https://finance.yahoo.com/markets/stocks/articles/micron-sandisk-sk-hynix-rebounding-185410378.html",
+            "providerPublishTime": 1798052050,
+            "type": "STORY",
+            "thumbnail": {
+              "resolutions": [
+                {
+                  "url": "https://media.zenfs.com/en/tipranks_452/405fbddcd62e44541b3d0a47fa114b17.png_up.jpg",
+                  "width": 2156,
+                  "height": 721,
+                  "tag": "original"
+                },
+                {
+                  "url": "https://s.yimg.com/lo/mysterio/api/8C71275FC0E8AB3BEE7B12F8A9BB90F504907852D369CF2FD7CA12BCE41D6587/subgraphmysterio/resizefill_w140_h140/https:%2F%2Fmedia.zenfs.com%2Fen%2Ftipranks_452%2F405fbddcd62e44541b3d0a47fa114b17.png_up.jpg",
+                  "width": 140,
+                  "height": 140,
+                  "tag": "140x140"
+                }
+              ]
+            },
+            "relatedTickers": [
+              "MU",
+              "SNDK",
+              "SKHY",
+              "688825.SS",
+              "SKHY"
+            ],
+            "titleZh": "在出口管制法案導致的拋售潮後，美光、SanDisk 和 SK 海力士在盤前交易中出現反彈——原因如下"
+          },
+          {
+            "uuid": "c1905fc6-910e-3739-8a14-474ec544a852",
+            "title": "Micron’s Own Buyback Was About 8% of All Trading During a 29% Run. The Bounce Had One Very Big Buyer",
+            "publisher": "TIKR",
+            "link": "https://finance.yahoo.com/markets/stocks/articles/micron-own-buyback-8-trading-174535578.html",
+            "providerPublishTime": 1798047935,
+            "type": "STORY",
+            "thumbnail": {
+              "resolutions": [
+                {
+                  "url": "https://media.zenfs.com/en/tikr_258/bfd8c7ee792775f1b69eaba4c29da6c5",
+                  "width": 1280,
+                  "height": 720,
+                  "tag": "original"
+                },
+                {
+                  "url": "https://s.yimg.com/lo/mysterio/api/51E5E05A89C011E542212B5127C2A2BC0FE7F7B0D9C6E1BDFC35E854792E1FA8/subgraphmysterio/resizefill_w140_h140/https:%2F%2Fmedia.zenfs.com%2Fen%2Ftikr_258%2Fbfd8c7ee792775f1b69eaba4c29da6c5",
+                  "width": 140,
+                  "height": 140,
+                  "tag": "140x140"
+                }
+              ]
+            },
+            "relatedTickers": [
+              "MU",
+              "LRCX"
+            ],
+            "titleZh": "在股價上漲 29% 的期間，美光自身的買回交易約佔所有交易量的 8%。反彈背後有一位大買家"
+          },
+          {
+            "uuid": "20fb32ba-66b3-352a-a5ae-eee7c7ee2ac0",
+            "title": "3 Stocks Where Analyst Targets Point to More Gains Ahead",
+            "publisher": "24/7 Wall St.",
+            "link": "https://finance.yahoo.com/markets/stocks/articles/3-stocks-where-analyst-targets-173346944.html",
+            "providerPublishTime": 1798047226,
+            "type": "STORY",
+            "thumbnail": {
+              "resolutions": [
+                {
+                  "url": "https://media.zenfs.com/en/24_7_wall_st__718/c3d54870310b2a420deb1cdecab25c92.jpg",
+                  "width": 1500,
+                  "height": 843,
+                  "tag": "original"
+                },
+                {
+                  "url": "https://s.yimg.com/lo/mysterio/api/61E6E5283C3BF02C28F627AC7C6CD3AE9992030A2D6646DA2953BF23BC7C9CDF/subgraphmysterio/resizefill_w140_h140/https:%2F%2Fmedia.zenfs.com%2Fen%2F24_7_wall_st__718%2Fc3d54870310b2a420deb1cdecab25c92.jpg",
+                  "width": 140,
+                  "height": 140,
+                  "tag": "140x140"
+                }
+              ]
+            },
+            "relatedTickers": [
+              "AVGO",
+              "MU",
+              "ORCL"
+            ],
+            "titleZh": "分析師目標指向未來更多漲幅的 3 檔股票"
+          },
+          {
+            "uuid": "53db58de-9358-33b7-b63e-6e6a8b1e505c",
+            "title": "Memory Bears Think the Party’s Over. I Can’t Stop Buying SanDisk Anyway",
+            "publisher": "24/7 Wall St.",
+            "link": "https://finance.yahoo.com/markets/stocks/articles/memory-bears-think-party-over-172128212.html",
+            "providerPublishTime": 1798046488,
+            "type": "STORY",
+            "thumbnail": {
+              "resolutions": [
+                {
+                  "url": "https://media.zenfs.com/en/24_7_wall_st__718/61ed7490232ad9dcb0f2a54faa3a4993.jpg",
+                  "width": 1366,
+                  "height": 768,
+                  "tag": "original"
+                },
+                {
+                  "url": "https://s.yimg.com/lo/mysterio/api/332724C0A20EC7DA6E40F55490D0FFCACDF912B8240C597E5F2F3F653E442943/subgraphmysterio/resizefill_w140_h140/https:%2F%2Fmedia.zenfs.com%2Fen%2F24_7_wall_st__718%2F61ed7490232ad9dcb0f2a54faa3a4993.jpg",
+                  "width": 140,
+                  "height": 140,
+                  "tag": "140x140"
+                }
+              ]
+            },
+            "relatedTickers": [
+              "SNDK",
+              "MU",
+              "WDC"
+            ],
+            "titleZh": "記憶體熊市認為派對已經結束。但我還是忍不住要買 SanDisk 的產品"
+          }
+        ]
       },
       "fetched_at": 1798054809900
     },
     "NVDA": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": 0.61
+              },
+              "epsEstimate": {
+                "raw": 0.56
+              },
+              "surprisePercent": {
+                "raw": 0.0974
+              },
+              "quarter": {
+                "fmt": "2024 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.68
+              },
+              "epsEstimate": {
+                "raw": 0.64
+              },
+              "surprisePercent": {
+                "raw": 0.0566
+              },
+              "quarter": {
+                "fmt": "2024 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.81
+              },
+              "epsEstimate": {
+                "raw": 0.75
+              },
+              "surprisePercent": {
+                "raw": 0.0852
+              },
+              "quarter": {
+                "fmt": "2024 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.89
+              },
+              "epsEstimate": {
+                "raw": 0.85
+              },
+              "surprisePercent": {
+                "raw": 0.0525
+              },
+              "quarter": {
+                "fmt": "2025 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.81
+              },
+              "epsEstimate": {
+                "raw": 0.75
+              },
+              "surprisePercent": {
+                "raw": 0.0802
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.05
+              },
+              "epsEstimate": {
+                "raw": 1.01
+              },
+              "surprisePercent": {
+                "raw": 0.041
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.3
+              },
+              "epsEstimate": {
+                "raw": 1.26
+              },
+              "surprisePercent": {
+                "raw": 0.0346
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.62
+              },
+              "epsEstimate": {
+                "raw": 1.54
+              },
+              "surprisePercent": {
+                "raw": 0.0532
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.87
+              },
+              "epsEstimate": {
+                "raw": 1.77
+              },
+              "surprisePercent": {
+                "raw": 0.0554
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.22
+              },
+              "epsEstimate": {
+                "raw": 2.09
+              },
+              "surprisePercent": {
+                "raw": 0.0616
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.68
+              },
+              "epsEstimate": {
+                "raw": 2.48
+              },
+              "surprisePercent": {
+                "raw": 0.0828
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -1352,14 +5647,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 58
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 231.211
+          },
+          "targetLowPrice": {
+            "raw": 135
+          },
+          "targetHighPrice": {
+            "raw": 350
+          },
+          "grossMargins": {
+            "raw": 0.7492
+          },
+          "operatingMargins": {
+            "raw": 0.6608
+          },
+          "revenueGrowth": {
+            "raw": 1.032
+          },
+          "targetMedianPrice": {
+            "raw": 230
+          }
+        },
+        "_fund": {
+          "pe": 15.6188,
+          "fpe": 8.3438,
+          "peg": null,
+          "ps": 9.2001,
+          "pb": 12.5153,
+          "eps_ttm": 8.88,
+          "eps_cur_q": 2.86706,
+          "eps_next_q": 3.29979,
+          "eps_cur_y": 9.6492,
+          "eps_next_y": 16.6224,
+          "rev_yoy": 1.032,
+          "rev_fwd": 0.715,
+          "gross_margin": 0.7492,
+          "operating_margin": 0.6608,
+          "hist_avg_pe": 59.22,
+          "target_mean": 231.211,
+          "target_low": 135,
+          "target_high": 350,
+          "target_median": 230,
+          "n_analysts": 58,
+          "prev_close": 134.93
         }
       },
       "fetched_at": 1798054809900
@@ -1383,6 +5716,29 @@
           "grossMargins": null,
           "operatingMargins": null,
           "revenueGrowth": null
+        },
+        "_fund": {
+          "pe": null,
+          "fpe": null,
+          "peg": null,
+          "ps": null,
+          "pb": null,
+          "eps_ttm": null,
+          "eps_cur_q": null,
+          "eps_next_q": null,
+          "eps_cur_y": null,
+          "eps_next_y": null,
+          "rev_yoy": null,
+          "rev_fwd": null,
+          "gross_margin": null,
+          "operating_margin": null,
+          "hist_avg_pe": null,
+          "target_mean": null,
+          "target_low": null,
+          "target_high": null,
+          "target_median": null,
+          "n_analysts": null,
+          "prev_close": 4.93
         }
       },
       "fetched_at": 1798054809900
@@ -1390,7 +5746,36 @@
     "SPCX": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": -0.09
+              },
+              "epsEstimate": {
+                "raw": -0.29
+              },
+              "surprisePercent": {
+                "raw": 0.6889
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 0.35
+              },
+              "epsEstimate": {
+                "raw": 0.16
+              },
+              "surprisePercent": {
+                "raw": 1.1249
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -1398,14 +5783,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 40
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 252.233
+          },
+          "targetLowPrice": {
+            "raw": 70
+          },
+          "targetHighPrice": {
+            "raw": 800
+          },
+          "grossMargins": {
+            "raw": 0.5675
+          },
+          "operatingMargins": {
+            "raw": 0.0179
+          },
+          "revenueGrowth": {
+            "raw": 1.614
+          },
+          "targetMedianPrice": {
+            "raw": 235
+          }
+        },
+        "_fund": {
+          "pe": 685.5217,
+          "fpe": 47.3677,
+          "peg": null,
+          "ps": 66.8267,
+          "pb": 12.1117,
+          "eps_ttm": 0.23,
+          "eps_cur_q": 0.37573,
+          "eps_next_q": 0.82952,
+          "eps_cur_y": 0.3063,
+          "eps_next_y": 3.3286,
+          "rev_yoy": 1.614,
+          "rev_fwd": 2.7244,
+          "gross_margin": 0.5675,
+          "operating_margin": 0.0179,
+          "hist_avg_pe": null,
+          "target_mean": 252.233,
+          "target_low": 70,
+          "target_high": 800,
+          "target_median": 235,
+          "n_analysts": 40,
+          "prev_close": 150.35
         }
       },
       "fetched_at": 1798054809900
@@ -1413,7 +5836,162 @@
     "GOOG": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": 1.89
+              },
+              "epsEstimate": {
+                "raw": 1.51
+              },
+              "surprisePercent": {
+                "raw": 0.2558
+              },
+              "quarter": {
+                "fmt": "2024 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.89
+              },
+              "epsEstimate": {
+                "raw": 1.84
+              },
+              "surprisePercent": {
+                "raw": 0.0254
+              },
+              "quarter": {
+                "fmt": "2024 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.12
+              },
+              "epsEstimate": {
+                "raw": 1.85
+              },
+              "surprisePercent": {
+                "raw": 0.1474
+              },
+              "quarter": {
+                "fmt": "2024 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.15
+              },
+              "epsEstimate": {
+                "raw": 2.13
+              },
+              "surprisePercent": {
+                "raw": 0.0118
+              },
+              "quarter": {
+                "fmt": "2025 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.81
+              },
+              "epsEstimate": {
+                "raw": 2.01
+              },
+              "surprisePercent": {
+                "raw": 0.3984
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.31
+              },
+              "epsEstimate": {
+                "raw": 2.2
+              },
+              "surprisePercent": {
+                "raw": 0.0509
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.87
+              },
+              "epsEstimate": {
+                "raw": 2.26
+              },
+              "surprisePercent": {
+                "raw": 0.2687
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.82
+              },
+              "epsEstimate": {
+                "raw": 2.64
+              },
+              "surprisePercent": {
+                "raw": 0.0678
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.76
+              },
+              "epsEstimate": {
+                "raw": 2.63
+              },
+              "surprisePercent": {
+                "raw": 0.0495
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.85
+              },
+              "epsEstimate": {
+                "raw": 2.91
+              },
+              "surprisePercent": {
+                "raw": -0.0215
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.67
+              },
+              "epsEstimate": {
+                "raw": 2.98
+              },
+              "surprisePercent": {
+                "raw": -0.1053
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -1421,14 +5999,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 15
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 389.2
+          },
+          "targetLowPrice": {
+            "raw": 320
+          },
+          "targetHighPrice": {
+            "raw": 460
+          },
+          "grossMargins": {
+            "raw": 0.6086
+          },
+          "operatingMargins": {
+            "raw": 0.3332
+          },
+          "revenueGrowth": {
+            "raw": 0.247
+          },
+          "targetMedianPrice": {
+            "raw": 380
+          }
+        },
+        "_fund": {
+          "pe": 14.6961,
+          "fpe": 18.4961,
+          "peg": null,
+          "ps": 7.4325,
+          "pb": 5.3091,
+          "eps_ttm": 19.38,
+          "eps_cur_q": 3.24875,
+          "eps_next_q": 3.38624,
+          "eps_cur_y": 12.8696,
+          "eps_next_y": 15.3984,
+          "rev_yoy": 0.247,
+          "rev_fwd": 0.2789,
+          "gross_margin": 0.6086,
+          "operating_margin": 0.3332,
+          "hist_avg_pe": 21.46,
+          "target_mean": 389.2,
+          "target_low": 320,
+          "target_high": 460,
+          "target_median": 380,
+          "n_analysts": 15,
+          "prev_close": 286.02
         }
       },
       "fetched_at": 1798054809900
@@ -1436,7 +6052,162 @@
     "ISRG": {
       "data": {
         "earningsHistory": {
-          "history": []
+          "history": [
+            {
+              "epsActual": {
+                "raw": 1.5
+              },
+              "epsEstimate": {
+                "raw": 1.42
+              },
+              "surprisePercent": {
+                "raw": 0.0598
+              },
+              "quarter": {
+                "fmt": "2024 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.78
+              },
+              "epsEstimate": {
+                "raw": 1.54
+              },
+              "surprisePercent": {
+                "raw": 0.1551
+              },
+              "quarter": {
+                "fmt": "2024 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.84
+              },
+              "epsEstimate": {
+                "raw": 1.64
+              },
+              "surprisePercent": {
+                "raw": 0.1225
+              },
+              "quarter": {
+                "fmt": "2024 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.21
+              },
+              "epsEstimate": {
+                "raw": 1.79
+              },
+              "surprisePercent": {
+                "raw": 0.2373
+              },
+              "quarter": {
+                "fmt": "2025 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 1.81
+              },
+              "epsEstimate": {
+                "raw": 1.73
+              },
+              "surprisePercent": {
+                "raw": 0.0441
+              },
+              "quarter": {
+                "fmt": "2025 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.19
+              },
+              "epsEstimate": {
+                "raw": 1.92
+              },
+              "surprisePercent": {
+                "raw": 0.1408
+              },
+              "quarter": {
+                "fmt": "2025 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.4
+              },
+              "epsEstimate": {
+                "raw": 1.99
+              },
+              "surprisePercent": {
+                "raw": 0.207
+              },
+              "quarter": {
+                "fmt": "2025 Q4"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.53
+              },
+              "epsEstimate": {
+                "raw": 2.27
+              },
+              "surprisePercent": {
+                "raw": 0.1157
+              },
+              "quarter": {
+                "fmt": "2026 Q1"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.5
+              },
+              "epsEstimate": {
+                "raw": 2.11
+              },
+              "surprisePercent": {
+                "raw": 0.1867
+              },
+              "quarter": {
+                "fmt": "2026 Q2"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 2.8
+              },
+              "epsEstimate": {
+                "raw": 2.5
+              },
+              "surprisePercent": {
+                "raw": 0.1186
+              },
+              "quarter": {
+                "fmt": "2026 Q3"
+              }
+            },
+            {
+              "epsActual": {
+                "raw": 3
+              },
+              "epsEstimate": {
+                "raw": 2.64
+              },
+              "surprisePercent": {
+                "raw": 0.1361
+              },
+              "quarter": {
+                "fmt": "2026 Q4"
+              }
+            }
+          ]
         },
         "upgradeDowngradeHistory": {
           "history": []
@@ -1444,14 +6215,52 @@
         "financialData": {
           "recommendationKey": "",
           "numberOfAnalystOpinions": {
-            "raw": 0
+            "raw": 32
           },
-          "targetMeanPrice": null,
-          "targetLowPrice": null,
-          "targetHighPrice": null,
-          "grossMargins": null,
-          "operatingMargins": null,
-          "revenueGrowth": null
+          "targetMeanPrice": {
+            "raw": 487.8519
+          },
+          "targetLowPrice": {
+            "raw": 324
+          },
+          "targetHighPrice": {
+            "raw": 685
+          },
+          "grossMargins": {
+            "raw": 0.6664
+          },
+          "operatingMargins": {
+            "raw": 0.317
+          },
+          "revenueGrowth": {
+            "raw": 0.217
+          },
+          "targetMedianPrice": {
+            "raw": 500
+          }
+        },
+        "_fund": {
+          "pe": 52.6517,
+          "fpe": 34.9012,
+          "peg": null,
+          "ps": 13.0367,
+          "pb": 9.4406,
+          "eps_ttm": 8.27,
+          "eps_cur_q": 2.95408,
+          "eps_next_q": 2.85201,
+          "eps_cur_y": 11.2573,
+          "eps_next_y": 12.4761,
+          "rev_yoy": 0.217,
+          "rev_fwd": 0.12,
+          "gross_margin": 0.6664,
+          "operating_margin": 0.317,
+          "hist_avg_pe": 100.13,
+          "target_mean": 487.8519,
+          "target_low": 324,
+          "target_high": 685,
+          "target_median": 500,
+          "n_analysts": 32,
+          "prev_close": 431.72
         }
       },
       "fetched_at": 1798054809900
