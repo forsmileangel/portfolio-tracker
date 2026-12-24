@@ -24,7 +24,7 @@
         "name": "S&P 500",
         "cat": "股市",
         "price": 7378.43994140625,
-        "chg1d": 0.39840994799044316,
+        "chg1d": 0.824945902917029,
         "chg7d": 5.798038719824439
       },
       {
@@ -32,7 +32,7 @@
         "name": "Nasdaq",
         "cat": "股市",
         "price": 25028.962890625,
-        "chg1d": 0.046702095824862296,
+        "chg1d": 1.1435490391353016,
         "chg7d": 6.740144958632749
       },
       {
@@ -40,7 +40,7 @@
         "name": "費城半導體",
         "cat": "股市",
         "price": 9831.2646484375,
-        "chg1d": -2.907036461404997,
+        "chg1d": 1.7451235494150663,
         "chg7d": 4.923569080277583
       },
       {
@@ -48,7 +48,7 @@
         "name": "恐慌指數 VIX",
         "cat": "情緒",
         "price": 15.680000305175781,
-        "chg1d": -7.764704087201286,
+        "chg1d": -9.625360458651926,
         "chg7d": -34.03449725195762
       },
       {
@@ -56,60 +56,60 @@
         "name": "10年期美債殖利率",
         "cat": "利率",
         "price": 5.0279998779296875,
-        "chg1d": 0.3592744156793949,
+        "chg1d": 0.3392480741669695,
         "chg7d": 2.7170561291401665
       },
       {
         "symbol": "DX-Y.NYB",
         "name": "美元指數",
         "cat": "外匯",
-        "price": 106.33699798583984,
-        "chg1d": 0.16672411230675338,
-        "chg7d": -0.2654330833350686
+        "price": 106.35199737548828,
+        "chg1d": 0.2280621654365637,
+        "chg7d": -0.2513650011159295
       },
       {
         "symbol": "GC=F",
         "name": "黃金",
         "cat": "商品",
-        "price": 3641.39990234375,
-        "chg1d": 0.9453012794625373,
-        "chg7d": 0.0714481004929711
+        "price": 3633.10009765625,
+        "chg1d": 0.7152177107226347,
+        "chg7d": -0.15664370384161858
       },
       {
         "symbol": "CL=F",
         "name": "原油 (WTI)",
         "cat": "商品",
-        "price": 81.18000030517578,
-        "chg1d": -3.7467348469579935,
-        "chg7d": 3.625228618898383
+        "price": 81.23999786376953,
+        "chg1d": -3.6755971172936692,
+        "chg7d": 3.701814732503715
       },
       {
         "symbol": "BTC-USD",
         "name": "Bitcoin",
         "cat": "加密",
-        "price": 47080,
-        "chg1d": -1.8829788645694674,
-        "chg7d": 7.0278781777853006
+        "price": 47067.328125,
+        "chg1d": -1.90938767143439,
+        "chg7d": 5.125447912970502
       }
     ],
     "news": [
       {
-        "uuid": "5e8afb80-60d1-3f7d-836c-3838afbbc0c3",
-        "title": "Why Anthropic Stock Surged Today",
+        "uuid": "2d0fbc51-6365-3539-80aa-d48d657375e7",
+        "title": "Why Hub Group Stock Dived by Almost 12% Today",
         "publisher": "Motley Fool",
-        "link": "https://finance.yahoo.com/technology/ai/articles/why-anthropic-stock-surged-today-223201299.html",
-        "providerPublishTime": 1798065121,
+        "link": "https://finance.yahoo.com/markets/stocks/articles/why-hub-group-stock-dived-003131119.html",
+        "providerPublishTime": 1798072291,
         "type": "STORY",
         "thumbnail": {
           "resolutions": [
             {
-              "url": "https://media.zenfs.com/en/motleyfool.com/ba338c461377d35394890d0b9249a5fc.jpg",
+              "url": "https://media.zenfs.com/en/motleyfool.com/37c32d2e98115ce46f89aa29d4af3aad.jpg",
               "width": 1400,
               "height": 933,
               "tag": "original"
             },
             {
-              "url": "https://s.yimg.com/lo/mysterio/api/479CC986F7F3C0245C85DFE965DCF6D1D168CD0205D37F107E032AA1EB6B38E6/subgraphmysterio/resizefill_w140_h140/https:%2F%2Fmedia.zenfs.com%2Fen%2Fmotleyfool.com%2Fba338c461377d35394890d0b9249a5fc.jpg",
+              "url": "https://s.yimg.com/lo/mysterio/api/67A3E637551CF30B4F1BBBDEA153F97D10CEB40E43AC5EE2E61738D996280336/subgraphmysterio/resizefill_w140_h140/https:%2F%2Fmedia.zenfs.com%2Fen%2Fmotleyfool.com%2F37c32d2e98115ce46f89aa29d4af3aad.jpg",
               "width": 140,
               "height": 140,
               "tag": "140x140"
@@ -117,93 +117,60 @@
           ]
         },
         "relatedTickers": [
-          "ANT",
+          "HUBG",
+          "NVDA"
+        ],
+        "_sym": "NVDA",
+        "titleZh": "Hub Group 股價今日為何暴跌近 12%"
+      },
+      {
+        "uuid": "5e977133-edcc-3ab0-88fd-56495d6c55bf",
+        "title": "Altimeter’s Brad Gerstner Scoops Up Nvidia And CoreWeave After Steep Selloff, Says ‘Too Cheap To Ignore’",
+        "publisher": "Stocktwits",
+        "link": "https://finance.yahoo.com/markets/stocks/articles/altimeter-brad-gerstner-scoops-nvidia-000319079.html",
+        "providerPublishTime": 1798070599,
+        "type": "STORY",
+        "thumbnail": {
+          "resolutions": [
+            {
+              "url": "https://media.zenfs.com/en/stocktwits_383/dcf41458134bc3b22a638b0b625527fe.jpg_up.jpg",
+              "width": 1310,
+              "height": 721,
+              "tag": "original"
+            },
+            {
+              "url": "https://s.yimg.com/lo/mysterio/api/4A391C531F30BDA71EBBA66BD2C5A31C793AD6C77EAAD18006D95CAB22B782E2/subgraphmysterio/resizefill_w140_h140/https:%2F%2Fmedia.zenfs.com%2Fen%2Fstocktwits_383%2Fdcf41458134bc3b22a638b0b625527fe.jpg_up.jpg",
+              "width": 140,
+              "height": 140,
+              "tag": "140x140"
+            }
+          ]
+        },
+        "relatedTickers": [
           "NVDA",
-          "^IXIC",
-          "^GSPC"
+          "CRWV",
+          "ANT"
         ],
         "_sym": "NVDA",
-        "titleZh": "Anthropic 股價今日飆升的原因"
+        "titleZh": "Altimeter 的 Brad Gerstner 在經歷大幅拋售後買進輝達與 CoreWeave，並表示「價格太便宜，不買可惜」"
       },
       {
-        "uuid": "cb23a542-a671-3ff7-a280-b3e51dda9f6c",
-        "title": "The 3 Best Comeback Stocks to Buy for 2027",
-        "publisher": "Motley Fool",
-        "link": "https://finance.yahoo.com/markets/stocks/articles/3-best-comeback-stocks-buy-223201500.html",
-        "providerPublishTime": 1798065121,
+        "uuid": "e81578eb-aab8-3ee7-8007-6e1b5afca9a0",
+        "title": "SpaceX Shorts Lose $700M After Dual Starship Catch And Report Of $250B Nvidia Chip Buy, Says S3 Partners: Longs Gain $1.9B",
+        "publisher": "Stocktwits",
+        "link": "https://finance.yahoo.com/markets/stocks/articles/spacex-shorts-lose-700m-dual-235538568.html",
+        "providerPublishTime": 1798070138,
         "type": "STORY",
         "thumbnail": {
           "resolutions": [
             {
-              "url": "https://media.zenfs.com/en/motleyfool.com/948555d607372a1a292d9a5dc9cd3666.jpg",
-              "width": 1290,
-              "height": 860,
+              "url": "https://media.zenfs.com/en/stocktwits_383/b8211041e259a9641f4674777488e736.jpg",
+              "width": 1280,
+              "height": 835,
               "tag": "original"
             },
             {
-              "url": "https://s.yimg.com/lo/mysterio/api/DC5F912650A9ECAF7797463C89FF60FB99AFDAEDB1E923F8BDAE5BBF11E7C96E/subgraphmysterio/resizefill_w140_h140/https:%2F%2Fmedia.zenfs.com%2Fen%2Fmotleyfool.com%2F948555d607372a1a292d9a5dc9cd3666.jpg",
-              "width": 140,
-              "height": 140,
-              "tag": "140x140"
-            }
-          ]
-        },
-        "relatedTickers": [
-          "AXP",
-          "TTD",
-          "PEP",
-          "NVDA"
-        ],
-        "_sym": "NVDA",
-        "titleZh": "2027 年值得買入的 3 隻最佳回升股"
-      },
-      {
-        "uuid": "fc9a3b73-600b-3bdd-a92b-0530d5500658",
-        "title": "Oklo's First Aurora Reactor Targets 2028. Here Are the Regulatory Milestones That Decide Whether It Gets There.",
-        "publisher": "Motley Fool",
-        "link": "https://finance.yahoo.com/energy/articles/oklos-first-aurora-reactor-targets-223201024.html",
-        "providerPublishTime": 1798065121,
-        "type": "STORY",
-        "thumbnail": {
-          "resolutions": [
-            {
-              "url": "https://media.zenfs.com/en/motleyfool.com/63712d94f463bd5587c2346af6507191.png",
-              "width": 1400,
-              "height": 796,
-              "tag": "original"
-            },
-            {
-              "url": "https://s.yimg.com/lo/mysterio/api/4319E2D4EA116717CD94FCEE0F4C9A537960E5A93E106010D2AEACA5A4F6C7F5/subgraphmysterio/resizefill_w140_h140/https:%2F%2Fmedia.zenfs.com%2Fen%2Fmotleyfool.com%2F63712d94f463bd5587c2346af6507191.png",
-              "width": 140,
-              "height": 140,
-              "tag": "140x140"
-            }
-          ]
-        },
-        "relatedTickers": [
-          "OKLO",
-          "NVDA"
-        ],
-        "_sym": "NVDA",
-        "titleZh": "Oklo 的第一座 Aurora 反應爐目標是 2028 年。以下是決定其是否能達成的監管里程碑。"
-      },
-      {
-        "uuid": "a3fffc71-75dd-36cd-826d-215410039f92",
-        "title": "Stock Market Today, Dec. 23: Space Exploration Technologies Rises on Reported Nvidia Chip Deal Talks",
-        "publisher": "Motley Fool",
-        "link": "https://finance.yahoo.com/markets/stocks/articles/stock-market-today-dec-23-222900250.html",
-        "providerPublishTime": 1798064940,
-        "type": "STORY",
-        "thumbnail": {
-          "resolutions": [
-            {
-              "url": "https://media.zenfs.com/en/motleyfool.com/3e2be62cc53d977fb70de301040d2e5b.jpg",
-              "width": 1290,
-              "height": 860,
-              "tag": "original"
-            },
-            {
-              "url": "https://s.yimg.com/lo/mysterio/api/21E7F209400880FA1EF483A048DFA6FD64BACDEAB93C8479716D4A87DCFD82AA/subgraphmysterio/resizefill_w140_h140/https:%2F%2Fmedia.zenfs.com%2Fen%2Fmotleyfool.com%2F3e2be62cc53d977fb70de301040d2e5b.jpg",
+              "url": "https://s.yimg.com/lo/mysterio/api/3771E6F66164C2073350DA37A4E8641380C71CACB8FC0FA7F0992E1E0886D639/subgraphmysterio/resizefill_w140_h140/https:%2F%2Fmedia.zenfs.com%2Fen%2Fstocktwits_383%2Fb8211041e259a9641f4674777488e736.jpg",
               "width": 140,
               "height": 140,
               "tag": "140x140"
@@ -212,31 +179,28 @@
         },
         "relatedTickers": [
           "SPCX",
-          "NVDA",
-          "^GSPC",
-          "RKLB",
-          "^IXIC"
+          "NVDA"
         ],
         "_sym": "NVDA",
-        "titleZh": "今日股市，12 月 23 日：SpaceX 因傳出與輝達 (Nvidia) 晶片交易的談判而股價上漲"
+        "titleZh": "S3 Partners 表示，在星艦雙重捕捉與輝達 2,500 億美元晶片採購消息傳出後，SpaceX 空頭部位損失 7 億美元：多頭部位獲利 19 億美元"
       },
       {
-        "uuid": "d427ac24-a24b-37f5-81f7-2145e1f7901f",
-        "title": "Meta Stock: What the EU's TikTok Addictive-Design Fine Means for Meta Platforms",
+        "uuid": "da51e0ac-9b48-399c-944d-327ebbd1073b",
+        "title": "SK Hynix, Micron, or Sandisk: Which Is the Cheapest Memory Stock?",
         "publisher": "Motley Fool",
-        "link": "https://finance.yahoo.com/markets/stocks/articles/meta-stock-eus-tiktok-addictive-222003871.html",
-        "providerPublishTime": 1798064403,
+        "link": "https://finance.yahoo.com/markets/stocks/articles/sk-hynix-micron-sandisk-cheapest-234002243.html",
+        "providerPublishTime": 1798069202,
         "type": "STORY",
         "thumbnail": {
           "resolutions": [
             {
-              "url": "https://media.zenfs.com/en/motleyfool.com/839b894d6933e4fcfa3221d8b9fc868b.jpg",
-              "width": 1290,
-              "height": 860,
+              "url": "https://media.zenfs.com/en/motleyfool.com/6ea4a643d131fa23510f00d646214124.jpg",
+              "width": 1400,
+              "height": 787,
               "tag": "original"
             },
             {
-              "url": "https://s.yimg.com/lo/mysterio/api/E2F7A63F2C1A9F54E15213B9F8415E34D7BF1F0B9E242D7012A04432E3EC14F6/subgraphmysterio/resizefill_w140_h140/https:%2F%2Fmedia.zenfs.com%2Fen%2Fmotleyfool.com%2F839b894d6933e4fcfa3221d8b9fc868b.jpg",
+              "url": "https://s.yimg.com/lo/mysterio/api/2BFDA090943984837B73ABF9477EB008F7A1BF30C3BCC497A7D1537BD91CB21C/subgraphmysterio/resizefill_w140_h140/https:%2F%2Fmedia.zenfs.com%2Fen%2Fmotleyfool.com%2F6ea4a643d131fa23510f00d646214124.jpg",
               "width": 140,
               "height": 140,
               "tag": "140x140"
@@ -244,11 +208,85 @@
           ]
         },
         "relatedTickers": [
-          "NVDA",
-          "META"
+          "MU",
+          "SNDK",
+          "SKHY"
+        ],
+        "_sym": "MU",
+        "titleZh": "SK 海力士、美光或 SanDisk：哪家記憶體公司的股票最便宜？"
+      },
+      {
+        "uuid": "bb858a30-3b80-3656-aa28-bf2fcb12f2d9",
+        "title": "Nvidia Spent $70 Billion Backing Companies In 2026. What Happens To The AI Boom If It Stops Writing Checks?",
+        "publisher": "International Business Times",
+        "link": "https://finance.yahoo.com/technology/ai/articles/nvidia-spent-70-billion-backing-233501361.html",
+        "providerPublishTime": 1798068901,
+        "type": "STORY",
+        "thumbnail": {
+          "resolutions": [
+            {
+              "url": "https://media.zenfs.com/en/international_business_times_990/7bf253b369072ab8994f19241a894676.jpg",
+              "width": 1920,
+              "height": 1200,
+              "tag": "original"
+            },
+            {
+              "url": "https://s.yimg.com/lo/mysterio/api/98E96EE2FF2D9B7DBDABB84FF953B0B0EBE949494B5797E067FB0839B35B1EC4/subgraphmysterio/resizefill_w140_h140/https:%2F%2Fmedia.zenfs.com%2Fen%2Finternational_business_times_990%2F7bf253b369072ab8994f19241a894676.jpg",
+              "width": 140,
+              "height": 140,
+              "tag": "140x140"
+            }
+          ]
+        },
+        "relatedTickers": [
+          "NVDA"
         ],
         "_sym": "NVDA",
-        "titleZh": "Meta 股票：歐盟對 TikTok 沉迷式設計的罰款對 Meta 平台有何影響"
+        "titleZh": "2026 年，Nvidia 斥資 700 億美元支持多家公司。如果它不再投資，人工智慧的蓬勃發展會發生什麼變化？"
+      },
+      {
+        "uuid": "23f426f9-08cf-3fea-8393-661c79c059ce",
+        "title": "Is First AI Cloud Launch Altering The Investment Case For IREN (IREN)?",
+        "publisher": "Simply Wall St.",
+        "link": "https://finance.yahoo.com/technology/ai/articles/first-ai-cloud-launch-altering-231536254.html",
+        "providerPublishTime": 1798067736,
+        "type": "STORY",
+        "thumbnail": {
+          "resolutions": [
+            {
+              "url": "https://media.zenfs.com/en/simply_wall_st__316/43e1667cb7476cb45f84db58a8de8d48.jpg",
+              "width": 1600,
+              "height": 900,
+              "tag": "original"
+            },
+            {
+              "url": "https://s.yimg.com/lo/mysterio/api/DB1542F97C23090E57191605CDE778D0A4EBA05AC2E6C0D683A18D0684D9D138/subgraphmysterio/resizefill_w140_h140/https:%2F%2Fmedia.zenfs.com%2Fen%2Fsimply_wall_st__316%2F43e1667cb7476cb45f84db58a8de8d48.jpg",
+              "width": 140,
+              "height": 140,
+              "tag": "140x140"
+            }
+          ]
+        },
+        "relatedTickers": [
+          "IREN",
+          "NVDA"
+        ],
+        "_sym": "NVDA",
+        "titleZh": "首款 AI 雲端產品的推出是否會改變 IREN (IREN) 的投資前景？"
+      },
+      {
+        "uuid": "211ad35a-1328-3c2d-8130-4ede081f9201",
+        "title": "Wolfspeed shares tick up after Micron formalizes 9.6% stake via SEC filing",
+        "publisher": "Investing.com",
+        "link": "https://finance.yahoo.com/markets/stocks/articles/wolfspeed-shares-tick-micron-formalizes-231043897.html",
+        "providerPublishTime": 1798067443,
+        "type": "STORY",
+        "relatedTickers": [
+          "MU",
+          "WOLF"
+        ],
+        "_sym": "MU",
+        "titleZh": "美光透過向美國證券交易委員會 (SEC) 申報，正式持有 9.6% 的股份，Wolfspeed 的股價隨即上漲。"
       },
       {
         "uuid": "fae63af3-8f9b-3a27-958e-99d6576f9659",
@@ -371,36 +409,6 @@
         "titleZh": "根據 Stephanie Link 的說法，美光「產品已售罄至 2028 年底」。即使是美光執行長也不敢這麼說"
       },
       {
-        "uuid": "10cb6060-288e-3ad0-9a1e-57119cfbc2e4",
-        "title": "Prediction: This Is What a $1,000 Investment in Micron Stock Will Be Worth by 2028",
-        "publisher": "Motley Fool",
-        "link": "https://finance.yahoo.com/markets/stocks/articles/prediction-1-000-investment-micron-203502716.html",
-        "providerPublishTime": 1798058102,
-        "type": "STORY",
-        "thumbnail": {
-          "resolutions": [
-            {
-              "url": "https://media.zenfs.com/en/motleyfool.com/d2e0b8709030956dcb4a5d671472a0e0.jpg",
-              "width": 1400,
-              "height": 933,
-              "tag": "original"
-            },
-            {
-              "url": "https://s.yimg.com/lo/mysterio/api/4B9C3689FDB04932812799709E209856EC6F9B5A6973AFE73FC767BAFD79E461/subgraphmysterio/resizefill_w140_h140/https:%2F%2Fmedia.zenfs.com%2Fen%2Fmotleyfool.com%2Fd2e0b8709030956dcb4a5d671472a0e0.jpg",
-              "width": 140,
-              "height": 140,
-              "tag": "140x140"
-            }
-          ]
-        },
-        "relatedTickers": [
-          "MU",
-          "NVDA"
-        ],
-        "_sym": "MU",
-        "titleZh": "預測：到 2028 年，對美光 (Micron) 股票的 1,000 美元投資將值多少錢"
-      },
-      {
         "uuid": "a26e6765-9202-31eb-b2d6-fca270cad9fc",
         "title": "Chip Stocks Have Swung 5% or More in a Day 33 Times in 2026. In 2008, It Happened 23 Times",
         "publisher": "24/7 Wall St.",
@@ -435,35 +443,6 @@
         "titleZh": "2026 年，晶片股在一天內波動 5% 或以上的次數達 33 次。2008 年，這種情況發生了 23 次。"
       },
       {
-        "uuid": "193b4a08-ebad-3e79-a96c-cb977c5c5a67",
-        "title": "Micron Technology (MU) Rebounds As The Market Weighs Its Undervalued AI Memory Story",
-        "publisher": "Simply Wall St.",
-        "link": "https://finance.yahoo.com/markets/stocks/articles/micron-technology-mu-rebounds-market-200607727.html",
-        "providerPublishTime": 1798056367,
-        "type": "STORY",
-        "thumbnail": {
-          "resolutions": [
-            {
-              "url": "https://media.zenfs.com/en/simply_wall_st__316/d6d2d43438f13fc51b28cb603c52830e.jpg",
-              "width": 1600,
-              "height": 900,
-              "tag": "original"
-            },
-            {
-              "url": "https://s.yimg.com/lo/mysterio/api/4BE974171C959E68117A2FDB15E179522C1ABEB3F88A0B04E13C16B39FA0DD68/subgraphmysterio/resizefill_w140_h140/https:%2F%2Fmedia.zenfs.com%2Fen%2Fsimply_wall_st__316%2Fd6d2d43438f13fc51b28cb603c52830e.jpg",
-              "width": 140,
-              "height": 140,
-              "tag": "140x140"
-            }
-          ]
-        },
-        "relatedTickers": [
-          "MU"
-        ],
-        "_sym": "MU",
-        "titleZh": "隨著市場評估其被低估的 AI 記憶體前景，美光科技 (MU) 股價反彈"
-      },
-      {
         "uuid": "407dafd6-2b6b-392f-84c9-89af5bf9b8ca",
         "title": "Micron, SanDisk, and SK hynix Are Rebounding in Pre-Market After Export-Bill Sell-Off — Here’s Why",
         "publisher": "TipRanks",
@@ -495,39 +474,6 @@
         ],
         "_sym": "SNDK",
         "titleZh": "在出口管制法案導致的拋售潮後，美光、SanDisk 和 SK 海力士在盤前交易中出現反彈——原因如下"
-      },
-      {
-        "uuid": "2e5854c1-5928-3872-82a7-1c4669f5c83a",
-        "title": "AI Stocks Dominated Wall Street In 2026. But Moderna's 730% Surge Is Set To Make It The S&P 500's Biggest Winner.",
-        "publisher": "International Business Times",
-        "link": "https://finance.yahoo.com/markets/stocks/articles/ai-stocks-dominated-wall-street-173858298.html",
-        "providerPublishTime": 1798047538,
-        "type": "STORY",
-        "thumbnail": {
-          "resolutions": [
-            {
-              "url": "https://media.zenfs.com/en/international_business_times_990/f4ba9bee796a72650c6382937f962c6c.jpg",
-              "width": 1280,
-              "height": 720,
-              "tag": "original"
-            },
-            {
-              "url": "https://s.yimg.com/lo/mysterio/api/214C8AE36FD045AF8C946C1A1A09A3045F7F0077A4836E21A73DE6B7EE716BAC/subgraphmysterio/resizefill_w140_h140/https:%2F%2Fmedia.zenfs.com%2Fen%2Finternational_business_times_990%2Ff4ba9bee796a72650c6382937f962c6c.jpg",
-              "width": 140,
-              "height": 140,
-              "tag": "140x140"
-            }
-          ]
-        },
-        "relatedTickers": [
-          "MRNA",
-          "^GSPC",
-          "MRK",
-          "MU",
-          "SNDK"
-        ],
-        "_sym": "SNDK",
-        "titleZh": "2026 年，人工智慧 (AI) 類股主宰華爾街。然而，莫德納 (Moderna) 的股價飆升 730%，預計將成為標準普爾 500 指數的最大贏家。"
       },
       {
         "uuid": "c3f0d6ea-fc85-3a90-a888-84cc9ffa3382",
@@ -613,7 +559,7 @@
         "titleZh": "傑富瑞 (Jefferies) 警告 2027 年中美摩擦加劇，並指出主要投資風險"
       }
     ],
-    "fetched_at": 1798065641675
+    "fetched_at": 1798072821730
   },
   "earnings": {
     "SNDK": {
