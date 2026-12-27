@@ -1,5 +1,5 @@
 {
-  "generated": "2026-12-27T03:56:25.821518+00:00",
+  "generated": "2026-12-27T17:46:14.459798+00:00",
   "data": {
     "AAOI": {
       "pe": null,
@@ -528,11 +528,15 @@
       "number_of_analysts": null,
       "earnings_history": [],
       "prev_close": 49297.465,
-      "prev_prev_close": 49187.4961,
+      "prev_prev_close": 49297.6445,
       "recent_closes": [
         {
           "date": "2026-12-27",
-          "close": 49267.2383
+          "close": 49923.3398
+        },
+        {
+          "date": "2026-12-26",
+          "close": 49297.6445
         },
         {
           "date": "2026-12-25",
@@ -553,51 +557,47 @@
         {
           "date": "2026-12-21",
           "close": 44984.3203
-        },
-        {
-          "date": "2026-12-20",
-          "close": 46406.3281
         }
       ],
-      "daily_k": 77.5,
-      "daily_d": 68.7,
+      "daily_k": 81.1,
+      "daily_d": 72.9,
       "daily_cross": "none",
-      "weekly_k": 17.6,
-      "weekly_d": 21.0,
+      "weekly_k": 18.1,
+      "weekly_d": 21.2,
       "weekly_cross": "none",
-      "hourly_k": 38.9,
-      "hourly_d": 40.5,
+      "hourly_k": 73.0,
+      "hourly_d": 70.8,
       "hourly_cross": "none",
       "daily_macd": {
-        "macd": -2036.5803,
-        "signal": -3232.3294,
-        "histogram": 1195.749,
+        "macd": -1718.7244,
+        "signal": -2929.2203,
+        "histogram": 1210.4959,
         "bullish": true
       },
       "weekly_macd": {
-        "macd": -6645.5259,
-        "signal": -3291.4041,
-        "histogram": -3354.1218,
+        "macd": -6593.1873,
+        "signal": -3280.9364,
+        "histogram": -3312.2509,
         "bullish": false
       },
       "hourly_macd": {
-        "macd": -27.9189,
-        "signal": -19.3216,
-        "histogram": -8.5974,
-        "bullish": false
+        "macd": 151.3247,
+        "signal": 109.4609,
+        "histogram": 41.8639,
+        "bullish": true
       },
       "daily_rsi": {
-        "rsi": 47.6,
+        "rsi": 49.5,
         "overbought": false,
         "oversold": false
       },
       "weekly_rsi": {
-        "rsi": 31.4,
+        "rsi": 32.2,
         "overbought": false,
         "oversold": false
       },
       "hourly_rsi": {
-        "rsi": 49.0,
+        "rsi": 60.3,
         "overbought": false,
         "oversold": false
       }
@@ -771,7 +771,7 @@
     },
     "AMD": {
       "pe": 102.7991,
-      "fpe": 27.3257,
+      "fpe": 27.2533,
       "peg": null,
       "ps": 17.5247,
       "pb": 11.5369,
@@ -782,7 +782,7 @@
       "eps_cur_q": 2.93762,
       "eps_next_q2": 3.30481,
       "eps_cur_y": 8.0942,
-      "eps_next_y": 17.6061,
+      "eps_next_y": 17.6529,
       "gross_margin": 0.56,
       "operating_margin": 0.1782,
       "next_earnings_date": "2027-02-02",
@@ -3471,8 +3471,8 @@
       "daily_k": 46.6,
       "daily_d": 45.1,
       "daily_cross": "none",
-      "weekly_k": 27.3,
-      "weekly_d": 24.3,
+      "weekly_k": 42.8,
+      "weekly_d": 29.4,
       "weekly_cross": "none",
       "hourly_k": 21.4,
       "hourly_d": 18.4,
@@ -3484,8 +3484,8 @@
         "bullish": true
       },
       "weekly_macd": {
-        "macd": -112965.8685,
-        "signal": -71763.3338,
+        "macd": -112965.8682,
+        "signal": -71763.3335,
         "histogram": -41202.5347,
         "bullish": false
       },
@@ -3638,9 +3638,9 @@
       "daily_k": 63.9,
       "daily_d": 50.1,
       "daily_cross": "none",
-      "weekly_k": 15.8,
-      "weekly_d": 16.8,
-      "weekly_cross": "none",
+      "weekly_k": 33.5,
+      "weekly_d": 22.7,
+      "weekly_cross": "golden",
       "hourly_k": 77.6,
       "hourly_d": 63.8,
       "hourly_cross": "none",
@@ -3651,9 +3651,9 @@
         "bullish": true
       },
       "weekly_macd": {
-        "macd": -17301.2449,
-        "signal": -9838.0391,
-        "histogram": -7463.2058,
+        "macd": -17301.244,
+        "signal": -9838.0381,
+        "histogram": -7463.2059,
         "bullish": false
       },
       "hourly_macd": {
